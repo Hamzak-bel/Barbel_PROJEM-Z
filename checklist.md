@@ -24,10 +24,10 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 
 - [x] **[Ortak] Git sürüm kontrolü ve depo kullanımını belirle.**
   - **Yapılan:** Yerel Git deposu `main` dalında başlatıldı. Çalışan MVP ve güncel belgeler `2d9aabb` (`chore: save tested MVP before frontend redesign`) commit'i olarak kaydedildi. `.gitignore` yerel MySQL ayarını, `.tools`, Maven çıktısını ve `node_modules` klasörünü dışarıda tutuyor.
-  - **GitHub:** Özel `Hamzak-bel/teknik-servis-mvp` deposu `origin` remote'u olarak ayarlandı. GitHub `main` dalının commit'i yerel `main` ile aynı ve çalışma ağacı temiz.
+  - **GitHub:** Özel `Hamzak-bel/teknik-servis-mvp` deposu `origin` remote'u olarak ayarlandı. GitHub `main` dalının commit'i yerel `main` ile aynı. `v1.0-mvp` annotated etiketi çalışan `2d9aabb` commit'ine eklendi ve gönderildi. `feature/frontend-redesign` branch'i `main`'den oluşturulup gönderildi; tasarım değişikliği henüz yapılmadı.
   - **Öğrenme notu:** Stage commit'e girecek dosyaları seçer; commit yerel bir anlık kayıt oluşturur; push commit'i GitHub'a gönderir. Branch (`main`) çalışma çizgisidir; `origin` uzak deponun yerel adıdır.
   - **Teknoloji:** Git, GitHub.
-  - **Tamamlandı:** Kaynak ve belgeler Git geçmişinde izleniyor; ilk yedek GitHub'a gönderilip uzak commit ile doğrulandı.
+  - **Tamamlandı:** Kaynak ve belgeler Git geçmişinde izleniyor; ilk yedek, sürüm etiketi ve geliştirme branch'i GitHub'da doğrulandı.
 
 - [x] **[Ortak] Yerel ayar ve sır yönetimini planla.**
   - **Yapılacak:** DB bağlantı bilgilerini kaynak koda sabitlemeyin; yerel yapılandırma dosyasını repoya eklememe ve örnek ayar paylaşma yöntemini belirleyin.
