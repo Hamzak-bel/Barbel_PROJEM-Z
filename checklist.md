@@ -22,10 +22,12 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
   - **Teknoloji:** IntelliJ IDEA, JDK, Git, Node.js/npm, Maven, Tomcat, MySQL.
   - **Tamamlandı:** Komutlar ve sürümler bu bilgisayarda doğrulandı; Maven WAR hedefi Java 17 (`--release 17`).
 
-- [ ] **[Ortak] Git sürüm kontrolü ve depo kullanımını belirle.**
-  - **Yapılacak:** İki kişi aynı bilgisayarda sırayla çalışacağı için anlaşılır commit mesajları ve main dalını kullanma düzenini belirleyin; GitHub deposu isteğe bağlıdır.
+- [x] **[Ortak] Git sürüm kontrolü ve depo kullanımını belirle.**
+  - **Yapılan:** Yerel Git deposu `main` dalında başlatıldı. Çalışan MVP ve güncel belgeler `2d9aabb` (`chore: save tested MVP before frontend redesign`) commit'i olarak kaydedildi. `.gitignore` yerel MySQL ayarını, `.tools`, Maven çıktısını ve `node_modules` klasörünü dışarıda tutuyor.
+  - **GitHub:** Özel `Hamzak-bel/teknik-servis-mvp` deposu `origin` remote'u olarak ayarlandı. GitHub `main` dalının commit'i yerel `main` ile aynı ve çalışma ağacı temiz.
+  - **Öğrenme notu:** Stage commit'e girecek dosyaları seçer; commit yerel bir anlık kayıt oluşturur; push commit'i GitHub'a gönderir. Branch (`main`) çalışma çizgisidir; `origin` uzak deponun yerel adıdır.
   - **Teknoloji:** Git, GitHub.
-  - **Tamamlandı:** Değişiklikler Git geçmişinde izlenebiliyor ve proje yedeği gerektiğinde GitHub'a gönderilebiliyor.
+  - **Tamamlandı:** Kaynak ve belgeler Git geçmişinde izleniyor; ilk yedek GitHub'a gönderilip uzak commit ile doğrulandı.
 
 - [x] **[Ortak] Yerel ayar ve sır yönetimini planla.**
   - **Yapılacak:** DB bağlantı bilgilerini kaynak koda sabitlemeyin; yerel yapılandırma dosyasını repoya eklememe ve örnek ayar paylaşma yöntemini belirleyin.
