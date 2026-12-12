@@ -1,0 +1,44 @@
+CREATE DATABASE IF NOT EXISTS servis_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE servis_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('USER', 'TECHNICIAN') NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS devices (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  owner_user_id BIGINT NOT NULL,
+  device_type VARCHAR(80) NOT NULL,
+  brand VARCHAR(100) NOT NULL,
+  model VARCHAR(120) NOT NULL,
+  serial_number VARCHAR(120) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_devices_owner FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS service_requests (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  device_id BIGINT NOT NULL,
+  technician_id BIGINT NOT NULL,
+  issue_description TEXT NOT NULL,
+  status ENUM('ATANDI', 'İNCELEMEDE', 'ONARIMDA', 'TAMAMLANDI', 'ONARILAMADI') NOT NULL DEFAULT 'ATANDI',
+  diagnosis TEXT NULL,
+  repair_notes TEXT NULL,
+  estimated_cost DECIMAL(10,2) NULL,
+  final_cost DECIMAL(10,2) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_requests_device FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_requests_technician FOREIGN KEY (technician_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT chk_estimated_cost CHECK (estimated_cost IS NULL OR estimated_cost >= 0),
+  CONSTRAINT chk_final_cost CHECK (final_cost IS NULL OR final_cost >= 0),
+  INDEX idx_requests_technician_status (technician_id, status),
+  INDEX idx_requests_device_created (device_id, created_at)
+) ENGINE=InnoDB;
