@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from './api/apiClient.js';
+import LoginPage from './pages/LoginPage.jsx';
 
 const STATUS_LABELS = {
   ATANDI: 'Atandı', İNCELEMEDE: 'İncelemede', ONARIMDA: 'Onarımda',
@@ -91,16 +92,7 @@ export default function App() {
 
   const refresh = () => user && run(() => loadData(user.role));
 
-  if (!user) return (
-    <main className="login-layout">
-      <section className="login-aside"><p className="eyebrow">SERVİS MASASI</p><h1>Onarım süreci artık daha görünür.</h1><p>Cihaz kaydından teslimata kadar her adım tek ekranda.</p><div className="aside-stat"><strong>01</strong><span>Talebini oluştur</span><strong>02</strong><span>Durumu takip et</span></div></section>
-      <section className="login-card"><div className="brand-mark">S</div><p className="eyebrow">HOŞ GELDİNİZ</p><h2>Hesabınıza giriş yapın</h2><p className="muted">Kullanıcı veya teknisyen hesabınızla devam edin.</p>
-        <form onSubmit={login} className="stack-form"><label>E-posta<input name="email" type="email" autoComplete="username" placeholder="ornek@servis.local" required /></label><label>Parola<input name="password" type="password" autoComplete="current-password" placeholder="Parolanız" required /></label><button className="button primary" disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button></form>
-        <div className="demo-hint"><strong>Demo hesapları</strong><span>Kullanıcı: kullanici@servis.local</span><span>Teknisyen: teknisyen@servis.local</span><span>İlk giriş parolası: Kullanici123! / Teknisyen123!</span></div>
-        <Feedback error={error} notice={notice} />
-      </section>
-    </main>
-  );
+  if (!user) return <LoginPage onSubmit={login} busy={busy} error={error} notice={notice} />;
 
   return (
     <div className="app-frame">

@@ -163,6 +163,10 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
   - **Yapılacak:** E-posta/kullanıcı adı, parola, hata mesajı ve giriş sonrası akış alanlarını tasarlayın.
   - **Teknoloji:** React JSX, CSS.
   - **Tamamlandı:** Form backend'in belirlediği alan adlarıyla giriş isteği gönderiyor.
+  - **Login tasarım güncellemesi:** Giriş arayüzü `LoginPage.jsx` bileşenine ayrıldı; erişilebilir şifre göster/gizle kontrolü, `TechnicianArtwork.jsx` harici görsel bileşeni ve CSS/SVG HUD efektleri, hareket azaltma tercihini gözeten animasyonlar ve mobil/tablet düzeni eklendi. Görsel `frontend/public/images/technician-repair.jpeg` dosyasından yüklenir. Mevcut `/auth/login` isteği, cookie oturumu, hata mesajları ve rol bazlı yönlendirme korundu. Kayıt, parola sıfırlama ve beni hatırla akışları MVP'de bulunmadığı için eklenmedi.
+  - **Doğrulama:** `frontend` dizininde `npm run build` başarılı. Çalışan Vite proxy ve backend üzerinden kullanıcı ile teknisyen login/logout çağrıları başarılı; dönen roller ve oturum cookie'si doğrulandı.
+  - **Yerleşim düzeltmesi:** Boş dekoratif `<div>` elemanları grid’in doğrudan öğeleri olup otomatik ek satır/sütun oluşturuyordu; bu elemanlar kaldırıldı ve iki içerik paneli aynı grid satırında açıkça 1. ve 2. sütuna yerleştirildi. Eski genel `.login-card` kurallarıyla çakışmayı önlemek için kart sınıfı `login-auth-card` yapıldı. Chrome ekran görüntüleri 1920×1080, 1600×900, 1366×768 ve 390×844 boyutlarında kontrol edildi; mobil ölçümde belge genişliği viewport genişliğine eşit (390 px).
+  - **İllüstrasyon/animasyon doğrulaması:** 1600×900 Chrome kontrolünde iki grid sütunu 800/800 px, kart 520 px ortalı; JPEG doğal oranı korunarak 550×378 px kutuda yüklendi. Gerçek animasyon ölçümünde floating görsel transform'u, HUD halka dönüş matrisi ve devre stroke offset'i 750 ms arayla değişti. `prefers-reduced-motion` etkinleştirildiğinde animasyon süresi 0.01 ms/tek tekrar olarak doğrulandı; mobil belge genişliği 390 px kaldı.
 
 - [x] **[Üye B] Kullanıcı cihaz ekranlarını hazırla.**
   - **Yapılacak:** Cihaz listesi ve cihaz ekleme formunda tür, marka, model ve seri numarası alanlarını gösterin.
