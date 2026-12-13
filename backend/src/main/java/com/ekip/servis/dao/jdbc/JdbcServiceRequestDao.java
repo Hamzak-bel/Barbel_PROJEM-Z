@@ -1,7 +1,7 @@
 package com.ekip.servis.dao.jdbc;
 
 import com.ekip.servis.dao.ServiceRequestDao;
-import com.ekip.servis.model.ServiceRequest;
+import com.ekip.servis.model.*;
 import com.ekip.servis.util.DatabaseConnection;
 
 import java.io.IOException;
@@ -26,9 +26,12 @@ public final class JdbcServiceRequestDao implements ServiceRequestDao {
 
     @Override
     public ServiceRequest create(ServiceRequest request) throws SQLException, IOException {
+        return JdbcTransaction.run(connection -> insert(connection, request));
+    }
+
+    private ServiceRequest insert(Connection connection, ServiceRequest request) throws SQLException {
         String sql = "INSERT INTO service_requests(device_id,technician_id,issue_description,status,diagnosis,repair_notes,estimated_cost,final_cost) VALUES(?,?,?,?,?,?,?,?)";
-        try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setLong(1, request.getDevice().getId());
             statement.setLong(2, request.getTechnician().getId());
             statement.setString(3, request.getIssueDescription());
@@ -40,6 +43,7 @@ public final class JdbcServiceRequestDao implements ServiceRequestDao {
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 if (!keys.next()) throw new SQLException("Talep kimliği üretilemedi.");
+                append(connection, keys.getLong(1), request.getDevice().getOwner().getId(), null, request.getStatus());
                 return new ServiceRequest(keys.getLong(1), request.getDevice(), request.getTechnician(),
                         request.getIssueDescription(), request.getStatus(), request.getDiagnosis(), request.getRepairNotes(),
                         request.getEstimatedCost(), request.getFinalCost(), request.getCreatedAt(), request.getUpdatedAt());
@@ -68,9 +72,58 @@ public final class JdbcServiceRequestDao implements ServiceRequestDao {
     }
 
     @Override
-    public boolean updateWork(ServiceRequest request) throws SQLException, IOException {
+    public boolean updateWork(ServiceRequest request, RequestStatus previous) throws SQLException, IOException {
+        return JdbcTransaction.run(connection -> {
+            try (var lock = connection.prepareStatement(
+                    "SELECT status,final_cost FROM service_requests WHERE id=? AND technician_id=? FOR UPDATE")) {
+                lock.setLong(1, request.getId());
+                lock.setLong(2, request.getTechnician().getId());
+                try (var row = lock.executeQuery()) {
+                    if (!row.next()) return false;
+                    if (!previous.name().equals(row.getString("status")))
+                        throw new IllegalArgumentException("Durum değişti. Talebi yenileyin.");
+                }
+            }
+            if (!update(connection, request)) return false;
+            if (previous != request.getStatus())
+                append(connection, request.getId(), request.getTechnician().getId(), previous, request.getStatus());
+            return true;
+        });
+    }
+
+    private static void append(Connection connection, long id, long actor, RequestStatus previous,
+                               RequestStatus next) throws SQLException {
+        try (var statement = connection.prepareStatement(
+                "INSERT INTO service_request_history(service_request_id,changed_by_user_id,previous_status,new_status) VALUES(?,?,?,?)")) {
+            statement.setLong(1, id);
+            statement.setLong(2, actor);
+            statement.setString(3, previous == null ? null : previous.name());
+            statement.setString(4, next.name());
+            statement.executeUpdate();
+        }
+    }
+
+    @Override
+    public List<ServiceRequestHistory> history(long id) throws SQLException, IOException {
+        try (var c = DatabaseConnection.open();
+             var query = c.prepareStatement("SELECT * FROM service_request_history WHERE service_request_id=? ORDER BY id")) {
+            query.setLong(1, id);
+            List<ServiceRequestHistory> events = new ArrayList<>();
+            try (var row = query.executeQuery()) {
+                while (row.next()) {
+                    String old = row.getString("previous_status");
+                    events.add(new ServiceRequestHistory(row.getLong("id"), old == null ? null : RequestStatus.valueOf(old),
+                            RequestStatus.valueOf(row.getString("new_status")), row.getString("note"),
+                            row.getTimestamp("created_at").toInstant().toString()));
+                }
+            }
+            return events;
+        }
+    }
+
+    private boolean update(Connection connection, ServiceRequest request) throws SQLException {
         String sql = "UPDATE service_requests SET status=?,diagnosis=?,repair_notes=?,estimated_cost=?,final_cost=? WHERE id=? AND technician_id=?";
-        try (Connection connection = DatabaseConnection.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, request.getStatus().name());
             statement.setString(2, request.getDiagnosis());
             statement.setString(3, request.getRepairNotes());

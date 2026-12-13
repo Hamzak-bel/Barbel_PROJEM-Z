@@ -1,6 +1,6 @@
 package com.ekip.servis.dao;
 
-import com.ekip.servis.model.ServiceRequest;
+import com.ekip.servis.model.*;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -14,5 +14,6 @@ public interface ServiceRequestDao {
     List<ServiceRequest> findByTechnicianId(long technicianId) throws SQLException, IOException;
     Optional<ServiceRequest> findByIdForCustomer(long requestId, long customerId) throws SQLException, IOException;
     Optional<ServiceRequest> findByIdForTechnician(long requestId, long technicianId) throws SQLException, IOException;
-    boolean updateWork(ServiceRequest request) throws SQLException, IOException;
+    List<ServiceRequestHistory> history(long id) throws SQLException, IOException;
+    boolean updateWork(ServiceRequest request, RequestStatus previous) throws SQLException, IOException;
 }

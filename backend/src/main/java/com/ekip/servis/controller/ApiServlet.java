@@ -67,6 +67,8 @@ public class ApiServlet extends HttpServlet {
             if (path.equals("/auth/me")) return new SessionResponse(id, role, (String) session.getAttribute("name"));
             if (path.equals("/devices")) return app.devices(id).stream().map(DeviceResponse::from).toList();
             if (path.equals("/requests")) return app.requests(id, role).stream().map(RequestResponse::from).toList();
+            if (path.matches("/requests/[0-9]+/history"))
+                return app.history(Long.parseLong(path.split("/")[2]), id, role);
             if (path.matches("/requests/[0-9]+"))
                 return RequestResponse.from(app.request(Long.parseLong(path.substring("/requests/".length())), id, role));
         }

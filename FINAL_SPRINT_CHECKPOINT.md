@@ -1,0 +1,7 @@
+# Final sprint • feature/final-development-sprint
+
+Taban bdd0e08. Yerel yedek alındı, Git dışında. API başlangıç özeti 10 cihaz, 12 talep, SHA256 34f05013f0b51613cd1ae985dbb8fd12ef596b38e1afd7736bc784342bea9201.
+Sıra: geçmiş → demo ödeme → makbuz → diyagramlar → çevrimdışı site → rehberler → regresyon ve teslim. Merge yok.
+Her kurulumda database/schema.sql veya mevcut veritabanında database/migrations dosyaları sırayla uygulanır.
+
+- 1. Geçmiş tamamlandı. 001-history iki kez uygulandı. Maven 7/7, rollback, yetki ve tekrar kontrolü, WAR ve Vite başarılı.

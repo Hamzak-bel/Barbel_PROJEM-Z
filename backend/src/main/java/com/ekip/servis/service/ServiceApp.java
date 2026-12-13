@@ -68,13 +68,19 @@ public final class ServiceApp {
         return result.orElseThrow(() -> new NoSuchElementException("Servis talebi bulunamadı."));
     }
 
+    public List<ServiceRequestHistory> history(long id, long userId, UserRole role) throws SQLException, IOException {
+        request(id, userId, role);
+        return requests.history(id);
+    }
+
     public ServiceRequest updateWork(long technician, long id, String status, String diagnosis,
                                      String notes, String estimate, String total) throws SQLException, IOException {
         ServiceRequest current = request(id, technician, UserRole.TECHNICIAN);
         String value = required(status, "status");
         RequestStatus next = "INCELEMEDE".equals(value) ? RequestStatus.İNCELEMEDE : RequestStatus.valueOf(value);
+        RequestStatus previous = current.getStatus();
         current.updateWork(next, diagnosis, notes, money(estimate), money(total));
-        if (!requests.updateWork(current)) throw new NoSuchElementException("Servis talebi bulunamadı.");
+        if (!requests.updateWork(current, previous)) throw new NoSuchElementException("Servis talebi bulunamadı.");
         return request(id, technician, UserRole.TECHNICIAN);
     }
 
