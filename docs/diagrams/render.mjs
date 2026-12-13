@@ -42,7 +42,7 @@ const diagrams = {
   "uml": {
     "title": "01   Sınıf diyagramı  /  temel ilişkiler",
     "w": 1150,
-    "h": 640,
+    "h": 993,
     "boxes": [
       [
         430,
@@ -104,6 +104,41 @@ const diagrams = {
         250,
         "JdbcPaymentDao",
         "+ pay(…): Payment"
+      ],
+      [
+        28,
+        655,
+        303,
+        "ComponentDiagnosisService",
+        "− dao: ComponentDiagnosisDao",
+        "+ read(…): Result",
+        "+ save(…): Result"
+      ],
+      [
+        403,
+        655,
+        335,
+        "«interface» ComponentDiagnosisDao",
+        "+ find(…): List<ComponentDiagnosis>",
+        "+ save(…): List<ComponentDiagnosis>"
+      ],
+      [
+        805,
+        655,
+        313,
+        "JdbcComponentDiagnosisDao",
+        "+ find(…): List<ComponentDiagnosis>",
+        "+ save(…): List<ComponentDiagnosis>"
+      ],
+      [
+        403,
+        810,
+        335,
+        "«record» ComponentDiagnosis",
+        "− serviceRequestId: long",
+        "− component: HardwareComponent",
+        "− severity: DiagnosisSeverity",
+        "− repairAction: RepairAction"
       ]
     ],
     "links": [
@@ -146,13 +181,32 @@ const diagrams = {
         "kullanır",
         355,
         532
+      ],
+      [
+        "331,708 403,708",
+        "arrow dash"
+      ],
+      [
+        "805,708 738,708",
+        "open dash"
+      ],
+      [
+        "570,743 570,810",
+        "arrow dash"
+      ],
+      [
+        "1085,385 1134,385 1134,868 738,868",
+        "",
+        "1    talep    0..*",
+        926,
+        852
       ]
     ]
   },
   "er": {
     "title": "02   MySQL  /  PK birincil   FK dış   UQ benzersiz",
     "w": 1190,
-    "h": 700,
+    "h": 1010,
     "boxes": [
       [
         24,
@@ -222,6 +276,21 @@ const diagrams = {
         "payment_method",
         "UQ transaction_reference",
         "paid_at"
+      ],
+      [
+        425,
+        720,
+        330,
+        "component_diagnoses",
+        "PK id",
+        "FK service_request_id",
+        "component",
+        "severity",
+        "diagnosis_note",
+        "repair_action",
+        "FK diagnosed_by",
+        "created_at, updated_at",
+        "UQ (service_request_id, component)"
       ]
     ],
     "links": [
@@ -266,6 +335,20 @@ const diagrams = {
         "1    →    0..1",
         1092,
         417
+      ],
+      [
+        "48,268 48,863 425,863",
+        "",
+        "1   teknisyen   0..*",
+        228,
+        850
+      ],
+      [
+        "1100,356 1178,356 1178,784 755,784",
+        "",
+        "1   talep   0..*",
+        963,
+        770
       ]
     ]
   },

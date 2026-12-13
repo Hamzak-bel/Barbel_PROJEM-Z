@@ -19,8 +19,8 @@ Eski kodda `RequestStatus.valueOf((String)current.get("status"))` ile anahtarın
 | dao/ServiceRequestDao.java 11–19 ve dao/jdbc/JdbcServiceRequestDao.java 18–171 | create talebi yazar. findByCustomerId ve findByTechnicianId listeleri, findByIdForCustomer ve findByIdForTechnician detayları sınırlar. updateWork sorgusunda talep ve teknisyen kimliği birlikte aranır. |
 | dao/jdbc/JdbcRowMapper.java 10–59 | Private constructor'lı yardımcı. user, technician, customer, device ve serviceRequest metotları JOIN sonucunu Java nesnelerine kurar. instant zamanı dönüştürür. |
 | service/ServiceApp.java 10–102 | Constructor üç DAO alır. login aktiflik ve parola kontrolü yapar. devices, requests ve request okumayı yönlendirir. addDevice ve addRequest kayıtları kurar. updateWork yetkili kaydı okur, modele değişikliği uygulatır, yazar ve güncel zamanı veritabanından tekrar alır. money boş tutarı null olarak yorumlar. |
-| controller/ApiServlet.java 13–118 | Tomcat'in oluşturduğu servlet, app ve gson alanlarını taşır. doGet/doPost → handle → dispatch zinciri oturumu, yönlendirmeyi ve HTTP yanıtını yönetir. body gelen JSON'u, error hata mesajını dönüştürür. |
-| controller/ApiDtos.java 6–50 | Her record'un constructor parametreleri bildirimdeki alanlardır. LoginInput, DeviceInput, RequestInput ve WorkInput dört formu okur. RequestInput.id kimliği ayrıştırır. LoginResponse e-posta içerir, SessionResponse yalnız kimlik, rol ve adı verir. Created yeni ID ve mesajı, Message tek mesajı taşır. DeviceResponse.from ve RequestResponse.from düz JSON alanlarını seçer. |
+| controller/ApiServlet.java | Tomcat'in oluşturduğu servlet, app ve gson alanlarını taşır. doGet/doPost/doPut → handle → dispatch zinciri oturumu, yönlendirmeyi ve HTTP yanıtını yönetir. body gelen JSON'u, error hata mesajını dönüştürür. |
+| controller/ApiDtos.java | Her record'un constructor parametreleri bildirimdeki alanlardır. LoginInput, DeviceInput, RequestInput ve WorkInput dört formu okur. RequestInput.id kimliği ayrıştırır. LoginResponse e-posta içerir, SessionResponse yalnız kimlik, rol ve adı verir. Created yeni ID ve mesajı, Message tek mesajı taşır. DeviceResponse.from ve RequestResponse.from düz JSON alanlarını seçer. |
 | filter/ApiAuthFilter.java 10–24 | doFilter oturumu ve rolü kontrol eder. deny erişim reddini Gson ile yazar. |
 | controller/HealthApiServlet.java 11–19 | doGet dağıtımın yanıt verdiğini gösterir. MySQL kontrolü yapmaz. |
 | util/DatabaseConnection.java 13–51 ve DatabaseSchemaInstaller.java 15–56 | Private constructor kullanırlar. open yerel ayarları okuyup bağlantı açar. Installer.main ayrı çalıştırılan kurulum aracıdır. |
@@ -39,7 +39,7 @@ DAO arayüzlerinin constructor'ı yoktur. JDBC uygulamaları, servletler, filtre
 
 ## HTTP akışları
 
-React App.jsx 55–122 → apiClient.js 3–17 → Vite → ApiAuthFilter → ApiServlet. Yanıtlar Gson üzerinden geri döner.
+React App.jsx → apiClient.js 3–17 → Vite → ApiAuthFilter → ApiServlet. Yanıtlar Gson üzerinden geri döner.
 
 1. POST /api/auth/login → login → findCredentialsByEmail → verify. Başarıda eski oturum kapatılır, yeni oturumda userId, role ve name tutulur. GET /api/auth/me bunları okur.
 2. POST /api/devices → addDevice → findById → DeviceDao.create. GET aynı yolda sahibin cihazlarını getirir.
@@ -62,4 +62,12 @@ ServiceRequestHistory ve Payment record bileşenleri private final alanlara kar�
 - `GET /api/requests/{id}/history` sahip veya atanmış teknisyene sıralı olayları verir. Eski olaylar tahmin edilmez.
 - `GET /api/requests/{id}/payment` aynı kapsamda ödeme ve teknisyen adını döndürür.
 - `POST /api/requests/{id}/payment` yalnız talep sahibine açıktır. Durum TAMAMLANDI ve nihai maliyet dolu olmalıdır. Tutar sunucudan alınır.
+
+## Hardware Lab ile eklenen nesne ilişkileri
+
+- model/ComponentDiagnosis.java bir record türüdür. Kurucusu bir talep kimliği, bileşen, seviye, not, planlanan işlem, teknisyen kimliği, kayıt kimliği ve zamanları bir arada tutar. Alanlar private final, okuma metotları component() gibi isimler taşır. serviceRequestId ile kurulan ilişki bir talebe birçok tespit bağlar.
+- model/HardwareComponent, DiagnosisSeverity ve RepairAction geçerli değerleri sınırlar. Genel modelin çizimi bu değerlerden teşhis üretmez.
+- service/ComponentDiagnosisService.java kurucusuna ServiceApp, ComponentDiagnosisDao ve PaymentService verilir. read erişimi, save ayrıca düzenleme hakkını ve Change listesini doğrular. Result, listeyi editable bilgisiyle taşır.
+- dao/ComponentDiagnosisDao.java içindeki find ve save sözleşmesini dao/jdbc/JdbcComponentDiagnosisDao.java uygular. Servisin dao.save çağrısı çalışma anında verilen nesnenin metoduna gider. Bu, arayüz üzerinden çok biçimliliktir.
+- controller/ApiDtos.java içindeki ComponentDiagnosisResponse HTTP yanıtıdır. Eski talep DTO'su değişmez.
 

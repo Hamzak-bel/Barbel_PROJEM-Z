@@ -205,3 +205,11 @@ assertEquals(2, events.size());
 ## Birlikte doğrulayın
 
 Yerel demo şemasında `mvn -f backend/pom.xml "-Dservis.db.integration=true" "-Dservis.sprint.integration=true" test` çalıştırın. Yazma testleri kendi seri numaralarını üretir. Test raporunda atlanan testleri de okuyun. Şimdi geçmiş ve ödemenin neden farklı tablolarda olduğunu kodu kapatıp birbirinize anlatın.
+
+## 21. Bir RAM tespitini izleyin
+
+1. frontend/src/hardware/catalog.js dosyasında RAM anahtarını bulun. Aynı kimlik model/HardwareComponent.java içinde yer alır. Türkçe etiket değişse bile veri kimliği korunur.
+2. controller/ApiServlet.java içinde diagnoses yolunu bulun. İstekle gelen teknisyen adına neden güvenemeyiz? Geçerli kullanıcıyı sunucu oturumdan belirler.
+3. service/ComponentDiagnosisService.java içinde save metoduna bakın. RAM iki kez gönderilirse doğrulama kaydı durdurur. Ayrı bir istekte aynı parça güncellenebilir.
+4. dao/jdbc/JdbcComponentDiagnosisDao.java içinde FOR UPDATE ifadesini bulun. Servisin kapanması ile kaydın aynı anda yapılması riskine karşı talep kilit altında tekrar kontrol edilir. Tek işlemde gönderilen değişiklikler birlikte kaydedilir.
+5. Müşterinin GET yanıtındaki diagnoses dizisini HardwareScene.jsx ile karşılaştırın. Renk teknisyenin kaydından gelir. Dizinin boş olması için doğru yorum “tespit girilmedi” olur.

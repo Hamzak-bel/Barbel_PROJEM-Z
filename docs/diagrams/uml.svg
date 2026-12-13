@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 640" width="1150" height="640" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 993" width="1150" height="993" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
 <title>01   Sınıf diyagramı  /  temel ilişkiler</title>
 <defs>
 <marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
@@ -25,8 +25,24 @@
 <text x="432" y="584" text-anchor="start" fill="#ebf2ff" font-weight="400">+ pay(…): Payment</text>
 <rect x="835" y="510" rx="8" width="250" height="66" fill="#192638" stroke="#43637e"/><text x="960" y="537" text-anchor="middle" fill="#60e8fc" font-weight="700">JdbcPaymentDao</text>
 <text x="847" y="562" text-anchor="start" fill="#ebf2ff" font-weight="400">+ pay(…): Payment</text>
+<rect x="28" y="655" rx="8" width="303" height="110" fill="#192638" stroke="#43637e"/><text x="179.5" y="682" text-anchor="middle" fill="#60e8fc" font-weight="700">ComponentDiagnosisService</text>
+<text x="40" y="707" text-anchor="start" fill="#ebf2ff" font-weight="400">− dao: ComponentDiagnosisDao</text>
+<text x="40" y="729" text-anchor="start" fill="#ebf2ff" font-weight="400">+ read(…): Result</text>
+<text x="40" y="751" text-anchor="start" fill="#ebf2ff" font-weight="400">+ save(…): Result</text>
+<rect x="403" y="655" rx="8" width="335" height="88" fill="#192638" stroke="#43637e"/><text x="570.5" y="682" text-anchor="middle" fill="#60e8fc" font-weight="700">«interface» ComponentDiagnosisDao</text>
+<text x="415" y="707" text-anchor="start" fill="#ebf2ff" font-weight="400">+ find(…): List&lt;ComponentDiagnosis&gt;</text>
+<text x="415" y="729" text-anchor="start" fill="#ebf2ff" font-weight="400">+ save(…): List&lt;ComponentDiagnosis&gt;</text>
+<rect x="805" y="655" rx="8" width="313" height="88" fill="#192638" stroke="#43637e"/><text x="961.5" y="682" text-anchor="middle" fill="#60e8fc" font-weight="700">JdbcComponentDiagnosisDao</text>
+<text x="817" y="707" text-anchor="start" fill="#ebf2ff" font-weight="400">+ find(…): List&lt;ComponentDiagnosis&gt;</text>
+<text x="817" y="729" text-anchor="start" fill="#ebf2ff" font-weight="400">+ save(…): List&lt;ComponentDiagnosis&gt;</text>
+<rect x="403" y="810" rx="8" width="335" height="132" fill="#192638" stroke="#43637e"/><text x="570.5" y="837" text-anchor="middle" fill="#60e8fc" font-weight="700">«record» ComponentDiagnosis</text>
+<text x="415" y="862" text-anchor="start" fill="#ebf2ff" font-weight="400">− serviceRequestId: long</text>
+<text x="415" y="884" text-anchor="start" fill="#ebf2ff" font-weight="400">− component: HardwareComponent</text>
+<text x="415" y="906" text-anchor="start" fill="#ebf2ff" font-weight="400">− severity: DiagnosisSeverity</text>
+<text x="415" y="928" text-anchor="start" fill="#ebf2ff" font-weight="400">− repairAction: RepairAction</text>
 <polyline points="170,210 170,104 430,104" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#open)"/><polyline points="960,210 960,104 720,104" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#open)"/><polyline points="170,276 170,350" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="235" y="318" text-anchor="middle" fill="#ceebff" font-weight="400">1     ↔     0..*</text>
 <polyline points="960,276 960,350" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="1025" y="318" text-anchor="middle" fill="#ceebff" font-weight="400">1     ↔     0..*</text>
 <polyline points="295,382 835,382" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="560" y="370" text-anchor="middle" fill="#ceebff" font-weight="400">1   Device                                         0..*   ServiceRequest</text>
 <polyline points="835,543 720,543" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#open)"/><polyline points="295,543 420,543" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="355" y="532" text-anchor="middle" fill="#ceebff" font-weight="400">kullanır</text>
+<polyline points="331,708 403,708" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><polyline points="805,708 738,708" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#open)"/><polyline points="570,743 570,810" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><polyline points="1085,385 1134,385 1134,868 738,868" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="926" y="852" text-anchor="middle" fill="#ceebff" font-weight="400">1    talep    0..*</text>
 </svg>

@@ -1,4 +1,12 @@
 # Teknik Servis ve Arıza Takip MVP
+## Donanım Laboratuvarı
+
+[Uygulama ve test raporu](HARDWARE_LAB_REPORT.md) · [Kontrol noktaları](HARDWARE_LAB_CHECKPOINT.md)
+
+Menüden veya atölyede onarım masasına yaklaşıp E ile açın. Misafir genel modeli inceler. Atanmış teknisyen açık bir talepte parça, seviye, açıklama ve işlem seçerek kaydeder. Müşteri kendi talep detayından tespitleri görür. Boş liste cihazın test edildiğini göstermez. Model temsili olup otomatik teşhis yapmaz.
+
+Mevcut final sprint kurulumunda yalnız 003 eksikse yedekten sonra sadece bu dosyayı uygulayın. Önceki sürümler için sıra aşağıdadır.
+
 ## Final sprint
 
 [Çevrimdışı teknik site](docs/index.html) · [Öğrenme](docs/LEARNING_GUIDE.md) · [Sunum](docs/PRESENTATION_GUIDE.md) · [Sonuçlar](FINAL_DEVELOPMENT_REPORT.md)
@@ -9,6 +17,7 @@ Yeni kurulumda `database/schema.sql` yeterlidir. Mevcut veritabanını önce yed
 USE servis_db;
 SOURCE database/migrations/001-history.sql
 SOURCE database/migrations/002-payments.sql
+SOURCE database/migrations/003-component-diagnoses.sql
 ```
 
 - `GET /api/requests/{id}/history` sahip veya atanmış teknisyene sıralı olayları verir. Eski olaylar tahmin edilmez.
@@ -47,7 +56,7 @@ Maven WAR'ı derlemek için proje kökünde `mvn -f backend/pom.xml package` ça
 
 ## Veritabanı
 
-`database/schema.sql` `servis_db` veritabanı ile `users`, `devices`, `service_requests`, `service_request_history` ve `payments` tablolarını kurar. MySQL parolanızı repoya yazmayın. `backend/database.local.properties.example` dosyasını `backend/database.local.properties` adıyla kopyalayıp mevcut yerel parolanızı yalnızca bu yerel dosyada belirtin. Gerçek parola dosyası Git tarafından yok sayılır. `DatabaseSchemaInstaller` bu şemayı uygular; Tomcat başlangıcında demo hesapları yoksa eklenir.
+`database/schema.sql` `servis_db` veritabanı ile `users`, `devices`, `service_requests`, `service_request_history`, `payments` ve `component_diagnoses` tablolarını kurar. MySQL parolanızı repoya yazmayın. `backend/database.local.properties.example` dosyasını `backend/database.local.properties` adıyla kopyalayıp mevcut yerel parolanızı yalnızca bu yerel dosyada belirtin. Gerçek parola dosyası Git tarafından yok sayılır. `DatabaseSchemaInstaller` bu şemayı uygular; Tomcat başlangıcında demo hesapları yoksa eklenir.
 
 ### Sunum demo kayıtları
 

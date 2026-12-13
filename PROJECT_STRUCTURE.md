@@ -32,7 +32,14 @@ frontend/src/main.jsx React'i başlatır. App.jsx cihaz formunu, talep listesini
 - `model/ServiceRequestHistory.java` olay verisini, `Payment.java`, `PaymentMethod.java` ve `PaymentStatus.java` simülasyonu tanımlar.
 - `dao/PaymentDao.java` sözleşmesi, `dao/jdbc/JdbcPaymentDao.java` kilitli yazma, `service/PaymentService.java` rol kontrolü, `dao/jdbc/JdbcTransaction.java` bağlantı ve geri alma yönetimidir.
 - `JdbcServiceRequestDao` geçmişi aynı transaction içinde ekler. `ApiDtos.java` PaymentInput ve PaymentResponse içerir.
-- `database/migrations/001-history.sql` ve `002-payments.sql` mevcut kurulumları genişletir. İki yeni tablo service_requests.id alanına bağlıdır. Olayı oluşturan kullanıcı users.id ile ilişkilidir.
+- `database/migrations/001-history.sql`, `002-payments.sql` ve `003-component-diagnoses.sql` mevcut kurulumları genişletir. Üç ek tablo service_requests.id alanına bağlıdır. Olayı oluşturan kullanıcı users.id ile ilişkilidir.
 - `frontend/src/components/RequestActivity.jsx` geçmiş, simülasyon ve onay penceresini, `Receipt.jsx` baskı görünümünü sağlar. `frontend/src/styles/activity.css` bu alanları biçimlendirir.
 - `backend/src/test/java/com/ekip/servis/dao/jdbc/SprintIntegrationTest.java` yerel yazma testlerini içerir.
 - `docs/index.html` bağımsız rehberdir. `docs/assets` CSS ve JavaScript, `docs/diagrams` görseller ve üretim kaynağıdır.
+
+## Hardware Lab
+
+- frontend/src/hardware/ ortak paneli, bileşen sözlüğünü, 3D parçaları ve kamera kontrollerini içerir.
+- backend/src/main/java/com/ekip/servis/ altında model/ComponentDiagnosis, service/ComponentDiagnosisService ve dao/ComponentDiagnosisDao ile dao/jdbc/JdbcComponentDiagnosisDao bulunur.
+- controller/ApiServlet ve ApiDtos mevcut oturumla tespit isteklerini taşır.
+- database/migrations/003-component-diagnoses.sql tabloyu kurar. HARDWARE_LAB_REPORT.md test kapsamını açıklar.

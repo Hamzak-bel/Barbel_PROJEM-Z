@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 700" width="1190" height="700" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 1010" width="1190" height="1010" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
 <title>02   MySQL  /  PK birincil   FK dış   UQ benzersiz</title>
 <defs>
 <marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
@@ -48,10 +48,22 @@
 <text x="912" y="600" text-anchor="start" fill="#ebf2ff" font-weight="400">payment_method</text>
 <text x="912" y="622" text-anchor="start" fill="#ebf2ff" font-weight="400">UQ transaction_reference</text>
 <text x="912" y="644" text-anchor="start" fill="#ebf2ff" font-weight="400">paid_at</text>
+<rect x="425" y="720" rx="8" width="330" height="242" fill="#192638" stroke="#43637e"/><text x="590" y="747" text-anchor="middle" fill="#60e8fc" font-weight="700">component_diagnoses</text>
+<text x="437" y="772" text-anchor="start" fill="#ebf2ff" font-weight="400">PK id</text>
+<text x="437" y="794" text-anchor="start" fill="#ebf2ff" font-weight="400">FK service_request_id</text>
+<text x="437" y="816" text-anchor="start" fill="#ebf2ff" font-weight="400">component</text>
+<text x="437" y="838" text-anchor="start" fill="#ebf2ff" font-weight="400">severity</text>
+<text x="437" y="860" text-anchor="start" fill="#ebf2ff" font-weight="400">diagnosis_note</text>
+<text x="437" y="882" text-anchor="start" fill="#ebf2ff" font-weight="400">repair_action</text>
+<text x="437" y="904" text-anchor="start" fill="#ebf2ff" font-weight="400">FK diagnosed_by</text>
+<text x="437" y="926" text-anchor="start" fill="#ebf2ff" font-weight="400">created_at, updated_at</text>
+<text x="437" y="948" text-anchor="start" fill="#ebf2ff" font-weight="400">UQ (service_request_id, component)</text>
 <polyline points="269,138 455,138" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="362" y="128" text-anchor="middle" fill="#ceebff" font-weight="400">1    sahip    0..*</text>
 <polyline points="710,138 900,138" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="805" y="128" text-anchor="middle" fill="#ceebff" font-weight="400">1    cihaz    0..*</text>
 <polyline points="145,268 145,328 900,328" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="542" y="317" text-anchor="middle" fill="#ceebff" font-weight="400">1    teknisyen    0..*</text>
 <polyline points="90,268 90,504 430,504" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="290" y="494" text-anchor="middle" fill="#ceebff" font-weight="400">1    aktör    0..*</text>
 <polyline points="900,344 804,344 804,463 720,463" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="762" y="451" text-anchor="middle" fill="#ceebff" font-weight="400">1  →  0..*</text>
 <polyline points="1030,356 1030,460" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="1092" y="417" text-anchor="middle" fill="#ceebff" font-weight="400">1    →    0..1</text>
+<polyline points="48,268 48,863 425,863" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="228" y="850" text-anchor="middle" fill="#ceebff" font-weight="400">1   teknisyen   0..*</text>
+<polyline points="1100,356 1178,356 1178,784 755,784" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="963" y="770" text-anchor="middle" fill="#ceebff" font-weight="400">1   talep   0..*</text>
 </svg>
