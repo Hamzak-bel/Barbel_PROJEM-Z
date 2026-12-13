@@ -275,7 +275,7 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 - [x] Stage 0: `refactor/oop-architecture` branch'i güncel `feature/frontend-redesign` tabanından oluşturuldu; `OOP_ANALYSIS.md` ve `OOP_REFACTOR_PLAN.md` branch'e korunarak kaydedildi.
 - [x] Mevcut API davranışını salt-okuma regresyon betiğiyle kayda al: `backend/scripts/api-regression.mjs`. Login/session, cihaz/talep JSON alanları, null alanların JSON'dan çıkarılması, 401/403 rol kontrolleri, logout ve 10 demo cihaz/12 talep durum dağılımı doğrulandı.
 - [x] Baseline `mvn -f backend/pom.xml -q test` başarılı; mevcut backend'de test sınıfı olmadığı ayrıca kaydedildi. API smoke/regresyon betiği yerel Tomcat/MySQL üzerinde başarılı.
-- [ ] Domain model sınıfları ve `UserRole` kullanımı.
+- [x] Stage 1: abstract `User`, `Customer`, `Technician`, `Device`, `ServiceRequest` ve `UserRole.fromDatabase`/`User.fromRole` eklendi. JUnit Jupiter yalnız `test` scope'unda; domain testleri 4/4 geçti (roller, ilişki, zorunlu alanlar, geçişler, maliyet ve hata atomikliği).
 - [ ] DAO interface'leri ve JDBC implementasyonları.
 - [ ] Service ve Controller DTO/mapper geçişi; eski Map tabanlı repository yolunun kaldırılması.
 - [ ] Final regresyon, Maven test/build, Tomcat WAR, frontend production build ve dokümantasyon güncellemesi.
