@@ -29,8 +29,7 @@ const FLOW_STAGES = [
 const DEVICE_TYPES = ['Dizüstü bilgisayar', 'Masaüstü bilgisayar', 'Akıllı telefon', 'Tablet', 'Monitör', 'Yazıcı', 'Diğer'];
 
 function storedTheme() {
-  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; }
-  catch { return 'dark'; }
+  return document.documentElement.dataset.theme || 'dark';
 }
 
 export default function App() {
