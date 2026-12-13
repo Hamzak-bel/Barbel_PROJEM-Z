@@ -1,0 +1,6 @@
+# Hardware Lab
+
+Dal feature/hardware-lab. Taban 2f3a2ce, etiket v2.0-immersive-service-center.
+
+
+- 1. V2 yerel ve uzak 2f3a2ce ile eşleşti. Etiket gönderildi. Yerel yedek database/backups/before-hardware-lab-20261214-001520.sql. Beş tablo ve tamamlanma satırı doğrulandı. API başlangıç testi 10 demo cihaz ve 12 talep ile geçti.
