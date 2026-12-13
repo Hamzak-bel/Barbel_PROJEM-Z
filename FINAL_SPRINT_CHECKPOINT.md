@@ -9,3 +9,5 @@ Her kurulumda database/schema.sql veya mevcut veritabanında database/migrations
 - 2. 002-payments iki kez uygulandı. Maven 8/8, eş zamanlı ödeme, yanlış tutar, rol, sahiplik, eksik tutar, ödenmiş tutar kilidi geçti. WAR Tomcat’e kopyalandı. Vite başarılı.
 
 - 3. Makbuz. Edge geçici cihaz 23, talep 25, dört olay, filtre, ödeme, print görünümü ve PDF üretimi (35264 bayt), iki tema × altı genişlik başarılı.
+
+- 4. Sekiz SVG, Node ile düzenlenebilir render.mjs kaynağından üretildi. XML ayrıştırması geçti. Test kayıtları silindi, API özeti değişmedi.

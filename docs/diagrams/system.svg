@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 438" width="1020" height="438" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
+<title>03   İstek yolu  /  geliştirme ortamı</title>
+<defs>
+<marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
+<marker id="open" orient="auto" refX="10" refY="5" markerWidth="12" markerHeight="12"><path d="M0 0 L10 5 L0 10Z" fill="#101722" stroke="#52dded"/></marker>
+</defs><rect width="100%" height="100%" fill="#101722"/><text x="24" y="36" text-anchor="start" fill="#a3f75b" font-weight="700">03   İstek yolu  /  geliştirme ortamı</text>
+<rect x="30" y="80" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="150" y="107" text-anchor="middle" fill="#60e8fc" font-weight="700">React · App.jsx</text>
+<text x="42" y="132" text-anchor="start" fill="#ebf2ff" font-weight="400">apiRequest · fetch</text>
+<rect x="390" y="80" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="510" y="107" text-anchor="middle" fill="#60e8fc" font-weight="700">Vite · 5173</text>
+<text x="402" y="132" text-anchor="start" fill="#ebf2ff" font-weight="400">/api → /servis/api</text>
+<rect x="750" y="80" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="870" y="107" text-anchor="middle" fill="#60e8fc" font-weight="700">Tomcat 10.1 · 8080</text>
+<text x="762" y="132" text-anchor="start" fill="#ebf2ff" font-weight="400">ApiAuthFilter</text>
+<rect x="750" y="224" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="870" y="251" text-anchor="middle" fill="#60e8fc" font-weight="700">ApiServlet</text>
+<text x="762" y="276" text-anchor="start" fill="#ebf2ff" font-weight="400">dispatch · Gson</text>
+<rect x="390" y="224" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="510" y="251" text-anchor="middle" fill="#60e8fc" font-weight="700">ServiceApp</text>
+<text x="402" y="276" text-anchor="start" fill="#ebf2ff" font-weight="400">PaymentService</text>
+<rect x="30" y="224" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="150" y="251" text-anchor="middle" fill="#60e8fc" font-weight="700">DAO interface</text>
+<text x="42" y="276" text-anchor="start" fill="#ebf2ff" font-weight="400">Jdbc…Dao</text>
+<rect x="30" y="352" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="150" y="379" text-anchor="middle" fill="#60e8fc" font-weight="700">JDBC</text>
+<text x="42" y="404" text-anchor="start" fill="#ebf2ff" font-weight="400">DatabaseConnection.open</text>
+<rect x="390" y="352" rx="8" width="240" height="66" fill="#192638" stroke="#43637e"/><text x="510" y="379" text-anchor="middle" fill="#60e8fc" font-weight="700">MySQL</text>
+<text x="402" y="404" text-anchor="start" fill="#ebf2ff" font-weight="400">servis_db · InnoDB</text>
+<polyline points="270,110 390,110" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="330" y="100" text-anchor="middle" fill="#ceebff" font-weight="400">JSON</text>
+<polyline points="630,110 750,110" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="690" y="100" text-anchor="middle" fill="#ceebff" font-weight="400">proxy</text>
+<polyline points="870,146 870,224" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="915" y="188" text-anchor="middle" fill="#ceebff" font-weight="400">session</text>
+<polyline points="750,252 630,252" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="390,252 270,252" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="150,290 150,352" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="270,382 390,382" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="330" y="372" text-anchor="middle" fill="#ceebff" font-weight="400">SQL</text>
+</svg>

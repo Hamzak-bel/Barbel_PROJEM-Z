@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 640" width="1150" height="640" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
+<title>01   Sınıf diyagramı  /  temel ilişkiler</title>
+<defs>
+<marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
+<marker id="open" orient="auto" refX="10" refY="5" markerWidth="12" markerHeight="12"><path d="M0 0 L10 5 L0 10Z" fill="#101722" stroke="#52dded"/></marker>
+</defs><rect width="100%" height="100%" fill="#101722"/><text x="24" y="36" text-anchor="start" fill="#a3f75b" font-weight="700">01   Sınıf diyagramı  /  temel ilişkiler</text>
+<rect x="430" y="60" rx="8" width="290" height="88" fill="#192638" stroke="#43637e"/><text x="575" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">User {abstract}</text>
+<text x="442" y="112" text-anchor="start" fill="#ebf2ff" font-weight="400">− id: Long</text>
+<text x="442" y="134" text-anchor="start" fill="#ebf2ff" font-weight="400">+ getRole(): UserRole {abstract}</text>
+<rect x="45" y="210" rx="8" width="250" height="66" fill="#192638" stroke="#43637e"/><text x="170" y="237" text-anchor="middle" fill="#60e8fc" font-weight="700">Customer</text>
+<text x="57" y="262" text-anchor="start" fill="#ebf2ff" font-weight="400">+ getRole(): UserRole</text>
+<rect x="835" y="210" rx="8" width="250" height="66" fill="#192638" stroke="#43637e"/><text x="960" y="237" text-anchor="middle" fill="#60e8fc" font-weight="700">Technician</text>
+<text x="847" y="262" text-anchor="start" fill="#ebf2ff" font-weight="400">+ getRole(): UserRole</text>
+<rect x="45" y="350" rx="8" width="250" height="66" fill="#192638" stroke="#43637e"/><text x="170" y="377" text-anchor="middle" fill="#60e8fc" font-weight="700">Device</text>
+<text x="57" y="402" text-anchor="start" fill="#ebf2ff" font-weight="400">− owner: Customer</text>
+<rect x="835" y="350" rx="8" width="250" height="110" fill="#192638" stroke="#43637e"/><text x="960" y="377" text-anchor="middle" fill="#60e8fc" font-weight="700">ServiceRequest</text>
+<text x="847" y="402" text-anchor="start" fill="#ebf2ff" font-weight="400">− device: Device</text>
+<text x="847" y="424" text-anchor="start" fill="#ebf2ff" font-weight="400">− technician: Technician</text>
+<text x="847" y="446" text-anchor="start" fill="#ebf2ff" font-weight="400">+ updateWork(…): void</text>
+<rect x="45" y="510" rx="8" width="250" height="88" fill="#192638" stroke="#43637e"/><text x="170" y="537" text-anchor="middle" fill="#60e8fc" font-weight="700">PaymentService</text>
+<text x="57" y="562" text-anchor="start" fill="#ebf2ff" font-weight="400">− payments: PaymentDao</text>
+<text x="57" y="584" text-anchor="start" fill="#ebf2ff" font-weight="400">+ pay(…): Payment</text>
+<rect x="420" y="510" rx="8" width="300" height="88" fill="#192638" stroke="#43637e"/><text x="570" y="537" text-anchor="middle" fill="#60e8fc" font-weight="700">«interface» PaymentDao</text>
+<text x="432" y="562" text-anchor="start" fill="#ebf2ff" font-weight="400">+ find(long): Payment</text>
+<text x="432" y="584" text-anchor="start" fill="#ebf2ff" font-weight="400">+ pay(…): Payment</text>
+<rect x="835" y="510" rx="8" width="250" height="66" fill="#192638" stroke="#43637e"/><text x="960" y="537" text-anchor="middle" fill="#60e8fc" font-weight="700">JdbcPaymentDao</text>
+<text x="847" y="562" text-anchor="start" fill="#ebf2ff" font-weight="400">+ pay(…): Payment</text>
+<polyline points="170,210 170,104 430,104" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#open)"/><polyline points="960,210 960,104 720,104" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#open)"/><polyline points="170,276 170,350" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="235" y="318" text-anchor="middle" fill="#ceebff" font-weight="400">1     ↔     0..*</text>
+<polyline points="960,276 960,350" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="1025" y="318" text-anchor="middle" fill="#ceebff" font-weight="400">1     ↔     0..*</text>
+<polyline points="295,382 835,382" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="560" y="370" text-anchor="middle" fill="#ceebff" font-weight="400">1   Device                                         0..*   ServiceRequest</text>
+<polyline points="835,543 720,543" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#open)"/><polyline points="295,543 420,543" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="355" y="532" text-anchor="middle" fill="#ceebff" font-weight="400">kullanır</text>
+</svg>

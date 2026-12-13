@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 700" width="1190" height="700" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#ecf6ff">
+<title>02   MySQL  /  PK birincil   FK dış   UQ benzersiz</title>
+<defs>
+<marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
+<marker id="open" orient="auto" refX="10" refY="5" markerWidth="12" markerHeight="12"><path d="M0 0 L10 5 L0 10Z" fill="#101722" stroke="#52dded"/></marker>
+</defs><rect width="100%" height="100%" fill="#101722"/><text x="24" y="36" text-anchor="start" fill="#a3f75b" font-weight="700">02   MySQL  /  PK birincil   FK dış   UQ benzersiz</text>
+<rect x="24" y="70" rx="8" width="245" height="198" fill="#192638" stroke="#43637e"/><text x="146.5" y="97" text-anchor="middle" fill="#60e8fc" font-weight="700">users</text>
+<text x="36" y="122" text-anchor="start" fill="#ebf2ff" font-weight="400">PK id</text>
+<text x="36" y="144" text-anchor="start" fill="#ebf2ff" font-weight="400">full_name</text>
+<text x="36" y="166" text-anchor="start" fill="#ebf2ff" font-weight="400">UQ email</text>
+<text x="36" y="188" text-anchor="start" fill="#ebf2ff" font-weight="400">password_hash</text>
+<text x="36" y="210" text-anchor="start" fill="#ebf2ff" font-weight="400">role</text>
+<text x="36" y="232" text-anchor="start" fill="#ebf2ff" font-weight="400">active</text>
+<text x="36" y="254" text-anchor="start" fill="#ebf2ff" font-weight="400">created_at</text>
+<rect x="455" y="70" rx="8" width="255" height="198" fill="#192638" stroke="#43637e"/><text x="582.5" y="97" text-anchor="middle" fill="#60e8fc" font-weight="700">devices</text>
+<text x="467" y="122" text-anchor="start" fill="#ebf2ff" font-weight="400">PK id</text>
+<text x="467" y="144" text-anchor="start" fill="#ebf2ff" font-weight="400">FK owner_user_id</text>
+<text x="467" y="166" text-anchor="start" fill="#ebf2ff" font-weight="400">device_type</text>
+<text x="467" y="188" text-anchor="start" fill="#ebf2ff" font-weight="400">brand</text>
+<text x="467" y="210" text-anchor="start" fill="#ebf2ff" font-weight="400">model</text>
+<text x="467" y="232" text-anchor="start" fill="#ebf2ff" font-weight="400">UQ serial_number</text>
+<text x="467" y="254" text-anchor="start" fill="#ebf2ff" font-weight="400">created_at</text>
+<rect x="900" y="70" rx="8" width="265" height="286" fill="#192638" stroke="#43637e"/><text x="1032.5" y="97" text-anchor="middle" fill="#60e8fc" font-weight="700">service_requests</text>
+<text x="912" y="122" text-anchor="start" fill="#ebf2ff" font-weight="400">PK id</text>
+<text x="912" y="144" text-anchor="start" fill="#ebf2ff" font-weight="400">FK device_id</text>
+<text x="912" y="166" text-anchor="start" fill="#ebf2ff" font-weight="400">FK technician_id</text>
+<text x="912" y="188" text-anchor="start" fill="#ebf2ff" font-weight="400">issue_description</text>
+<text x="912" y="210" text-anchor="start" fill="#ebf2ff" font-weight="400">status</text>
+<text x="912" y="232" text-anchor="start" fill="#ebf2ff" font-weight="400">diagnosis</text>
+<text x="912" y="254" text-anchor="start" fill="#ebf2ff" font-weight="400">repair_notes</text>
+<text x="912" y="276" text-anchor="start" fill="#ebf2ff" font-weight="400">estimated_cost</text>
+<text x="912" y="298" text-anchor="start" fill="#ebf2ff" font-weight="400">final_cost</text>
+<text x="912" y="320" text-anchor="start" fill="#ebf2ff" font-weight="400">created_at</text>
+<text x="912" y="342" text-anchor="start" fill="#ebf2ff" font-weight="400">updated_at</text>
+<rect x="430" y="410" rx="8" width="290" height="198" fill="#192638" stroke="#43637e"/><text x="575" y="437" text-anchor="middle" fill="#60e8fc" font-weight="700">service_request_history</text>
+<text x="442" y="462" text-anchor="start" fill="#ebf2ff" font-weight="400">PK id</text>
+<text x="442" y="484" text-anchor="start" fill="#ebf2ff" font-weight="400">FK service_request_id</text>
+<text x="442" y="506" text-anchor="start" fill="#ebf2ff" font-weight="400">FK changed_by_user_id</text>
+<text x="442" y="528" text-anchor="start" fill="#ebf2ff" font-weight="400">previous_status</text>
+<text x="442" y="550" text-anchor="start" fill="#ebf2ff" font-weight="400">new_status</text>
+<text x="442" y="572" text-anchor="start" fill="#ebf2ff" font-weight="400">note</text>
+<text x="442" y="594" text-anchor="start" fill="#ebf2ff" font-weight="400">created_at</text>
+<rect x="900" y="460" rx="8" width="265" height="198" fill="#192638" stroke="#43637e"/><text x="1032.5" y="487" text-anchor="middle" fill="#60e8fc" font-weight="700">payments</text>
+<text x="912" y="512" text-anchor="start" fill="#ebf2ff" font-weight="400">PK id</text>
+<text x="912" y="534" text-anchor="start" fill="#ebf2ff" font-weight="400">FK UQ service_request_id</text>
+<text x="912" y="556" text-anchor="start" fill="#ebf2ff" font-weight="400">amount</text>
+<text x="912" y="578" text-anchor="start" fill="#ebf2ff" font-weight="400">payment_status</text>
+<text x="912" y="600" text-anchor="start" fill="#ebf2ff" font-weight="400">payment_method</text>
+<text x="912" y="622" text-anchor="start" fill="#ebf2ff" font-weight="400">UQ transaction_reference</text>
+<text x="912" y="644" text-anchor="start" fill="#ebf2ff" font-weight="400">paid_at</text>
+<polyline points="269,138 455,138" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="362" y="128" text-anchor="middle" fill="#ceebff" font-weight="400">1    sahip    0..*</text>
+<polyline points="710,138 900,138" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="805" y="128" text-anchor="middle" fill="#ceebff" font-weight="400">1    cihaz    0..*</text>
+<polyline points="145,268 145,328 900,328" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="542" y="317" text-anchor="middle" fill="#ceebff" font-weight="400">1    teknisyen    0..*</text>
+<polyline points="90,268 90,504 430,504" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="290" y="494" text-anchor="middle" fill="#ceebff" font-weight="400">1    aktör    0..*</text>
+<polyline points="900,344 804,344 804,463 720,463" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="762" y="451" text-anchor="middle" fill="#ceebff" font-weight="400">1  →  0..*</text>
+<polyline points="1030,356 1030,460" fill="none" stroke="#52dded" stroke-width="1.5"  /><text x="1092" y="417" text-anchor="middle" fill="#ceebff" font-weight="400">1    →    0..1</text>
+</svg>
