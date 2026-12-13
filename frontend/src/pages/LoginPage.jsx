@@ -1,3 +1,4 @@
+import { Form } from '../components/Feedback.jsx';
 import { useState } from 'react';
 import TechnicianArtwork from '../components/TechnicianArtwork.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -38,7 +39,7 @@ export default function LoginPage({ onSubmit, busy, error, notice, theme, onTogg
             <p>Servis hesabınıza erişim sağlayın.</p>
           </div>
 
-          <form aria-busy={busy} onSubmit={onSubmit} className="login-form">
+          <Form aria-busy={busy} onSubmit={onSubmit} className="login-form">
             <label className="login-field">
               <span>E-posta adresi</span>
               <span className="login-input-shell"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m3.5 5 6.5 5 6.5-5"/></svg><input name="email" type="email" autoComplete="username" placeholder="ornek@servis.local" required /></span>
@@ -48,7 +49,7 @@ export default function LoginPage({ onSubmit, busy, error, notice, theme, onTogg
               <span className="login-input-shell"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="9" rx="2"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5M10 12v2"/></svg><input name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Şifrenizi girin" required /><button className="login-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10s2.8-5 8.2-5 8.2 5 8.2 5-2.8 5-8.2 5-8.2-5-8.2-5Z"/><circle cx="10" cy="10" r="2.2"/></svg></button></span>
             </label>
             <button className="login-submit" type="submit" disabled={busy}>{busy && <i className="button-spinner" aria-hidden="true" />}<span>{busy ? 'Oturum açılıyor…' : 'Sisteme Giriş Yap'}</span></button>
-          </form>
+          </Form>
 
           {error && <p className="login-feedback login-feedback-error" role="alert">{error}</p>}
           {notice && <p className="login-feedback login-feedback-success" role="status">{notice}</p>}

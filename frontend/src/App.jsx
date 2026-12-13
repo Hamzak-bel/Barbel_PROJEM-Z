@@ -1,3 +1,4 @@
+import { Feedback, Form, Skeleton } from './components/Feedback.jsx';
 import StatusDonut from './components/StatusDonut.jsx';
 import Icon from './components/Icon.jsx';
 import StatCard from './components/StatCard.jsx';
@@ -45,6 +46,8 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [pendingForm, setPendingForm] = useState('');
   const actionPending = useRef(false);
 
   useLayoutEffect(() => {
@@ -58,6 +61,7 @@ export default function App() {
     const [nextRequests, nextDevices] = await Promise.all([
       apiRequest('/requests'), role === 'USER' ? apiRequest('/devices') : Promise.resolve([]),
     ]);
+    setReady(true);
     setRequests(nextRequests);
     setDevices(nextDevices);
     if (selected) {
@@ -67,20 +71,24 @@ export default function App() {
   }, [selected]);
 
   useEffect(() => {
+    let active = true;
     apiRequest('/auth/me').then((session) => {
+      if (!active) return;
       setUser(session);
       setView(session.role === 'USER' ? 'devices' : 'requests');
-      return loadData(session.role);
+      return loadData(session.role).catch(e => setError(e.message));
     }).catch(() => {});
+    return () => { active = false; };
   }, []);
 
-  const run = async (action, successMessage) => {
+  const run = async (action, successMessage, form = '') => {
     if (actionPending.current) return;
     actionPending.current = true;
+    setPendingForm(form);
     setError(''); setNotice(''); setBusy(true);
     try { await action(); if (successMessage) setNotice(successMessage); }
     catch (e) { setError(e.message); }
-    finally { actionPending.current = false; setBusy(false); }
+    finally { actionPending.current = false; setBusy(false); setPendingForm(''); }
   };
 
   const login = async (event) => {
@@ -92,7 +100,7 @@ export default function App() {
   };
 
   const logout = () => run(async () => {
-    await apiRequest('/auth/logout', { method: 'POST' }); setUser(null); setRequests([]); setDevices([]); setSelected(null);
+    await apiRequest('/auth/logout', { method: 'POST' }); setReady(false); setUser(null); setRequests([]); setDevices([]); setSelected(null);
   });
 
   const addDevice = (event) => {
@@ -100,7 +108,7 @@ export default function App() {
     run(async () => {
       await apiRequest('/devices', { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
       element.reset(); await loadData('USER');
-    }, 'Cihaz listenize eklendi.');
+    }, 'Cihaz listenize eklendi.', 'device');
   };
 
   const addRequest = (event) => {
@@ -108,7 +116,7 @@ export default function App() {
     run(async () => {
       await apiRequest('/requests', { method: 'POST', body: JSON.stringify({ deviceId: Number(form.get('deviceId')), issueDescription: form.get('issueDescription') }) });
       element.reset(); await loadData('USER');
-    }, 'Servis talebiniz teknisyene iletildi.');
+    }, 'Servis talebiniz teknisyene iletildi.', 'request');
   };
 
   const saveWork = (event) => {
@@ -118,7 +126,7 @@ export default function App() {
     run(async () => {
       const updated = await apiRequest(`/requests/${selected.id}/work`, { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
       setSelected(updated); await loadData('TECHNICIAN');
-    }, 'Talep bilgileri güncellendi.');
+    }, 'Talep bilgileri güncellendi.', 'work');
   };
 
   const refresh = () => user && run(() => loadData(user.role), 'Bilgiler yenilendi.');
@@ -146,37 +154,35 @@ export default function App() {
         <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" aria-label="Oturumu kapat" onClick={logout}><Icon name="logout" /> <span>Oturumu kapat</span></button></div>
       </aside>
       <main className="main-panel" id="top">
-        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
+        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" disabled={busy} aria-busy={busy} onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
         <div className="content" key={selected?.id ?? view}>
           <div className="page-heading"><div><h1>{page.title}</h1><p className="muted">{page.description}</p></div></div>
-          <Feedback error={error} notice={notice} />
-          {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} />}
+          <Feedback error={error} notice={notice} dismiss={setNotice} />
+          {!ready && !error && <Skeleton devices={view === 'devices'} />}
+          {ready && <>
+          {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} pendingForm={pendingForm} />}
           {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} />}
-          {selected && <RequestDetail item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} />}
+          {selected && <RequestDetail item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />}
+          </>}
         </div>
       </main>
     </div>
   );
 }
 
-function Feedback({ error, notice }) {
-  if (!error && !notice) return null;
-  return <div className={`feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</div>;
-}
-
-function UserDevices({ devices, requests, onAdd, onRequest, busy }) {
+function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm }) {
   return <div className="dashboard-grid">
     <section className="panel"><div className="panel-heading"><div><h2>Cihaz kaydet</h2><p>Servis talebi açmak için önce cihazınızı ekleyin.</p></div></div>
-      <form className="form-grid" onSubmit={onAdd}>
+      <Form aria-busy={busy} className="form-grid" onSubmit={onAdd}>
         <label>Cihaz türü<select name="deviceType" defaultValue="" required><option value="" disabled>Cihaz türü seçin</option>{DEVICE_TYPES.map((type) => <option value={type} key={type}>{type}</option>)}</select></label>
         <label>Marka<input name="brand" placeholder="Örn. Lenovo" required /></label>
         <label>Model<input name="model" placeholder="Örn. ThinkPad E14" required /></label>
         <label>Seri numarası<input name="serialNumber" placeholder="Cihazın seri numarası" required /></label>
-        <button className="button primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Cihazı kaydet'}</button>
-      </form>
+        <button className="button primary" disabled={busy}>{pendingForm === 'device' ? 'Kaydediliyor…' : 'Cihazı kaydet'}</button>
+      </Form>
     </section>
     <section className="panel request-create"><div className="panel-heading"><div><h2>Servis talebi oluştur</h2><p>Arızayı kısaca anlatın, teknisyenimize iletelim.</p></div></div>
-      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <form className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{busy ? 'Gönderiliyor…' : 'Talebi gönder'}</button></form>}
+      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <Form aria-busy={busy} className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{pendingForm === 'request' ? 'Gönderiliyor…' : 'Talebi gönder'}</button></Form>}
     </section>
     <section className="panel device-panel"><div className="panel-heading"><div><h2>Kayıtlı cihazlar</h2><p>{devices.length} cihaz hesabınıza bağlı</p></div><span className="count-badge">{devices.length}</span></div>
       {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><DeviceIcon type={d.deviceType} /><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}
@@ -271,7 +277,7 @@ function RequestTable({ requests, technician, onSelect }) {
   </tbody></table></div>;
 }
 
-function RequestDetail({ item, technician, onBack, onSave, busy }) {
+function RequestDetail({ item, technician, onBack, onSave, busy, pendingForm }) {
   return <div className="detail-layout"><section className="panel detail-main">
     <button className="back-link" onClick={onBack}>← Taleplere dön</button>
     <div className="detail-title"><div><p className="eyebrow">{formatRequestId(item.id)}</p><h2>{item.brand} {item.model}</h2><p className="muted">{item.deviceType} · Seri no {item.serialNumber}</p></div><StatusBadge status={item.status} /></div>
@@ -281,14 +287,14 @@ function RequestDetail({ item, technician, onBack, onSave, busy }) {
       <InfoCard icon={<Icon name="search" />} title="Arıza tespiti" text={item.diagnosis} empty="Teknisyen tarafından henüz arıza tespiti eklenmedi." />
       <InfoCard icon={<Icon name="tool" />} title="Yapılan işlem" text={item.repairNotes} empty="Henüz yapılan bir işlem kaydedilmedi." />
     </div>
-    {technician ? <form className="work-form" onSubmit={onSave}>
+    {technician ? <Form aria-busy={busy} className="work-form" onSubmit={onSave}>
       <span className="section-label">SERVİS BİLGİLERİNİ GÜNCELLE</span>
       <label>Durum<select name="status" defaultValue={item.status}>{(NEXT_STATUSES[item.status] || [item.status]).map((status) => <option value={status} key={status}>{STATUS_LABELS[status]}</option>)}</select></label>
       <label>Arıza tespiti<textarea name="diagnosis" rows="3" defaultValue={item.diagnosis || ''} placeholder="Tespit edilen arızayı açıklayın" /></label>
       <label>Yapılan işlem<textarea name="repairNotes" rows="3" defaultValue={item.repairNotes || ''} placeholder="Gerçekleştirilen onarım işlemini yazın" /></label>
       <div className="form-grid two"><label>Tahmini maliyet (₺)<input name="estimatedCost" type="number" min="0" step="0.01" defaultValue={item.estimatedCost ?? ''} placeholder="Belirlenmediyse boş bırakın" /></label><label>Nihai maliyet (₺)<input name="finalCost" type="number" min="0" step="0.01" defaultValue={item.finalCost ?? ''} placeholder="Onarım tamamlandığında girin" /></label></div>
-      <button className="button primary" disabled={busy}>{busy ? <><span className="button-spinner" /> Kaydediliyor…</> : 'Güncellemeyi kaydet'}</button>
-    </form> : <CostSummary item={item} />}
+      <button className="button primary" disabled={busy}>{pendingForm === 'work' ? <><span className="button-spinner" /> Kaydediliyor…</> : 'Güncellemeyi kaydet'}</button>
+    </Form> : <CostSummary item={item} />}
   </section>
     {!technician && <aside className="panel detail-aside"><span className="section-label">MALİYET ÖZETİ</span><div className="summary-line"><span>Tahmini tutar</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line summary-final"><span>Nihai servis tutarı</span><strong>{formatMoney(item.finalCost)}</strong></div><p className="cost-note">Nihai tutar, teknisyen tarafından kaydedildiğinde burada görünür.</p></aside>}
   </div>;
@@ -321,7 +327,7 @@ function CostSummary({ item }) {
 }
 
 function StatusBadge({ status }) { return <span className={`status-badge status-${STATUS_CLASSES[status] || ''}`}>{STATUS_LABELS[status] || status}</span>; }
-function Empty({ title, text }) { return <div className="empty-state"><span className="empty-icon" aria-hidden="true">▤</span><strong>{title}</strong><p>{text}</p></div>; }
+function Empty({ title, text }) { return <div className="empty-state"><span className="empty-icon" aria-hidden="true"><Icon name="list" /></span><strong>{title}</strong><p>{text}</p></div>; }
 function formatRequestId(id) { return `SR-${String(id).padStart(4, '0')}`; }
 function statusPriority(status) { return ({ ATANDI: 0, 'İNCELEMEDE': 1, INCELEMEDE: 1, ONARIMDA: 2, TAMAMLANDI: 3, ONARILAMADI: 4 })[status] ?? 5; }
 function dateNumber(value) { const date = value ? new Date(value).getTime() : 0; return Number.isFinite(date) ? date : 0; }

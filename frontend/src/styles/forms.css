@@ -1,0 +1,31 @@
+.app-frame form label { font-size: var(--small-size); gap: 8px; }
+.app-frame :is(input, select, textarea) {
+  min-width: 0; min-height: 46px; font-size: 14px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-base),color var(--transition-base);
+}
+.app-frame :is(input,select,textarea):focus, button:focus-visible, summary:focus-visible {
+  outline: var(--focus); outline-offset: 2px; box-shadow: none;
+}
+.app-frame .button.primary {
+  min-height: 46px; background: var(--color-green); border: 0; color: #102008;
+  font-size: 14px; box-shadow: none; transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+:root[data-theme='light'] .app-frame .button.primary { background: var(--color-green); color: white; }
+.app-frame .button.primary::before { content: none; }
+button:disabled { opacity: .64; cursor: wait; }
+.field-error, .app-frame .feedback.error { color: var(--color-danger); background: var(--color-surface); font-size: 13px; grid-column: 1/-1; }
+[aria-invalid=true] { border-color: var(--color-danger) !important; }
+.toast {
+  position: fixed; right: 16px; bottom: 16px; z-index: var(--layer-toast);
+  display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px);
+  border: 1px solid var(--color-success); border-radius: var(--radius-md);
+  background: var(--color-surface); color: var(--color-text); padding: 4px 4px 4px 16px;
+  box-shadow: var(--shadow-panel); animation: page-in 250ms var(--ease);
+}
+.toast button { width: 44px; height: 44px; background: transparent; border: 0; color: inherit; font-size: 22px; }
+.skeleton i { display: block; position: relative; overflow: hidden; background: var(--color-surface); height: 130px; border-radius: var(--radius-lg); }
+.skeleton .dashboard-grid i, .skeleton > i { height: 310px; margin-bottom: 16px; }
+.skeleton i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg,transparent,var(--color-surface-raised),transparent); animation: shimmer 1500ms linear infinite; }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.icon-button[aria-busy=true] svg { animation: spin .9s linear infinite; }
+@media(max-width:760px) { .app-frame :is(input,select,textarea), .login-input-shell input { font-size: 16px; } }
