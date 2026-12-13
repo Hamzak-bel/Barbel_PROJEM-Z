@@ -118,7 +118,7 @@ Kesinleşen MVP tabloları, alanları ve ilişkileri §13'teki ER diyagramında 
 - **devices**: `owner_user_id` FK → users, cihaz türü, marka, model, seri numarası ve kayıt zamanı.
 - **service_requests**: `device_id` FK → devices, `technician_id` FK → users, arıza açıklaması, durum, teşhis/onarım notları, tahmini/nihai maliyet, oluşturulma ve güncellenme zamanı. Talep sahibi cihaz sahibinden türetilir; atama ilk kayıtta yapılır.
 
-İlişki özeti: Bir kullanıcı çok cihaz sahibi olabilir; bir cihazın çok talebi olabilir; bir teknisyen çok talebe atanabilir. FK, NOT NULL, unique ve RESTRICT silme davranışı veri bütünlüğünü korur. Kullanıcı `active` ile pasifleştirilir; cihaz/talep fiziksel silinmez. Para alanı için kayan nokta yerine `DECIMAL(10,2)` kullanılır. Ayrı işlem geçmişi tablosu yoktur.
+İlişki özeti: Bir kullanıcı çok cihaz sahibi olabilir; bir cihazın çok talebi olabilir; bir teknisyen çok talebe atanabilir. FK, NOT NULL, unique ve RESTRICT silme davranışı veri bütünlüğünü korur. Kullanıcı `active` ile pasifleştirilir; cihaz/talep fiziksel silinmez. Para alanı için kayan nokta yerine `DECIMAL(10,2)` kullanılır. Final sprintte service_request_history ve payments eklendi.
 
 
 
@@ -231,7 +231,7 @@ Aşamalar, uygulama geliştirildikçe sırayla ilerlemek içindir. Kodlama başl
 
 ## 12. Karar durumu
 
-MVP kapsamı, iki rolün izinleri, demo teknisyene otomatik atama, durum akışı, üç tablo ve JSON API rotaları §13'te kesinleştirildi. Hesap kimlik bilgileri yerel demo verisinde tutulacak; gerçek sırlar Git'e eklenmeyecek. Onarım geçmişi tutulmayacak; teknisyen son teşhis/not/durum/maliyet alanlarını güncelleyecek. Kalan belirsizlik teknik karar değil, makinede Git/Node/npm/Maven/Tomcat/MySQL araçlarının bulunup bulunmamasıdır.
+MVP kapsamı, iki rolün izinleri, demo teknisyene otomatik atama, durum akışı, üç tablo ve JSON API rotaları §13'te kesinleştirildi. Hesap kimlik bilgileri yerel demo verisinde tutulacak; gerçek sırlar Git'e eklenmeyecek. İlk MVP’de geçmiş tutulmayacaktı. Final sprintte durum olayları eklendi. Teknisyen son teşhis/not/durum/maliyet alanlarını güncelleyecek. Kalan belirsizlik teknik karar değil, makinede Git/Node/npm/Maven/Tomcat/MySQL araçlarının bulunup bulunmamasıdır.
 
 ---
 
@@ -315,3 +315,7 @@ JDK 27/IntelliJ, Git 2.56.1, Node.js 24.22.3/npm 11.19.1, Maven 3.10.3, Tomcat 1
 - **Üye A:** Maven/Servlet backend, model-Service-DAO, JDBC ve MySQL şema/seed.
 - **Üye B:** React/Vite ekranları, stiller, API istemcisi.
 - **Ortak:** API sözleşmesine uyum, aynı bilgisayarda sırayla entegrasyon, demo akışı ve README. Her iki üye aynı çalışma kopyasını kullanır; aynı dosya üzerinde eşzamanlı değişiklik yapılmaz.
+
+## Final sprint kararı
+
+Önceki üç tablolu MVP planı genişletildi. Gerçek durum olayları ve eğitim amaçlı ödeme iki ayrı tabloda tutuluyor. A4 makbuzu, teknik site ve prova rehberleri tamamlandı. Sonraki adım manuel inceleme ve onaydır. [Test ve teslim raporu](FINAL_DEVELOPMENT_REPORT.md)

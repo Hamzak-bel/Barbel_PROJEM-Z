@@ -1,4 +1,31 @@
 # Teknik Servis ve Arıza Takip MVP
+## Final sprint
+
+[Çevrimdışı teknik site](docs/index.html) · [Öğrenme](docs/LEARNING_GUIDE.md) · [Sunum](docs/PRESENTATION_GUIDE.md) · [Sonuçlar](FINAL_DEVELOPMENT_REPORT.md)
+
+Yeni kurulumda `database/schema.sql` yeterlidir. Mevcut veritabanını önce yedekleyin. WAR dağıtımından önce proje kökünden MySQL istemcisinde çalıştırın.
+
+```sql
+USE servis_db;
+SOURCE database/migrations/001-history.sql
+SOURCE database/migrations/002-payments.sql
+```
+
+- `GET /api/requests/{id}/history` sahip veya atanmış teknisyene sıralı olayları verir. Eski olaylar tahmin edilmez.
+- `GET /api/requests/{id}/payment` aynı kapsamda ödeme ve teknisyen adını döndürür.
+- `POST /api/requests/{id}/payment` yalnız talep sahibine açıktır. Durum TAMAMLANDI ve nihai maliyet dolu olmalıdır. Tutar sunucudan alınır.
+
+Ödenmiş talep detayında makbuz görüntülenebilir ve A4 olarak yazdırılabilir. Gerçek para veya kart bilgisi kullanılmaz. Demo hesaplarıyla yalnız yerel ortamda çalıştırın.
+
+İki entegrasyon bayrağı yerel demo ortamı gerektirir. Sprint testi geçici kayıt oluşturup siler. API testi için aşağıdaki ortam değişkenlerini tanımlayın ve Tomcat'i çalıştırın.
+
+```powershell
+mvn -f backend/pom.xml '-Dservis.db.integration=true' '-Dservis.sprint.integration=true' clean test
+mvn -f backend/pom.xml package
+npm --prefix frontend run build
+node backend/scripts/api-regression.mjs
+```
+
 ## OOP mimarisi ve testler
 
 [Paketler](PROJECT_STRUCTURE.md) · [Ders rehberi](OOP_ANALYSIS.md) · [Test raporu](OOP_REFACTOR_REPORT.md)
@@ -13,14 +40,14 @@ React 19.2 + Vite 8 arayüzü, Java 17 hedefli Jakarta Servlet WAR backend'i ve 
 
 1. Tomcat 10.1'i başlatın ve `backend/target/servis.war` dosyasını Tomcat `webapps/` klasörüne kopyalayın. Uygulama `/servis` bağlamında açılır.
 2. `frontend/` klasöründe `npm run dev` çalıştırın ve Vite adresini açın (varsayılan `http://localhost:5173`). `/api` çağrıları otomatik Tomcat'e proxy edilir.
-3. Tomcat başlangıçta iki yerel demo hesabını (parolaları PBKDF2 hash olarak) otomatik ekler. Kullanıcı: `kullanici@servis.local` / `Kullanici123!`; Teknisyen: `teknisyen@servis.local` / `Teknisyen123!`.
+3. Tomcat başlangıçta iki yerel demo hesabını (parolaları PBKDF2 hash olarak) otomatik ekler. Demo giriş bilgilerini yalnız yerel ortamda kullanın.
 4. İlk bağlantı kontrolü React ekranında görünür; doğrudan API: `http://localhost:8080/servis/api/health`.
 
 Maven WAR'ı derlemek için proje kökünde `mvn -f backend/pom.xml package` çalıştırın. React üretim derlemesi için `frontend/` altında `npm run build` çalıştırın.
 
 ## Veritabanı
 
-`database/schema.sql` `servis_db` veritabanı ile `users`, `devices` ve `service_requests` tablolarını kurar. MySQL parolanızı repoya yazmayın. `backend/database.local.properties.example` dosyasını `backend/database.local.properties` adıyla kopyalayıp mevcut yerel parolanızı yalnızca bu yerel dosyada belirtin. Gerçek parola dosyası Git tarafından yok sayılır. `DatabaseSchemaInstaller` bu şemayı uygular; Tomcat başlangıcında demo hesapları yoksa eklenir.
+`database/schema.sql` `servis_db` veritabanı ile `users`, `devices`, `service_requests`, `service_request_history` ve `payments` tablolarını kurar. MySQL parolanızı repoya yazmayın. `backend/database.local.properties.example` dosyasını `backend/database.local.properties` adıyla kopyalayıp mevcut yerel parolanızı yalnızca bu yerel dosyada belirtin. Gerçek parola dosyası Git tarafından yok sayılır. `DatabaseSchemaInstaller` bu şemayı uygular; Tomcat başlangıcında demo hesapları yoksa eklenir.
 
 ### Sunum demo kayıtları
 

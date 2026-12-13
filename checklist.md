@@ -70,7 +70,7 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
   - **Tamamlandı:** Her alanın tipi, null/unique kuralı ve ilişkisi dokümante; maliyet sabit hassasiyetli decimal olarak planlanmış.
 
 - [x] **[Ortak] Veri silme ve geçmiş saklama davranışını belirle.**
-  - **Karar:** Kullanıcılar `active` alanıyla pasifleştirilir; cihaz ve talepler MVP'de fiziksel silinmez. İlişkili kaydı korumak için FK silme davranışı RESTRICT olur. Onarım geçmişi ayrı tabloda tutulmaz; mevcut not/durum talep satırında güncellenir.
+  - **Karar:** Kullanıcılar `active` alanıyla pasifleştirilir; cihaz ve talepler MVP'de fiziksel silinmez. İlişkili kaydı korumak için FK silme davranışı RESTRICT olur. Durum geçmişi ayrı tutulur. Notların güncel değeri talep satırındadır.
   - **Teknoloji:** MySQL foreign key ve kısıtları.
   - **Tamamlandı:** Her FK için silme davranışı belli ve ilişkisiz kayıt bırakmıyor.
 
@@ -287,3 +287,14 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 - [x] Geçici kayıtlarla müşteri ve teknisyen akışı tamamlandı. Test satırları temizlendi. API regresyonu ve Maven 6/6 geçti.
 - [x] LCP ve CLS ölçümleri ile test kapsamı [V2 raporuna](FRONTEND_V2_REPORT.md) kaydedildi.
 - [ ] V2 manuel tasarım onayı.
+
+## Final sprint • doğrulama
+
+- [x] Yerel yedek, izole dal, iki tekrar çalıştırılabilir migration ve temiz şema kurulumu
+- [x] Başlangıç olayı, gerçek geçişler, tekrarsız geçmiş, yetki ve rollback
+- [x] Demo ödeme, sunucu tutarı, çift gönderim ve ödenen maliyetin korunması
+- [x] A4 makbuzu ve Edge PDF üretimi
+- [x] 8 Maven testi, Java 17, WAR, Tomcat, API regresyonu ve Vite build
+- [x] Her iki rol, tema, altı genişlik, arama, filtre ve geçici kayıt temizliği
+- [x] Sekiz SVG, çevrimdışı site, 20 ders ve 58 soruluk sunum rehberi
+- [ ] İnsan gözüyle son kontrol, iki kişilik prova ve onay sonrası merge

@@ -26,3 +26,13 @@ frontend/src/main.jsx React'i başlatır. App.jsx cihaz formunu, talep listesini
 - backend/src/test/java/com/ekip/servis/dao/jdbc/JdbcDaoReadIntegrationTest.java yerel demo verilerini okur.
 - backend/scripts/api-regression.mjs çalışan API'yi kontrol eder.
 - [OOP rehberi](OOP_ANALYSIS.md), [onaylı plan](OOP_REFACTOR_PLAN.md) ve [uygulama raporu](OOP_REFACTOR_REPORT.md) mimariyi ve testleri açıklar.
+
+## Final sprint dosyaları
+
+- `model/ServiceRequestHistory.java` olay verisini, `Payment.java`, `PaymentMethod.java` ve `PaymentStatus.java` simülasyonu tanımlar.
+- `dao/PaymentDao.java` sözleşmesi, `dao/jdbc/JdbcPaymentDao.java` kilitli yazma, `service/PaymentService.java` rol kontrolü, `dao/jdbc/JdbcTransaction.java` bağlantı ve geri alma yönetimidir.
+- `JdbcServiceRequestDao` geçmişi aynı transaction içinde ekler. `ApiDtos.java` PaymentInput ve PaymentResponse içerir.
+- `database/migrations/001-history.sql` ve `002-payments.sql` mevcut kurulumları genişletir. İki yeni tablo service_requests.id alanına bağlıdır. Olayı oluşturan kullanıcı users.id ile ilişkilidir.
+- `frontend/src/components/RequestActivity.jsx` geçmiş, simülasyon ve onay penceresini, `Receipt.jsx` baskı görünümünü sağlar. `frontend/src/styles/activity.css` bu alanları biçimlendirir.
+- `backend/src/test/java/com/ekip/servis/dao/jdbc/SprintIntegrationTest.java` yerel yazma testlerini içerir.
+- `docs/index.html` bağımsız rehberdir. `docs/assets` CSS ve JavaScript, `docs/diagrams` görseller ve üretim kaynağıdır.

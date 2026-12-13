@@ -15,3 +15,5 @@ Her kurulumda database/schema.sql veya mevcut veritabanında database/migrations
 - 5. docs/index.html çevrimdışı Edge kontrolü geçti. 15 bölüm, 8 yerel görsel, arama ve 360/768/1366 genişlikte sayfa taşması yok.
 
 - 6. 20 kaynak örneği ve 58 soru-cevap, iki kişilik prova ve güvenli alternatif plan hazır.
+
+- 7. Final testleri geçti. Maven 8/8, 46 sınıf Java 17, WAR dağıtımı, Vite ve API, iki tema ve altı genişlik, ayrı şema ve demo bütünlüğü doğrulandı. FINAL_DEVELOPMENT_REPORT.md kapsamı ve sınırları açıklar. Sırada manuel inceleme ve prova var. Main ile merge için kullanıcı onayı bekleniyor.
