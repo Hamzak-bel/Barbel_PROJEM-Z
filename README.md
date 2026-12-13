@@ -15,6 +15,29 @@ Maven WAR'ı derlemek için proje kökünde `mvn -f backend/pom.xml package` ça
 
 `database/schema.sql` `servis_db` veritabanı ile `users`, `devices` ve `service_requests` tablolarını kurar. MySQL parolanızı repoya yazmayın. `backend/database.local.properties.example` dosyasını `backend/database.local.properties` adıyla kopyalayıp mevcut yerel parolanızı yalnızca bu yerel dosyada belirtin. Gerçek parola dosyası Git tarafından yok sayılır. `DatabaseSchemaInstaller` bu şemayı uygular; Tomcat başlangıcında demo hesapları yoksa eklenir.
 
+### Sunum demo kayıtları
+
+`database/demo-data.sql`, var olan `kullanici@servis.local` ve `teknisyen@servis.local` hesaplarına bağlı 10 kurgusal cihaz ve 12 servis talebi ekler. Önce backend'i bir kez başlatıp demo hesaplarının oluşmasını sağlayın. Ardından MySQL Workbench'te dosyayı açıp çalıştırın veya proje kökünde şu komutu kullanın:
+
+```powershell
+cmd /c "mysql -u root -p servis_db < database/demo-data.sql"
+```
+
+Komut parola sorar; parolayı kaynak dosyaya yazmayın. Demo cihazlarının seri numaraları `DEMO-SM-2026-` öneki taşır. Aynı SQL dosyası tekrar çalıştırılabilir; aynı demo cihazı ve aynı talep açıklaması ikinci kez eklenmez. Dosya tablo yapısını değiştirmez ve mevcut kullanıcıları silmez. Yeni bilgisayarda önce `database/schema.sql` uygulayın, backend'i başlatıp demo hesaplarını oluşturun, son olarak demo verisi dosyasını yükleyin.
+
+Veritabanını yerelde yedeklemek için (yedek dosyası Git'e dahil edilmez):
+
+```powershell
+New-Item -ItemType Directory -Force database/backups
+mysqldump -u root -p --single-transaction servis_db > database/backups/servis_db.sql
+```
+
+Geri yükleme gerektiğinde önce uygulamayı durdurup hedef veritabanını seçin, sonra:
+
+```powershell
+cmd /c "mysql -u root -p servis_db < database/backups/servis_db.sql"
+```
+
 ## Klasör özeti
 
 - `backend/src/main/java/com/ekip/servis/`: Servlet, iş modeli ve JDBC katmanlarının Java paket kökü.

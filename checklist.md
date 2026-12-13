@@ -258,3 +258,14 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
   - **Yapılacak:** Mimari/OOP, backend akışı, ekranlar ve Kullanıcı → Teknisyen senaryosunu sırayla anlatacak bir sunum akışı oluştur.
   - **Teknoloji:** Uygulama, mimari/ER diyagramı ve sunum aracı.
   - **Tamamlandı:** Projenin amacı, katmanları ve ana senaryosu anlaşılır biçimde anlatılabiliyor.
+
+## 10. Sunum demo verisi
+
+- [x] Mevcut `users` → `devices` → `service_requests` ilişkileri, demo hesapları ve durum geçişleri incelendi; onaylı frontend değişiklikleri `0edcb9d` commit'i olarak `feature/frontend-redesign` dalına push edildi.
+- [x] `database/demo-data.sql` oluşturuldu: 10 cihaz ve 12 talep için sentetik seri numaralı, tekrar çalıştırmaya karşı korumalı kayıtlar.
+- [x] Yerel veritabanı yedeği al (`database/backups/servis_db-before-demo-20261213-171519.sql`); yedek klasörü `.gitignore` ile Git dışında.
+- [x] Demo SQL'i iki kez çalıştır; tekrar çalıştırmada mükerrer oluşmadı. SQL doğrulaması 10 cihaz, 12 talep ve durum dağılımı 3/3/2/3/1 verdi; yanlış FK, atanan talepte erken teşhis/onarım ve maliyetsiz kapanmış kayıt bulunmadı.
+- [x] Vite üretim derlemesi başarılı. API üzerinden müşteri/teknisyen girişleri, iki rolde 10 cihaz/12 demo talep, durum dağılımı ve 10.600,00 ₺ kayıtlı nihai tutar doğrulandı. Vite `:5173` ve Tomcat health `:8080/servis/api/health` erişilebilir.
+- [x] Kullanıcı manuel olarak demo kartları, arama/filtre, takip çizelgeleri ve açık/koyu tema görünümünü inceledi ve onayladı.
+- [x] README'ye başka bilgisayarda kurulum, yedekleme ve geri yükleme yönergeleri eklendi.
+- [x] Kullanıcının manuel inceleme ve commit onayı alındı; demo veri değişiklikleri istenen mesajla `feature/frontend-redesign` dalına kaydedildi.
