@@ -1,3 +1,4 @@
+import StatusDonut from './components/StatusDonut.jsx';
 import Icon from './components/Icon.jsx';
 import StatCard from './components/StatCard.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -186,13 +187,12 @@ function UserDevices({ devices, requests, onAdd, onRequest, busy }) {
 
 function DeviceIcon({ type }) {
   const value = (type || '').toLocaleLowerCase('tr-TR');
-  const glyph = value.includes('telefon') || value.includes('phone') ? '▯'
-    : value.includes('tablet') ? '▰'
-      : value.includes('yazıcı') || value.includes('printer') ? '▤'
-        : value.includes('monitör') || value.includes('monitor') ? '▣'
-          : value.includes('masaüstü') || value.includes('desktop') || value === 'pc' ? '▰'
-            : value.includes('dizüstü') || value.includes('laptop') || value.includes('notebook') ? '▱' : '◇';
-  return <span className="device-symbol" aria-label={type || 'Cihaz'} title={type || 'Cihaz'}>{glyph}</span>;
+  const icon = /telefon|phone/.test(value) ? 'phone'
+    : /tablet/.test(value) ? 'tablet'
+    : /yazıcı|printer/.test(value) ? 'printer'
+    : /monitör|monitor|masaüstü|desktop|^pc$/.test(value) ? 'desktop'
+    : /dizüstü|laptop|notebook/.test(value) ? 'laptop' : 'tool';
+  return <span className="device-symbol" title={type}><Icon name={icon} /></span>;
 }
 
 function RequestList({ requests, technician, onSelect }) {
@@ -212,13 +212,18 @@ function RequestList({ requests, technician, onSelect }) {
   }, [requests, technician, search, statusFilter]);
 
   return <>
-    <RequestMetrics stats={stats} technician={technician} />
+    <div className="overview">
+      <RequestMetrics stats={stats} technician={technician} />
+      <StatusDonut stats={stats} />
+    </div>
     <section className="panel table-panel">
-      <div className="panel-heading"><div><h2>{technician ? 'Atanmış talepler' : 'Tüm talepleriniz'}</h2><p>{requests.length ? `${requests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
-      <div className="table-tools"><label className="search-field"><span className="search-icon" aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={technician ? 'Talep, müşteri, marka veya model ara' : 'Talep numarası, marka veya model ara'} aria-label="Servis taleplerinde ara" /></label><label className="filter-field"><span>Durum</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Duruma göre filtrele"><option value="ALL">Tüm durumlar</option>{STATUS_FILTERS.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label></div>
+      <div className="panel-heading"><div><h2>{technician ? 'Atanmış talepler' : 'Tüm talepleriniz'}</h2><p>{requests.length ? `${visibleRequests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
+      <div className="table-tools"><label className="search-field"><span className="search-icon" aria-hidden="true"><Icon name="search" /></span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={technician ? 'Talep, müşteri, marka veya model ara' : 'Talep numarası, marka veya model ara'} aria-label="Servis taleplerinde ara" /></label><label className="filter-field"><span>Durum</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Duruma göre filtrele"><option value="ALL">Tüm durumlar</option>{STATUS_FILTERS.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label></div>
+      <div className="results" key={statusFilter + ':' + search}>
       {!requests.length ? <Empty title="Bekleyen talep yok" text={technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} />
         : !visibleRequests.length ? <Empty title="Eşleşen talep bulunamadı" text="Arama sözcüğünü veya durum filtresini değiştirip tekrar deneyin." />
           : <RequestTable requests={visibleRequests} technician={technician} onSelect={onSelect} />}
+      </div>
     </section>
   </>;
 }
@@ -255,12 +260,12 @@ function RequestMetrics({ stats, technician }) {
 }
 
 function RequestTable({ requests, technician, onSelect }) {
-  return <div className="table-scroll"><table><thead><tr><th>TALEP</th>{technician && <th>MÜŞTERİ</th>}<th>CİHAZ</th><th>DURUM</th><th>MALİYET</th><th /></tr></thead><tbody>
+  return <div className="table-scroll"><table aria-label="Servis talepleri"><thead><tr><th>TALEP</th>{technician && <th>MÜŞTERİ</th>}<th>CİHAZ</th><th>DURUM</th><th>MALİYET</th><th aria-label="İşlem" /></tr></thead><tbody>
     {requests.map((request) => <tr key={request.id}>
       <td><strong className="request-id">{formatRequestId(request.id)}</strong><span className="table-sub">{formatDate(request.createdAt)}</span></td>
       {technician && <td>{request.customerName}</td>}
-      <td><strong>{request.brand} {request.model}</strong><span className="table-sub">{request.deviceType}</span></td>
-      <td><StatusBadge status={request.status} /></td><td>{formatMoney(request.finalCost ?? request.estimatedCost)}</td>
+      <td className="request-device"><DeviceIcon type={request.deviceType} /><strong>{request.brand} {request.model}</strong><span className="table-sub">{request.deviceType} · {request.serialNumber}</span></td>
+      <td><StatusBadge status={request.status} /></td><td className="price">{formatMoney(request.finalCost ?? request.estimatedCost)}</td>
       <td><button className="row-open" type="button" onClick={() => onSelect(request)}>{technician ? 'İncele' : 'Detaylar'}</button></td>
     </tr>)}
   </tbody></table></div>;
@@ -272,9 +277,9 @@ function RequestDetail({ item, technician, onBack, onSave, busy }) {
     <div className="detail-title"><div><p className="eyebrow">{formatRequestId(item.id)}</p><h2>{item.brand} {item.model}</h2><p className="muted">{item.deviceType} · Seri no {item.serialNumber}</p></div><StatusBadge status={item.status} /></div>
     <StatusFlow status={item.status} />
     <div className="detail-info-grid">
-      <InfoCard icon="!" title="Arıza açıklaması" text={item.issueDescription} empty="Arıza açıklaması bulunmuyor." />
-      <InfoCard icon="⌕" title="Arıza tespiti" text={item.diagnosis} empty="Teknisyen tarafından henüz arıza tespiti eklenmedi." />
-      <InfoCard icon="✓" title="Yapılan işlem" text={item.repairNotes} empty="Henüz yapılan bir işlem kaydedilmedi." />
+      <InfoCard icon={<Icon name="alert" />} title="Arıza açıklaması" text={item.issueDescription} empty="Arıza açıklaması bulunmuyor." />
+      <InfoCard icon={<Icon name="search" />} title="Arıza tespiti" text={item.diagnosis} empty="Teknisyen tarafından henüz arıza tespiti eklenmedi." />
+      <InfoCard icon={<Icon name="tool" />} title="Yapılan işlem" text={item.repairNotes} empty="Henüz yapılan bir işlem kaydedilmedi." />
     </div>
     {technician ? <form className="work-form" onSubmit={onSave}>
       <span className="section-label">SERVİS BİLGİLERİNİ GÜNCELLE</span>
@@ -294,11 +299,11 @@ function StatusFlow({ status, compact = false }) {
   const currentIndex = FLOW_STAGES.findIndex((stage) => stage.status === status);
   const completedIndex = status === 'TAMAMLANDI' ? FLOW_STAGES.length - 1 : failed ? 0 : currentIndex;
   return <div className={`status-flow ${compact ? 'status-flow-compact' : ''} ${failed ? 'status-flow-failed' : ''}`} aria-label={`Servis durumu: ${STATUS_LABELS[status] || status}`}>
-    <div className="flow-track">{FLOW_STAGES.map((stage, index) => {
+    <div className="flow-track" hidden={failed}>{!failed && FLOW_STAGES.map((stage, index) => {
       const complete = failed ? index === 0 : index < completedIndex || status === 'TAMAMLANDI' && index === completedIndex;
       const current = !failed && index === currentIndex && status !== 'TAMAMLANDI';
-      return <div className={`flow-stage ${complete ? 'is-complete' : ''} ${current ? 'is-current' : ''}`} key={stage.status}>
-        <span className="flow-node">{complete ? '✓' : stage.icon}</span><span className="flow-label">{stage.label}</span>
+      return <div aria-current={current ? "step" : undefined} className={`flow-stage ${complete ? 'is-complete' : ''} ${current ? 'is-current' : ''}`} key={stage.status}>
+        <span className="flow-node">{complete ? <Icon name="check" /> : stage.icon}</span><span className="flow-label">{stage.label}</span>
       </div>;
     })}</div>
     {failed ? <p className="flow-outcome"><StatusBadge status="ONARILAMADI" /> Bu talep alternatif sonuç olarak sonlandırıldı. Önceki aşamaların işlem geçmişi tutulmuyor.</p>

@@ -10,3 +10,4 @@ createRoot(document.getElementById('root')).render(
 );
 
 import './styles/motion.css';
+import './styles/requests.css';
