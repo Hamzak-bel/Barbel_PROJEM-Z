@@ -11,3 +11,5 @@ Her kurulumda database/schema.sql veya mevcut veritabanında database/migrations
 - 3. Makbuz. Edge geçici cihaz 23, talep 25, dört olay, filtre, ödeme, print görünümü ve PDF üretimi (35264 bayt), iki tema × altı genişlik başarılı.
 
 - 4. Sekiz SVG, Node ile düzenlenebilir render.mjs kaynağından üretildi. XML ayrıştırması geçti. Test kayıtları silindi, API özeti değişmedi.
+
+- 5. docs/index.html çevrimdışı Edge kontrolü geçti. 15 bölüm, 8 yerel görsel, arama ve 360/768/1366 genişlikte sayfa taşması yok.

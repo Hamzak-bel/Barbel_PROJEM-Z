@@ -1,0 +1,42 @@
+[hidden] { display:none !important }
+* { box-sizing:border-box }
+:root { color-scheme:dark; --bg:#080c12; --panel:#101722; --ink:#eef5fe; --muted:#afbed2; --line:#29364a; --accent:#36d9f5; --lime:#a3f75b }
+:root.light { color-scheme:light; --bg:#f4f7fb; --panel:white; --ink:#111827; --muted:#475569; --line:#d5deea; --accent:#02617a; --lime:#456512 }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,sans-serif; overflow-wrap:anywhere }
+aside { position:fixed; inset:0 auto 0 0; width:264px; overflow:auto; background:var(--panel); border-right:1px solid var(--line); padding:24px }
+header { display:flex; align-items:center; justify-content:space-between; font-weight:750 }
+button,input { background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:9px; font:inherit; padding:8px 12px }
+button,summary { cursor:pointer; min-height:44px }
+input { margin:20px 0; width:100% }
+a { color:var(--accent); text-decoration:none }
+nav a { display:block; padding:8px 12px; border-radius:8px; color:var(--muted) }
+nav a:hover,nav a[aria-current],button:hover { background:var(--bg); color:var(--accent) }
+main { margin-left:264px; padding:0 clamp(16px,5vw,84px) 64px; max-width:1260px }
+section { padding:40px 0; border-bottom:1px solid var(--line) }
+h1,h2 { letter-spacing:-.035em; line-height:1.12; margin:12px 0 24px }
+h1 { font-size:clamp(40px,6vw,78px) }
+h2 { font-size:clamp(28px,4vw,40px) }
+small,dt { color:var(--accent); font-weight:650 }
+.lead { color:var(--lime); font-size:22px }
+dl div { display:grid; grid-template-columns:32% 1fr; gap:18px; padding:16px 0; border-bottom:1px solid var(--line) }
+dd { margin:0; color:var(--muted) }
+details,pre,figure { margin:10px 0; padding:16px; border-radius:14px; background:var(--panel); border:1px solid var(--line) }
+summary { padding:8px 0; font-weight:600 }
+pre { white-space:pre-wrap; font-size:14px; background:var(--bg); color:var(--muted) }
+pre button { display:block; margin:0 0 10px auto; font:14px system-ui }
+img { display:block; width:100%; margin-top:14px; border-radius:8px }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+@media(prefers-reduced-motion:no-preference) { nav a,button { transition:color .16s,background-color .16s } }
+@media(max-width:850px) {
+  aside { position:static; width:100%; padding:16px }
+  nav { display:flex; overflow:auto }
+  nav a { flex:none }
+  main { margin:0 }
+  dl div { display:block }
+}
+@media print {
+  aside,button,pre button,#count { display:none }
+  main { margin:0; padding:0 }
+  body,section,details,pre,small,dt,dd,.lead { background:white; color:black }
+  figure,dl div { break-inside:avoid }
+}

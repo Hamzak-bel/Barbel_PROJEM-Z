@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servis Masası · Teknik rehber</title><link rel="stylesheet" href="assets/docs.css"><script src="assets/docs.js" defer></script></head>
+<body><aside><header>Servis Masası <button id="theme">Tema</button></header>
+<input id="search" type="search" placeholder="Bölümlerde ara" aria-label="Bölümlerde ara">
+<nav><a href="#s0">Genel bakış</a>
+<a href="#s1">Teknolojiler</a>
+<a href="#s2">Mimari</a>
+<a href="#s3">Dosya düzeni</a>
+<a href="#s4">Java sınıfları</a>
+<a href="#s5">OOP atölyesi</a>
+<a href="#s6">React ve tema</a>
+<a href="#s7">Veritabanı</a>
+<a href="#s8">HTTP API</a>
+<a href="#s9">Güvenlik</a>
+<a href="#s10">İş akışları</a>
+<a href="#s11">Kurulum</a>
+<a href="#s12">Testler</a>
+<a href="#s13">Git geçmişi</a>
+<a href="#s14">Diyagramlar</a></nav></aside>
+<main><p id="count" role="status"></p><section id="s0"><small>TEKNİK REHBER   /   01</small><h1>Servis Masası</h1><p class="lead">Cihaz kaydından servis makbuzuna kadar tek talebi takip edin.</p><p>Müşteri cihazını ve arızasını bildirir. Atanan teknisyen inceleme ve onarım bilgilerini kaydeder. İki taraf aynı servis durumunu görür. Ödeme yalnızca eğitim simülasyonudur.</p></section>
+<section id="s1"><small>TEKNİK REHBER   /   02</small><h2>Teknolojiler</h2><dl><div><dt>Java 17 ve Maven</dt><dd>Tipli modeli derler. Maven testleri çalıştırıp servis.war üretir.</dd></div><div><dt>Tomcat 10.1 ve Jakarta Servlet</dt><dd>HTTP isteklerini karşılar ve oturumu taşır. Filter korunan yolları denetler.</dd></div><div><dt>Gson</dt><dd>DTO ve JSON arasında dönüşüm yapar. Varsayılan olarak null alanları yazmaz.</dd></div><div><dt>MySQL ve JDBC</dt><dd>İlişkileri ve işlemleri InnoDB korur. JDBC parametreli SQL çalıştırır.</dd></div><div><dt>React 19.2 ve Vite 8</dt><dd>JSX bileşenleri durumu görünüme dönüştürür. Vite geliştirme proxy’sini ve üretim derlemesini sağlar.</dd></div><div><dt>CSS</dt><dd>Tema değişkenleri, grid ve hareket tercihlerini harici kütüphane olmadan uygular.</dd></div></dl></section>
+<section id="s2"><small>TEKNİK REHBER   /   03</small><h2>Mimari</h2><p>Geliştirmede Vite, /api yolunu localhost:8080/servis adresine iletir. Tomcat içinde ApiAuthFilter oturumu sınar. ApiServlet.dispatch uygun servis metodunu seçer. DAO sözleşmesinin JDBC uygulaması MySQL ile konuşur. Dönüşte Gson yanıtı yazar.</p><a href="#s14">Diyagramlara geç →</a></section>
+<section id="s3"><small>TEKNİK REHBER   /   04</small><h2>Dosya düzeni</h2><dl><div><dt>backend/src/main/java/com/ekip/servis</dt><dd>controller HTTP ve DTO, filter oturum, service iş akışı, model kurallar, dao sözleşmeler, dao/jdbc SQL, util altyapı.</dd></div><div><dt>backend/src/main/webapp/WEB-INF</dt><dd>Tomcat dağıtım tanımı.</dd></div><div><dt>backend/src/test/java ve backend/scripts</dt><dd>JUnit testleri ve Node API kontrolü.</dd></div><div><dt>frontend/src</dt><dd>App.jsx ekran durumunu tutar. pages giriş, components ortak parçalar, styles tema, api istekler içindir.</dd></div><div><dt>frontend/public/images</dt><dd>Yerel teknisyen görseli.</dd></div><div><dt>database ve database/migrations</dt><dd>Yeni kurulum şeması, demo SQL ve mevcut kurulum için ek tablolar.</dd></div><div><dt>docs/diagrams</dt><dd>Düzenlenebilir render.mjs ve sekiz yerel SVG.</dd></div></dl></section>
+<section id="s4"><small>TEKNİK REHBER   /   05</small><h2>Java sınıfları</h2><p>Paket kökü backend/src/main/java/com/ekip/servis/. Aşağıda alanlar ve metot imzaları özetlenir. Açık constructor olmayan normal sınıflarda parametresiz kurucu, record türlerinde başlıktaki bileşenlere karşılık gelen kurucu üretilir.</p><details><summary>controller/ApiDtos.java</summary><p>HTTP için giriş ve çıkış record türlerini tanımlar. RequestResponse.from modelden ekran alanlarını seçer.</p><pre><code>record LoginInput(String email, String password)
+record DeviceInput(String deviceType, String brand, String model, String serialNumber)
+record RequestInput(String deviceId, String issueDescription)
+long id()
+record WorkInput(String status, String diagnosis, String repairNotes, String estimatedCost, String finalCost)
+record LoginResponse(long id, String name, String email, UserRole role)
+record SessionResponse(long id, UserRole role, String name)
+record Created(long id, String message)
+record Message(String message)
+record DeviceResponse(long id, String deviceType, String brand, String model, String serialNumber, String createdAt)
+static DeviceResponse from(Device d)
+record RequestResponse(long id, long deviceId, long technicianId, String issueDescription, RequestStatus status, String diagnosis, String repairNotes, BigDecimal estimatedCost, BigDecimal finalCost, String createdAt, String updatedAt, String deviceType, String brand, String model, String serialNumber, String customerName)
+static RequestResponse from(ServiceRequest r)
+record PaymentInput(String amount)
+BigDecimal expected()
+record PaymentResponse(Payment payment, String technicianName)</code></pre></details><details><summary>controller/ApiServlet.java</summary><p>Filter sonrasında yolu çözer, ServiceApp veya PaymentService çağırır, sonucu Gson ile yazar.</p><pre><code>public class ApiServlet extends HttpServlet
+private final ServiceApp app
+private final PaymentService payments
+private final Gson gson
+protected void doGet(HttpServletRequest req, HttpServletResponse res)
+protected void doPost(HttpServletRequest req, HttpServletResponse res)
+private void handle(HttpServletRequest req, HttpServletResponse res)
+private Object dispatch(HttpServletRequest req, HttpServletResponse res)
+private &lt;T&gt; T body(HttpServletRequest req, Class&lt;T&gt; type)
+private void error(HttpServletResponse res, int status, String message)</code></pre></details><details><summary>controller/HealthApiServlet.java</summary><p>Sağlık yanıtını verir. Bu yanıt tek başına MySQL bağlantısını sınamaz.</p><pre><code>public class HealthApiServlet extends HttpServlet
+protected void doGet(HttpServletRequest request, HttpServletResponse response)</code></pre></details><details><summary>dao/DeviceDao.java</summary><p>Cihaz oluşturma ve sahibine göre bulma sözleşmesi.</p><pre><code>public interface DeviceDao
+Device create(Device device)
+List&lt;Device&gt; findByOwnerId(long customerId)
+Optional&lt;Device&gt; findOwnedById(long deviceId, long customerId)</code></pre></details><details><summary>dao/ServiceRequestDao.java</summary><p>Müşteri ve teknisyen sorguları, güncelleme ve geçmiş sözleşmesi.</p><pre><code>public interface ServiceRequestDao
+ServiceRequest create(ServiceRequest request)
+List&lt;ServiceRequest&gt; findByCustomerId(long customerId)
+List&lt;ServiceRequest&gt; findByTechnicianId(long technicianId)
+Optional&lt;ServiceRequest&gt; findByIdForCustomer(long requestId, long customerId)
+Optional&lt;ServiceRequest&gt; findByIdForTechnician(long requestId, long technicianId)
+List&lt;ServiceRequestHistory&gt; history(long id)
+boolean updateWork(ServiceRequest request, RequestStatus previous)</code></pre></details><details><summary>dao/UserDao.java</summary><p>Kimlik bilgilerini ve ilk etkin teknisyeni bulma sözleşmesi.</p><pre><code>public interface UserDao
+Optional&lt;User&gt; findById(long id)
+Optional&lt;Credentials&gt; findCredentialsByEmail(String email)
+Optional&lt;Technician&gt; findFirstActiveTechnician()
+record Credentials(User user, String passwordHash)
+public Credentials</code></pre></details><details><summary>dao/PaymentDao.java</summary><p>Tek ödeme okuma ve kaydetme sözleşmesi.</p><pre><code>public interface PaymentDao
+Payment find(long id)
+Payment pay(long id, long owner, BigDecimal expected)</code></pre></details><details><summary>dao/jdbc/JdbcDeviceDao.java</summary><p>DeviceDao sorgularında sahip kimliğini bağlar.</p><pre><code>public final class JdbcDeviceDao implements DeviceDao
+private static final String SELECT_DEVICE
+public Device create(Device device)
+public List&lt;Device&gt; findByOwnerId(long customerId)
+public Optional&lt;Device&gt; findOwnedById(long deviceId, long customerId)
+private Device map(ResultSet row)</code></pre></details><details><summary>dao/jdbc/JdbcRowMapper.java</summary><p>ResultSet sütunlarından kullanıcı, cihaz ve talep nesneleri üretir.</p><pre><code>final class JdbcRowMapper
+private JdbcRowMapper()
+static Customer customer(ResultSet row, String prefix)
+static Technician technician(ResultSet row, String prefix)
+static User user(ResultSet row, String prefix)
+static Device device(ResultSet row, Customer owner)
+static ServiceRequest serviceRequest(ResultSet row)
+static Instant instant(Timestamp value)</code></pre></details><details><summary>dao/jdbc/JdbcServiceRequestDao.java</summary><p>Talebi cihaz ve kullanıcılarla birleştirir. Değişiklik ve geçmişi aynı bağlantıda yazar.</p><pre><code>public final class JdbcServiceRequestDao implements ServiceRequestDao
+private static final String SELECT_REQUEST
+public ServiceRequest create(ServiceRequest request)
+private ServiceRequest insert(Connection connection, ServiceRequest request)
+public List&lt;ServiceRequest&gt; findByCustomerId(long customerId)
+public List&lt;ServiceRequest&gt; findByTechnicianId(long technicianId)
+public Optional&lt;ServiceRequest&gt; findByIdForCustomer(long requestId, long customerId)
+public Optional&lt;ServiceRequest&gt; findByIdForTechnician(long requestId, long technicianId)
+public boolean updateWork(ServiceRequest request, RequestStatus previous)
+private static void append(Connection connection, long id, long actor, RequestStatus previous, RequestStatus next)
+public List&lt;ServiceRequestHistory&gt; history(long id)
+private boolean update(Connection connection, ServiceRequest request)
+private List&lt;ServiceRequest&gt; list(String sql, long id)
+private Optional&lt;ServiceRequest&gt; one(String sql, long requestId, long ownerId)
+private static void setCost(PreparedStatement statement, int index, java.math.BigDecimal value)</code></pre></details><details><summary>dao/jdbc/JdbcUserDao.java</summary><p>Oturum açmak için User ve hash içeren Credentials üretir.</p><pre><code>public final class JdbcUserDao implements UserDao
+public Optional&lt;User&gt; findById(long id)
+public Optional&lt;Credentials&gt; findCredentialsByEmail(String email)
+public Optional&lt;Technician&gt; findFirstActiveTechnician()
+private User toUser(ResultSet row)</code></pre></details><details><summary>dao/jdbc/JdbcTransaction.java</summary><p>Work fonksiyonuna tek bağlantı verir. Başarıda commit, hatada rollback yapar.</p><pre><code>final class JdbcTransaction
+private JdbcTransaction()
+interface Work&lt;T&gt;
+T execute(Connection connection)
+static &lt;T&gt; T run(Work&lt;T&gt; work)</code></pre></details><details><summary>dao/jdbc/JdbcPaymentDao.java</summary><p>Talebi kilitler, Payment.validate çağırır ve veritabanı tutarını kaydeder.</p><pre><code>public final class JdbcPaymentDao implements PaymentDao
+public Payment find(long id)
+private Payment read(Connection c, long id)
+public Payment pay(long id, long owner, BigDecimal expected)</code></pre></details><details><summary>filter/ApiAuthFilter.java</summary><p>İsteği Servlet öncesinde oturum ve rol bakımından denetler.</p><pre><code>public class ApiAuthFilter implements Filter
+private final Gson gson
+public void doFilter(ServletRequest req,ServletResponse res,FilterChain chain)
+private void deny(HttpServletResponse r,int status,String message)</code></pre></details><details><summary>model/Customer.java</summary><p>User alt tipi. Cihaz sahibi olan USER rolünü döndürür.</p><pre><code>public final class Customer extends User
+public Customer(Long id, String fullName, String email, boolean active)
+public UserRole getRole()</code></pre></details><details><summary>model/Device.java</summary><p>Tek Customer sahibi, marka, model ve seri bilgisini birleştirir.</p><pre><code>public final class Device
+private final Long id
+private final Customer owner
+private final String deviceType
+private final String brand
+private final String model
+private final String serialNumber
+private final Instant createdAt
+public Device(Long id, Customer owner, String deviceType, String brand, String model, String serialNumber, Instant createdAt)
+public Long getId()
+public Customer getOwner()
+public String getDeviceType()
+public String getBrand()
+public String getModel()
+public String getSerialNumber()
+public Instant getCreatedAt()</code></pre></details><details><summary>model/RequestStatus.java</summary><p>İzinli bir sonraki servis durumunu belirler.</p><pre><code>public enum RequestStatus
+public boolean canTransitionTo(RequestStatus next)</code></pre></details><details><summary>model/ServiceRequest.java</summary><p>Cihaz ile teknisyeni ilişkilendirir. Değişiklikleri doğrulamadan alanlara yazmaz.</p><pre><code>public final class ServiceRequest
+private final Long id
+private final Device device
+private final Technician technician
+private final String issueDescription
+private RequestStatus status
+private String diagnosis
+private String repairNotes
+private BigDecimal estimatedCost
+private BigDecimal finalCost
+private final Instant createdAt
+private Instant updatedAt
+public ServiceRequest(Long id, Device device, Technician technician, String issueDescription, RequestStatus status, String diagnosis, String repairNotes, BigDecimal estimatedCost, BigDecimal finalCost, Instant createdAt, Instant updatedAt)
+public void updateWork(RequestStatus nextStatus, String nextDiagnosis, String nextRepairNotes, BigDecimal nextEstimatedCost, BigDecimal nextFinalCost)
+private static String optional(String value)
+private static BigDecimal nonNegative(BigDecimal value, String label)
+public Long getId()
+public Device getDevice()
+public Technician getTechnician()
+public String getIssueDescription()
+public RequestStatus getStatus()
+public String getDiagnosis()
+public String getRepairNotes()
+public BigDecimal getEstimatedCost()
+public BigDecimal getFinalCost()
+public Instant getCreatedAt()
+public Instant getUpdatedAt()</code></pre></details><details><summary>model/ServiceRequestHistory.java</summary><p>Gerçek durum geçişinin okunabilen kısmını taşır. Aktör kimliğini API’ye çıkarmaz.</p><pre><code>public record ServiceRequestHistory(long id, RequestStatus previousStatus, RequestStatus newStatus, String note, String createdAt)</code></pre></details><details><summary>model/Technician.java</summary><p>User alt tipi. Talebin atandığı TECHNICIAN rolünü döndürür.</p><pre><code>public final class Technician extends User
+public Technician(Long id, String fullName, String email, boolean active)
+public UserRole getRole()</code></pre></details><details><summary>model/User.java</summary><p>Ortak kimliği korur. fromRole somut kullanıcı üretir.</p><pre><code>public abstract class User
+private final Long id
+private final String fullName
+private final String email
+private final boolean active
+protected User(Long id, String fullName, String email, boolean active)
+public static User fromRole(Long id, String fullName, String email, boolean active, UserRole role)
+public Long getId()
+public String getFullName()
+public String getEmail()
+public boolean isActive()
+public abstract UserRole getRole()
+protected static String required(String value, String label)</code></pre></details><details><summary>model/UserRole.java</summary><p>Veritabanındaki rol adını Java sabitine çevirir.</p><pre><code>public enum UserRole
+public static UserRole fromDatabase(String value)</code></pre></details><details><summary>model/Payment.java</summary><p>Ödeme verisini ve uygunluk kuralını taşır. unpaid gerçek ödeme satırı üretmez.</p><pre><code>public record Payment(long serviceRequestId, BigDecimal amount, PaymentStatus paymentStatus, PaymentMethod paymentMethod, String transactionReference, String paidAt)
+public static Payment unpaid(long id)
+public static void validate(RequestStatus status, BigDecimal cost, BigDecimal expected)</code></pre></details><details><summary>model/PaymentStatus.java</summary><p>PAID kayıtlı ödeme, UNPAID satır bulunmaması anlamına gelir.</p><pre><code>public enum PaymentStatus</code></pre></details><details><summary>model/PaymentMethod.java</summary><p>Yalnız DEMO desteklenir.</p><pre><code>public enum PaymentMethod</code></pre></details><details><summary>service/ServiceApp.java</summary><p>Üç DAO ile giriş, cihaz sahipliği, talep ataması ve durum değişimini yönetir.</p><pre><code>public final class ServiceApp
+private final UserDao users
+private final DeviceDao devices
+private final ServiceRequestDao requests
+public ServiceApp(UserDao users, DeviceDao devices, ServiceRequestDao requests)
+public User login(String email, String password)
+public List&lt;Device&gt; devices(long owner)
+public long addDevice(long owner, String type, String brand, String model, String serial)
+public long addRequest(long owner, long deviceId, String description)
+public List&lt;ServiceRequest&gt; requests(long userId, UserRole role)
+public ServiceRequest request(long id, long userId, UserRole role)
+public List&lt;ServiceRequestHistory&gt; history(long id, long userId, UserRole role)
+public ServiceRequest updateWork(long technician, long id, String status, String diagnosis, String notes, String estimate, String total)
+private static String required(String value, String key)
+private static BigDecimal money(String value)</code></pre></details><details><summary>service/PaymentService.java</summary><p>Yazma yetkisini kontrol eder. Okuma öncesinde Servlet, ServiceApp.request ile erişimi sınar.</p><pre><code>public final class PaymentService
+private final PaymentDao payments
+public PaymentService(PaymentDao payments)
+public Payment find(long id)
+public Payment pay(long id, long user, UserRole role, BigDecimal expected)</code></pre></details><details><summary>util/DatabaseConnection.java</summary><p>Yerel ayarlardan JDBC bağlantısı açar.</p><pre><code>public final class DatabaseConnection
+private DatabaseConnection()
+public static Connection open()
+private static Path configPath()
+private static String required(Properties properties, String name)</code></pre></details><details><summary>util/DatabaseSchemaInstaller.java</summary><p>Şemayı uygular ve beş tabloyu denetler.</p><pre><code>public final class DatabaseSchemaInstaller
+private DatabaseSchemaInstaller()
+public static void main(String... args)</code></pre></details><details><summary>util/DemoDataInitializer.java</summary><p>Tomcat başlangıcında eksik demo hesaplarını hazırlar.</p><pre><code>public class DemoDataInitializer implements ServletContextListener
+public void contextInitialized(ServletContextEvent event)
+private void ensureAccount(Connection c,String name,String email,String password,String role)</code></pre></details><details><summary>util/PasswordHasher.java</summary><p>PBKDF2 ile parola özeti üretir ve karşılaştırır.</p><pre><code>public final class PasswordHasher
+private static final int ITERATIONS
+private PasswordHasher()
+public static String hash(String password)
+public static boolean verify(String password, String stored)</code></pre></details></section>
+<section id="s5"><small>TEKNİK REHBER   /   06</small><h2>OOP atölyesi</h2><details><summary>Encapsulation</summary><p>Alanı dış yazmaya kapatarak kimliği korur.</p><small>backend/src/main/java/com/ekip/servis/model/User.java</small><pre><code>private final String email;</code></pre><b>final bir nesneyi bütünüyle değişmez yapar mı?</b><p>Hayır. Referansın yeniden atanmasını engeller. Nesnenin kendi metotları yine durum değiştirebilir.</p></details><details><summary>Inheritance</summary><p>Alt sınıf üst türün ortak davranışını devralır. Kimlik kuralları tek yerde kalır.</p><small>backend/src/main/java/com/ekip/servis/model/Customer.java</small><pre><code>class Customer extends User</code></pre><b>Customer neden User türevidir?</b><p>Bir müşteri bir kullanıcıdır ve ortak kimlik davranışına ihtiyaç duyar.</p></details><details><summary>Polymorphism</summary><p>Aynı çağrı somut nesneye göre farklı yanıt verir. Servlet iki rol için aynı kodu çalıştırır.</p><small>backend/src/main/java/com/ekip/servis/controller/ApiServlet.java</small><pre><code>user.getRole().name()</code></pre><b>Metodu kim seçer?</b><p>JVM çalışma anında Customer veya Technician uygulamasını çalıştırır.</p></details><details><summary>Abstraction</summary><p>SQL ayrıntılarını saklayarak gerekli işlemleri gösterir.</p><small>backend/src/main/java/com/ekip/servis/service/ServiceApp.java</small><pre><code>private final DeviceDao devices;</code></pre><b>ServiceApp neden SQL yazmaz?</b><p>Sahiplik kuralını yönetir. Sorguyu JDBC sınıfı yürütür.</p></details><details><summary>Interface</summary><p>Davranış sözleşmesi oluşturur. Ödeme servisi somut depoya bağlanmaz.</p><small>backend/src/main/java/com/ekip/servis/dao/PaymentDao.java</small><pre><code>interface PaymentDao</code></pre><b>Uygulayan sınıf hangisi?</b><p>JdbcPaymentDao iki metodu da uygular.</p></details><details><summary>Abstract class</summary><p>Ortak alan ve metot barındırır. Rol seçilmeden kullanıcı oluşturulmasını engeller.</p><small>backend/src/main/java/com/ekip/servis/model/User.java</small><pre><code>public abstract class User</code></pre><b>new User mümkün mü?</b><p>Hayır. Somut alt sınıf ya da User.fromRole kullanılır.</p></details><details><summary>Constructor</summary><p>Nesne oluşturulurken üst sınıfı başlatır ve kimliği doğrular.</p><small>backend/src/main/java/com/ekip/servis/model/Technician.java</small><pre><code>super(id, fullName, email, active);</code></pre><b>Constructor miras alınır mı?</b><p>Hayır. Alt sınıf kendi constructor içinden super çağırır.</p></details><details><summary>Overriding</summary><p>Üst metodun aynı imzayla alt sınıfta uygulanması rol ayrımını sağlar.</p><small>backend/src/main/java/com/ekip/servis/model/Technician.java</small><pre><code>public UserRole getRole() { return UserRole.TECHNICIAN; }</code></pre><b>Override neyi denetler?</b><p>Derleyici gerçekten bir üst metotla eşleşme olup olmadığına bakar.</p></details><details><summary>Overloading</summary><p>Aynı sınıfta aynı isimle farklı parametre listeleri tanımlamaktır. Uygulama kodunda özel örnek yok.</p><small>backend/src/main/java/com/ekip/servis/controller/ApiDtos.java</small><pre><code>static RequestResponse from(ServiceRequest r)</code></pre><b>DeviceResponse.from ile bu metot overload mı?</b><p>Hayır. Ayrı record türlerinde tanımlılar.</p></details><details><summary>Enum</summary><p>Sınırlı değerleri adlandırır. Durum geçişleri tek metotta tutulur.</p><small>backend/src/main/java/com/ekip/servis/model/RequestStatus.java</small><pre><code>case ATANDI -&gt; next == İNCELEMEDE;</code></pre><b>Atandı doğrudan tamamlanabilir mi?</b><p>Hayır. İnceleme ve onarım gerekir.</p></details><details><summary>Collections</summary><p>Tipli bir liste olayları SQL sırasıyla toplar.</p><small>backend/src/main/java/com/ekip/servis/dao/jdbc/JdbcServiceRequestDao.java</small><pre><code>List&lt;ServiceRequestHistory&gt; events = new ArrayList&lt;&gt;();</code></pre><b>Sırayı kim belirler?</b><p>ORDER BY id. Liste ekleme sırasını korur.</p></details><details><summary>Exception handling</summary><p>Hatalı işlemin kısmen yazılmasını engeller.</p><small>backend/src/main/java/com/ekip/servis/dao/jdbc/JdbcTransaction.java</small><pre><code>connection.rollback();</code></pre><b>Geçmiş eklenemezse ne olur?</b><p>Aynı bağlantıdaki talep değişikliği de geri alınır.</p></details><details><summary>Association</summary><p>Nesne başka bir nesneyle ilişki kurar. Sahibi cihazdan bağımsızdır.</p><small>backend/src/main/java/com/ekip/servis/model/Device.java</small><pre><code>private final Customer owner;</code></pre><b>Composition diyebilir miyiz?</b><p>Hayır. Cihaz silinince müşteri yok olmaz. Ayrı bir bütün-parça aggregation modeli de kurulmadı.</p></details></section>
+<section id="s6"><small>TEKNİK REHBER   /   07</small><h2>React ve tema</h2><p>App.jsx içinde useState seçili talebi saklar. RequestDetail bu nesneyi item prop’u olarak History ve PaymentPanel bileşenlerine verir. useDetail içindeki useEffect seçim değişince veri ister, eski yanıtı yok sayar. Liste filtreleri bellekte çalışır.</p><p>apiClient.js fetch ile cookie gönderir ve JSON okur. ThemeToggle seçimi servis-masasi-theme anahtarında tutulur. data-theme değiştiğinde tokens.css renkleri değişir. motion.css hareketi yönetir. Receipt makbuzu portal üzerinden body içine taşır.</p><pre><code>apiRequest('/requests')</code></pre></section>
+<section id="s7"><small>TEKNİK REHBER   /   08</small><h2>Veritabanı</h2><p>PRIMARY KEY satırı ayırt eder. FOREIGN KEY var olan bir kayda bağlar. UNIQUE tekrarları önler. Talebin sahibi devices üzerinden bulunur. Geçmiş sıfır veya çok kayıt, ödeme en fazla bir kayıt olabilir.</p><pre><code>CREATE DATABASE IF NOT EXISTS servis_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE servis_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('USER', 'TECHNICIAN') NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS devices (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  owner_user_id BIGINT NOT NULL,
+  device_type VARCHAR(80) NOT NULL,
+  brand VARCHAR(100) NOT NULL,
+  model VARCHAR(120) NOT NULL,
+  serial_number VARCHAR(120) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_devices_owner FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS service_requests (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  device_id BIGINT NOT NULL,
+  technician_id BIGINT NOT NULL,
+  issue_description TEXT NOT NULL,
+  status ENUM('ATANDI', 'İNCELEMEDE', 'ONARIMDA', 'TAMAMLANDI', 'ONARILAMADI') NOT NULL DEFAULT 'ATANDI',
+  diagnosis TEXT NULL,
+  repair_notes TEXT NULL,
+  estimated_cost DECIMAL(10,2) NULL,
+  final_cost DECIMAL(10,2) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_requests_device FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_requests_technician FOREIGN KEY (technician_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT chk_estimated_cost CHECK (estimated_cost IS NULL OR estimated_cost &gt;= 0),
+  CONSTRAINT chk_final_cost CHECK (final_cost IS NULL OR final_cost &gt;= 0),
+  INDEX idx_requests_technician_status (technician_id, status),
+  INDEX idx_requests_device_created (device_id, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS service_request_history (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  service_request_id BIGINT NOT NULL,
+  changed_by_user_id BIGINT NOT NULL,
+  previous_status VARCHAR(32) NULL,
+  new_status VARCHAR(32) NOT NULL,
+  note TEXT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  FOREIGN KEY (service_request_id) REFERENCES service_requests(id),
+  FOREIGN KEY (changed_by_user_id) REFERENCES users(id),
+  INDEX idx_history_order (service_request_id, id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS payments (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  service_request_id BIGINT NOT NULL UNIQUE,
+  amount DECIMAL(10,2) NOT NULL CHECK (amount &gt;= 0),
+  payment_status ENUM('PAID') NOT NULL,
+  payment_method ENUM('DEMO') NOT NULL,
+  transaction_reference CHAR(36) NOT NULL UNIQUE,
+  paid_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  FOREIGN KEY (service_request_id) REFERENCES service_requests(id)
+) ENGINE=InnoDB;</code></pre></section>
+<section id="s8"><small>TEKNİK REHBER   /   09</small><h2>HTTP API</h2><dl><div><dt>GET /api/health</dt><dd>Herkes · Sağlık yanıtı</dd></div><div><dt>POST /api/auth/login</dt><dd>Herkes · email, password → id, name, email, role</dd></div><div><dt>GET /api/auth/me</dt><dd>Oturum · id, role, name</dd></div><div><dt>POST /api/auth/logout</dt><dd>Oturum · Session kapanır, message</dd></div><div><dt>GET /api/devices</dt><dd>USER · Kendi DeviceResponse listesi</dd></div><div><dt>POST /api/devices</dt><dd>USER · deviceType, brand, model, serialNumber → 201 id, message</dd></div><div><dt>GET /api/requests</dt><dd>İki rol · Yetkili RequestResponse listesi</dd></div><div><dt>POST /api/requests</dt><dd>USER · deviceId, issueDescription → 201 id, message</dd></div><div><dt>GET /api/requests/{id}</dt><dd>Sahip veya atanan · RequestResponse</dd></div><div><dt>POST /api/requests/{id}/work</dt><dd>Atanan · status, diagnosis, repairNotes, estimatedCost, finalCost → RequestResponse</dd></div><div><dt>GET /api/requests/{id}/history</dt><dd>Sahip veya atanan · ServiceRequestHistory listesi</dd></div><div><dt>GET /api/requests/{id}/payment</dt><dd>Sahip veya atanan · payment ve technicianName</dd></div><div><dt>POST /api/requests/{id}/payment</dt><dd>Sahip · amount karşılaştırması → 201 PaymentResponse</dd></div></dl><p>Örnek istek ve yanıt biçimleri. Kimlikler örnektir. Ödenmemiş bir kayıtta amount alanı bulunmaz.</p><pre><code>POST /api/requests
+{"deviceId":7,"issueDescription":"Ekran açılmıyor"}
+201 {"id":42,"message":"Servis talebi oluşturuldu."}
+
+GET /api/requests/42/history
+200 []
+
+POST /api/requests/42/payment
+{"amount":120}
+400 {"message":"Tamamlanmış servis ve nihai tutar gerekli."}</code></pre><p>400 kural ihlali, 401 eksik oturum, 403 rol veya giriş reddi, 404 erişilebilir kayıt ya da yol yok, 500 beklenmeyen hata. Hata metni message alanında döner.</p></section>
+<section id="s9"><small>TEKNİK REHBER   /   10</small><h2>Güvenlik</h2><p>PasswordHasher her parola için 16 bayt rastgele salt ve 210.000 turlu PBKDF2-HMAC-SHA256 kullanır. Girişte eski session geçersiz kılınır. Aktör kimliği oturumdan gelir. PreparedStatement değerleri sorgudan ayırır. Sahiplik ve izinli durumlar sunucuda kontrol edilir.</p><p>Yerel ders ortamı içindir. Bilinen demo hesapları, özel CSRF ve hız sınırı eksikliği nedeniyle internete açılmamalıdır. Makbuz güncel servis notunu gösterir. Değiştirilemez mali arşiv değildir.</p></section>
+<section id="s10"><small>TEKNİK REHBER   /   11</small><h2>İş akışları</h2><dl><div><dt>Müşteri</dt><dd>Giriş → cihazı kaydet → cihazı seç → arızayı bildir. İlk etkin teknisyen atanır.</dd></div><div><dt>Teknisyen</dt><dd>Kuyruk → inceleme → onarım → tamamlandı. İncelemede veya onarımda onarılamadı seçilebilir. Aynı durumdaki düzenleme olay üretmez.</dd></div><div><dt>Geçmiş</dt><dd>İlk kayıtta previous_status boştur. Eski kayıtların eksik adımları tahmin edilmez.</dd></div><div><dt>Ödeme</dt><dd>Sahip talebi onaylar. FOR UPDATE aynı satırdaki değişiklikleri sıralar. Sunucu final_cost kullanır. Benzersiz anahtar ikinci ödemeyi engeller.</dd></div><div><dt>Makbuz</dt><dd>Ödendi → Makbuzu görüntüle → Yazdır / PDF. Tarayıcı A4 düzenini uygular.</dd></div></dl></section>
+<section id="s11"><small>TEKNİK REHBER   /   12</small><h2>Kurulum</h2><p>Proje kökünde Java 17+, Maven, MySQL 8, Tomcat 10.1 ve Vite 8 uyumlu Node kullanın. Yeni kurulumda MySQL istemcisinde ilk komutu çalıştırın. Mevcut kurulumda yedekten sonra yalnız iki migration komutunu kullanın.</p><pre><code>SOURCE database/schema.sql</code></pre><pre><code>USE servis_db;
+SOURCE database/migrations/001-history.sql
+SOURCE database/migrations/002-payments.sql</code></pre><p>Örnek ayarı yalnız ilk kurulumda yerel dosyaya kopyalayın. Yerel bağlantı bilgilerini doldurun. PowerShell oturumunda CATALINA_HOME Tomcat klasörünü göstermelidir.</p><pre><code>Copy-Item backend/database.local.properties.example backend/database.local.properties
+$env:SERVIS_DB_CONFIG = (Resolve-Path backend/database.local.properties).Path
+mvn -f backend/pom.xml package
+Copy-Item backend/target/servis.war "$env:CATALINA_HOME/webapps/"
+&amp; "$env:CATALINA_HOME/bin/startup.bat"
+npm --prefix frontend ci
+npm --prefix frontend run dev</code></pre><p>Tomcat hesapları oluşturduktan sonra MySQL istemcisinde SOURCE database/demo-data.sql çalıştırın. Uygulamayı localhost:5173 üzerinden açın.</p></section>
+<section id="s12"><small>TEKNİK REHBER   /   13</small><h2>Testler</h2><p>Sprintte Maven 8/8, API regresyonu, Vite build ve Edge müşteri → teknisyen → ödeme → A4 PDF akışı geçti. İki entegrasyon bayrağını yalnız yerel demo ortamında kullanın. API betiği DEMO_USER_PASSWORD ve DEMO_TECH_PASSWORD ortam değişkenlerini bekler.</p><pre><code>mvn -f backend/pom.xml '-Dservis.db.integration=true' '-Dservis.sprint.integration=true' clean test
+node backend/scripts/api-regression.mjs
+npm --prefix frontend run build</code></pre></section>
+<section id="s13"><small>TEKNİK REHBER   /   14</small><h2>Git geçmişi</h2><dl><div><dt>refactor/oop-architecture</dt><dd>Tipli modeller ve DAO sözleşmeleri.</dd></div><div><dt>feature/premium-ui-v2 · bdd0e08</dt><dd>Sprintin korunan arayüz tabanı.</dd></div><div><dt>feature/final-development-sprint</dt><dd>7056893 geçmiş · d71a598 demo ödeme · fffa34b makbuz · 3c8c76d diyagramlar. Main ile birleştirme yapılmadı.</dd></div></dl></section>
+<section id="s14"><small>TEKNİK REHBER   /   15</small><h2>Diyagramlar</h2><p>Yakınlaştırmak için diyagramı açın. Düzenlemek için render.mjs içindeki tanımı değiştirip node docs/diagrams/render.mjs çalıştırın.</p><figure><figcaption>01   Sınıf diyagramı  /  temel ilişkiler</figcaption><a href="diagrams/uml.svg" target="_blank" rel="noopener"><img src="diagrams/uml.svg" alt="01   Sınıf diyagramı  /  temel ilişkiler"></a></figure><figure><figcaption>02   MySQL  /  PK birincil   FK dış   UQ benzersiz</figcaption><a href="diagrams/er.svg" target="_blank" rel="noopener"><img src="diagrams/er.svg" alt="02   MySQL  /  PK birincil   FK dış   UQ benzersiz"></a></figure><figure><figcaption>03   İstek yolu  /  geliştirme ortamı</figcaption><a href="diagrams/system.svg" target="_blank" rel="noopener"><img src="diagrams/system.svg" alt="03   İstek yolu  /  geliştirme ortamı"></a></figure><figure><figcaption>04   Kullanım senaryoları  /  yalnızca sahip olunan veya atanan talep</figcaption><a href="diagrams/use.svg" target="_blank" rel="noopener"><img src="diagrams/use.svg" alt="04   Kullanım senaryoları  /  yalnızca sahip olunan veya atanan talep"></a></figure><figure><figcaption>05   Oturum açma</figcaption><a href="diagrams/login.svg" target="_blank" rel="noopener"><img src="diagrams/login.svg" alt="05   Oturum açma"></a></figure><figure><figcaption>06   Talep ve geçmiş aynı transaction içinde</figcaption><a href="diagrams/request.svg" target="_blank" rel="noopener"><img src="diagrams/request.svg" alt="06   Talep ve geçmiş aynı transaction içinde"></a></figure><figure><figcaption>07   Demo ödeme · onaylanan tutar yalnızca karşılaştırılır</figcaption><a href="diagrams/payment.svg" target="_blank" rel="noopener"><img src="diagrams/payment.svg" alt="07   Demo ödeme · onaylanan tutar yalnızca karşılaştırılır"></a></figure><figure><figcaption>08   RequestStatus.canTransitionTo  /  aynı durumdaki düzenlemeler yeni geçiş sayılmaz</figcaption><a href="diagrams/status.svg" target="_blank" rel="noopener"><img src="diagrams/status.svg" alt="08   RequestStatus.canTransitionTo  /  aynı durumdaki düzenlemeler yeni geçiş sayılmaz"></a></figure></section></main></body></html>
