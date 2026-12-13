@@ -8,17 +8,31 @@ import { advance, nearby } from './movement.js';
 
 const directions = new Set(['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
 
-function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker }) {
+function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker, panel }) {
   const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
   const keys = useRef(new Set());
   const current = useRef(null);
   const focus = useRef(new Vector3(0,2.06,0));
+  const zoom = useRef(1);
   const { gl, camera, size } = useThree();
 
+  const baseZoom = Math.min(size.width/18.6, size.height/13.9);
   useEffect(() => {
-    camera.zoom = Math.min(size.width/18.6, size.height/13.9);
+    camera.zoom = baseZoom;
     camera.updateProjectionMatrix();
-  }, [camera,size.width,size.height]);
+  }, [camera,baseZoom]);
+
+  useEffect(() => {
+    if (!active) return;
+    const canvas = gl.domElement;
+    function wheel(event) {
+      if (event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      zoom.current = Math.max(.86, Math.min(1.35, zoom.current - Math.sign(event.deltaY)*.065));
+    }
+    canvas.addEventListener('wheel',wheel,{passive:false});
+    return () => canvas.removeEventListener('wheel',wheel);
+  }, [active,gl]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -52,9 +66,9 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
   }, [active,interact]);
 
   useFrame(({pointer},delta) => {
-    if (!active) return;
     const r = robot.current;
-    advance(r,keys.current,delta);
+    if (active) advance(r,keys.current,delta);
+    else r.vx = r.vz = 0;
     if (marker.current && (Math.abs(r.vx)+Math.abs(r.vz) > .001 || !marker.current.style.left)) {
       marker.current.style.left = (r.x+8)*100/16+'%';
       marker.current.style.top = (r.z+5.5)*100/11+'%';
@@ -65,9 +79,15 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
       onHint(station);
     }
     const target = focus.current;
-    const blend = 1-Math.exp(-5*delta);
-    target.x += (r.x*.26-target.x)*blend;
-    target.z += (r.z*.14-target.z)*blend;
+    const blend = reduced ? 1 : 1-Math.exp(-(panel ? 11 : 6)*delta);
+    const follow = .23 + Math.max(0,zoom.current-1)*.8;
+    target.x += ((panel ? panel.x*.48 : r.x*follow)-target.x)*blend;
+    target.z += ((panel ? panel.z*.42 : r.z*follow)-target.z)*blend;
+    const desired = baseZoom * (panel ? 1.29 : zoom.current);
+    if (Math.abs(camera.zoom-desired) > .01) {
+      camera.zoom += (desired-camera.zoom)*blend;
+      camera.updateProjectionMatrix();
+    }
     const x = 1.5 + target.x + (reduced ? 0 : pointer.x*.68);
     const y = 10.8 + (reduced ? 0 : pointer.y*.45);
     camera.position.x += (x-camera.position.x)*blend;
@@ -105,8 +125,14 @@ export default function WorkshopScene({ paused, ...props }) {
     return () => document.removeEventListener('visibilitychange',update);
   }, []);
   const active = visible && !paused;
+  const [settled,setSettled] = useState(false);
+  useEffect(() => {
+    if (!paused) { setSettled(false); return; }
+    const timer = setTimeout(() => setSettled(true), props.reduced ? 0 : 380);
+    return () => clearTimeout(timer);
+  },[paused,props.reduced]);
   return <Canvas orthographic camera={{position:[1.5,10.8,14],zoom:70,near:.1,far:65}}
-    dpr={[1,1.5]} frameloop={active ? 'always' : 'never'} gl={{antialias:true,alpha:false}}>
+    dpr={[1,1.5]} frameloop={visible && (active || !settled) ? 'always' : 'never'} gl={{antialias:true,alpha:false}}>
     <Simulation active={active} {...props} />
   </Canvas>;
 }

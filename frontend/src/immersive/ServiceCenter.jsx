@@ -87,7 +87,7 @@ export default function ServiceCenter({ user, login, logout, exit, theme, toggle
           {active.name} · {!canOpen(active,user) ? 'Kilitli' :
             (hover && hover !== near ? 'Tıkla' : 'E')+' — '+(user ? active.action : 'Giriş panelini aç')}
         </span>}</div>
-        <div className="key-guide"><kbd>WASD</kbd> veya <kbd>↑ ← ↓ →</kbd> Hareket <kbd>E</kbd> Etkileşim <kbd>Esc</kbd> Çıkış</div>
+        <div className="key-guide"><kbd>WASD</kbd> veya <kbd>↑ ← ↓ →</kbd> Hareket <kbd>E</kbd> Etkileşim <kbd>Fare tekeri</kbd> Yakınlaştır <kbd>Esc</kbd> Çıkış</div>
       </footer>
     </div>
     {panel && canOpen(panel,user) && <div className="station-overlay">
