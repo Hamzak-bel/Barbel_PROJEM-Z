@@ -44,7 +44,7 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 - [x] **[Ortak] Katmanların sorumluluklarını ve paketleri belirle.**
   - **Yapılacak:** Java backend paketlerini `model`, `dao`, `dao.jdbc`, `service`, `controller`, `filter` ve `util` sorumluluklarıyla; React frontend'i `frontend/src/api`, `components`, `pages` ve `styles` altında planlayın. `database/` SQL betikleri Java paketlerinden ayrı kalır.
   - **Teknoloji:** Java paket yapısı, Maven WAR, React/Vite klasör yapısı.
-  - **Tamamlandı:** Paketlerin sorumlulukları PROJECT_STRUCTURE.md'de kayıtlı; `User` somut temel sınıf, `Technician` ondan türeyen sınıf olarak kararlaştırılmış; React ve MySQL kaynakları ayrı konumlarda.
+  - PROJECT_STRUCTURE.md gerçek paket ve dosyaları listeler.
 
 - [x] **[Ortak] İki rolün izinlerini ve durum akışını kesinleştir.**
   - **Karar:** Kullanıcı yalnızca kendi cihaz/taleplerini görür, cihaz ekler ve kendi cihazı için talep açar; teknisyen yalnızca kendisine atanan talepleri görür ve teşhis, onarım notu, durum ve maliyeti günceller. İki demo hesaptan başka kayıt açma yoktur; yönetici ve kayıt ekranı MVP dışıdır.
@@ -91,7 +91,7 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 ## 4. Java ve OOP sınıfları
 
 - [x] **[Ortak] Ortak `User` ve `Technician` model kararını kesinleştir.**
-  - **Karar:** `User` somut temel sınıftır ve private ortak hesap alanlarını taşır; kullanıcı rolü `USER` değeridir. `Technician extends User`, `TECHNICIAN` rolünü constructor'da belirler; MVP'de ayrı uzmanlık alanı yoktur.
+  - Soyut User ortak alanları taşır. Customer ve Technician getRole metodunu ezer.
   - **Teknoloji:** Java class, inheritance, encapsulation.
   - **Tamamlandı:** Ortak/teknisyene özel alanlar ayrılmış; private alanlar ve constructor sorumlulukları belirli.
 
@@ -191,7 +191,7 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 ## 7. Frontend ve backend entegrasyonu
 
 - [x] **[Ortak] Kullanıcı cihaz kaydetme/listeleme akışını bağla.**
-  - **Yapılacak:** Formu Servlet'e, Servlet'i DeviceService/DAO'ya bağlayın; sahipliği oturumdaki kullanıcıdan alın.
+  - Form ApiServlet üzerinden ServiceApp ve DeviceDao ile çalışır. Sahip kimliği oturumdan gelir.
   - **Teknoloji:** React fetch API, Servlet JSON API, Java Service, JDBC, MySQL.
   - **Tamamlandı:** Tarayıcıdan eklenen cihaz DB'de doğru kullanıcıya bağlı ve listede görünür.
 
@@ -244,7 +244,7 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
   - **Teknoloji:** Markdown, Git.
   - **Tamamlandı:** README'de Maven WAR ve Vite komutları, Tomcat dağıtımı, MySQL şeması/yerel sır ayarı, demo hesapları ve klasör özeti yer alıyor.
 
-- [ ] **[Ortak] Mimari ve veritabanı ilişkilerini belgeye ekle.**
+- [x] Mimari ve tablo ilişkileri PROJECT_STRUCTURE.md içinde belgelendi.
   - **Yapılacak:** Katman akışı, ana sınıflar ve tablolar arası ilişkileri kısa açıklama/diyagramla gösterin.
   - **Teknoloji:** Markdown, ER/UML çizim aracı.
   - **Tamamlandı:** Diyagramlar iki rolü ve teslim edilen MVP yapısını doğru yansıtıyor.
@@ -277,5 +277,5 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 - [x] Baseline `mvn -f backend/pom.xml -q test` başarılı; mevcut backend'de test sınıfı olmadığı ayrıca kaydedildi. API smoke/regresyon betiği yerel Tomcat/MySQL üzerinde başarılı.
 - [x] Stage 1: abstract `User`, `Customer`, `Technician`, `Device`, `ServiceRequest` ve `UserRole.fromDatabase`/`User.fromRole` eklendi. JUnit Jupiter yalnız `test` scope'unda; domain testleri 4/4 geçti (roller, ilişki, zorunlu alanlar, geçişler, maliyet ve hata atomikliği).
 - [x] Stage 2: `UserDao`, `DeviceDao`, `ServiceRequestDao` ile `JdbcUserDao`, `JdbcDeviceDao`, `JdbcServiceRequestDao` oluşturuldu. `JdbcRowMapper` tipli ilişkileri kuruyor. Yerel DB read-only entegrasyon testi 1/1, domain testleri 4/4 geçti; test hiçbir satır yazmadı.
-- [ ] Service ve Controller DTO/mapper geçişi; eski Map tabanlı repository yolunun kaldırılması.
-- [ ] Final regresyon, Maven test/build, Tomcat WAR, frontend production build ve dokümantasyon güncellemesi.
+- [x] Stage 3 ve 4 kapsamında ServiceApp DAO arayüzlerine, ApiServlet tipli DTO dönüşümüne geçti.
+- [x] Stage 5 kapsamında eski yollar kaldırıldı. Maven 6/6, WAR dağıtımı, Vite build, API okuma/yazma ve JSON karşılaştırması geçti. Görsel tekrar kontrolü açık.

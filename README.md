@@ -1,4 +1,11 @@
 # Teknik Servis ve Arıza Takip MVP
+## OOP mimarisi ve testler
+
+[Paketler](PROJECT_STRUCTURE.md) · [Ders rehberi](OOP_ANALYSIS.md) · [Test raporu](OOP_REFACTOR_REPORT.md)
+
+Proje kökünde `mvn -f backend/pom.xml test` model testlerini çalıştırır. Yerel demo verisi kuruluysa PowerShell'de `mvn -f backend/pom.xml '-Dservis.db.integration=true' package` JDBC kontrolünü de çalıştırıp WAR üretir.
+
+Tomcat açıkken DEMO_USER_PASSWORD ve DEMO_TECH_PASSWORD ortam değişkenlerini yerel oturumda tanımlayın. `node backend/scripts/api-regression.mjs` başlangıçtaki demo dağılımını bekler. SERVIS_API_BASE ile Vite üzerinden de çalıştırılabilir.
 
 React 19.2 + Vite 8 arayüzü, Java 17 hedefli Jakarta Servlet WAR backend'i ve MySQL 8 şeması.
 

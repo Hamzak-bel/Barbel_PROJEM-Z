@@ -52,7 +52,7 @@ Kararlaştırılan istek akışı:
 
 Geliştirme sırasında React ve Tomcat aynı bilgisayarda ayrı portlarda çalışır. Vite, tarayıcıdan gelen `/api` çağrılarını Tomcat'e aktarır. Servlet isteği Service katmanına yönlendirir; Service iş kurallarını uygular, DAO ise JDBC ile MySQL'e erişir. SQL React'te veya Servlet Controller'da bulunmaz. Yanıt JSON biçiminde geri döner; React yanıtı alıp ekran durumunu günceller. JSP kullanılmaz.
 
-- **Model:** MVP'de `User`, `Technician`, `Device`, `ServiceRequest` ve rol/durum enum'ları veriyi ve anlamlı davranışları temsil eder. `RepairUpdate` ayrı sınıfı ilk sürüm kapsamı dışındadır.
+- Model katmanında User, Customer, Technician, Device, ServiceRequest ve iki enum vardır.
 - **Controller:** HTTP/JSON API isteğini alır, oturum/rol denetimi yapar, Service çağırır ve JSON yanıt verir. SQL yazmaz.
 - **Service:** İş kuralları ve kullanım senaryoları; örneğin talep sahibinin doğrulanması, atama ve izin verilen durum geçişleri.
 - **DAO:** JDBC bağlantısı, PreparedStatement, ResultSet ve CRUD sorguları. Ekran/HTTP bilgisi bilmez.
@@ -95,19 +95,19 @@ Sınıflar ihtiyaç oldukça açılmalı; her tabloya otomatik olarak ayrı sın
 
 ### Model
 
-- `class User`: Kullanıcı (müşteri işlemlerini yapan rol) için ortak hesap alanları; sınıf somut, alanları private olur.
-- `Technician extends User`: teknisyen hesabını User nesnesi olarak da kullanabilmeyi sağlar; `UserRole.TECHNICIAN` değerini constructor ile sabitler. Ek alan yok; MVP'de uzmanlık bilgisi iş akışına gerekli değil.
+- Soyut User ortak kimliği taşır. Customer.getRole USER döndürür.
+- Technician.getRole TECHNICIAN döndürür.
 - `Device`: sahibi, tür, marka, model, seri numarası.
 - `ServiceRequest`: cihaz kimliği, atanmış teknisyen kimliği, arıza açıklaması, durum, teşhis/onarım notları, tahmini/nihai maliyet ve zamanlar; geçerli durum geçişini ve negatif olmayan maliyeti kontrol eden davranışlar içerir.
 - `enum UserRole`, `enum RequestStatus`: rol ve durum değerlerini serbest metin yerine sınırlar.
 
 ### Interface ve servis/DAO
 
-- `UserDao`, `DeviceDao`, `ServiceRequestDao`: `findByEmail`, `findByOwnerId`, `findByTechnicianId`, `create`, `findById`, `updateWork` gibi gereken kayıt işlemlerini soyutlar; `dao.jdbc` içindeki JDBC sınıfları uygular.
-- `AuthService`, `DeviceService`, `ServiceRequestService`: giriş ve iş kuralları. Ayrı `AssignmentService` yok; yeni talebin demo teknisyene atanması Service içinde küçük bir işlem olur.
+- UserDao, DeviceDao ve ServiceRequestDao arayüzlerini dao.jdbc sınıfları uygular.
+- ServiceApp giriş, cihaz kaydı, teknisyen atama ve durum güncellemesini koordine eder.
 - `PasswordHasher` interface'i, yalnızca gerçekten birden fazla uygulama veya testte sahteleyebilme ihtiyacı varsa eklenebilir. Parola düz metin saklanmamalı; basit ama güvenilir bir parola hash yaklaşımı seçilmelidir.
 - Polymorphism, `User` referansının `Technician` nesnesi tutması ve ortak davranış çağrısı gibi doğal alanlarda kullanılabilir. Rol bazlı erişimin tek başına sınıf kalıtımına bırakılmaması gerekir.
-- Abstraction, DAO interface'leri ve `User` referansıyla `Technician` nesnesini ele alma biçiminde kullanılır; `User` somut sınıftır.
+- Soyut User ve DAO arayüzleri ortak sözleşmeleri tanımlar.
 - `ArrayList`/Collections, DAO sonuçlarını liste olarak taşıma, teknisyen işleri ve müşteri cihazlarını görüntüleme için kullanılabilir. Kalıcı veri kaynağı yine MySQL'dir.
 
 ## 7. Veritabanı taslağı
@@ -186,16 +186,16 @@ Aşamalar, uygulama geliştirildikçe sırayla ilerlemek içindir. Kodlama başl
 
 ### Aşama 3 — Model ve iş kuralları
 
-- [ ] Model constructor'larını, private alanları ve doğrulamaları oluştur.
-- [ ] Talep durum geçişlerini ve rol izinlerini Service katmanında uygula.
-- [ ] User/Technician ayrımını ve gerekli enum'ları kararlaştır; gereksiz kalıtım/interface ekleme.
-- [ ] **Teknoloji:** Java OOP ve Collections. **Kontrol:** Model ve Service sorumlulukları tanımlanmış; durum ve sahiplik kuralları belirli.
+- [x] Model constructor'larını, private alanları ve doğrulamaları oluştur.
+- [x] Talep durum geçişlerini ve rol izinlerini Service katmanında uygula.
+- [x] User/Technician ayrımını ve gerekli enum'ları kararlaştır; gereksiz kalıtım/interface ekleme.
+- [x] **Teknoloji:** Java OOP ve Collections. **Kontrol:** Model ve Service sorumlulukları tanımlanmış; durum ve sahiplik kuralları belirli.
 
 ### Aşama 4 — Backend JSON API ve oturum
 
-- [ ] Giriş/çıkış akışını, oturumdaki kullanıcıyı ve rol kontrolünü kur.
-- [ ] Servlet API Controller → Service → DAO çağrı zincirini tamamla; JSON istek/yanıt sözleşmesini uygula.
-- [ ] Kullanıcı cihaz/talep akışını ve teknisyen güncellemesini ekle; yeni taleplerin teknisyene atanma kuralını uygula.
+- [x] Giriş/çıkış akışını, oturumdaki kullanıcıyı ve rol kontrolünü kur.
+- [x] Servlet API Controller → Service → DAO çağrı zincirini tamamla; JSON istek/yanıt sözleşmesini uygula.
+- [x] Kullanıcı cihaz/talep akışını ve teknisyen güncellemesini ekle; yeni taleplerin teknisyene atanma kuralını uygula.
 - [ ] **Teknoloji:** Servlet JSON API, HTTP session, JDBC. **Kontrol:** Tarayıcıdan giriş yapılır, URL/işlem rol dışı kullanıcıya kapatılır, veriler doğru kullanıcı hesabına bağlı kalır.
 
 ### Aşama 5 — Arayüz
