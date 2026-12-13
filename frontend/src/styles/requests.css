@@ -50,3 +50,11 @@
   .status-flow .flow-label { font-size: 10px; }
   .table-panel.panel { padding: 0; }
 }
+:root[data-theme=dark] .app-frame .status-badge { background: #182231; }
+:root[data-theme=dark] .status-onarimda { color: var(--color-info); }
+:root[data-theme=light] .app-frame .status-onarimda { color: #6137ad; background: #f1ecff; }
+.app-frame .status-badge::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; margin-right: 6px; }
+.app-frame .table-panel tr:focus-within { background: var(--color-row-hover); }
+.app-frame .search-icon { pointer-events: none; display: grid; }
+.app-frame .search-field input { padding-left: 42px; }
+.app-frame .search-field { min-width: 0; }

@@ -29,3 +29,8 @@ button:disabled { opacity: .64; cursor: wait; }
 @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .icon-button[aria-busy=true] svg { animation: spin .9s linear infinite; }
 @media(max-width:760px) { .app-frame :is(input,select,textarea), .login-input-shell input { font-size: 16px; } }
+.app-frame .button.primary:enabled:hover { filter: brightness(1.04); transform: translateY(-1px); }
+:root .app-frame .feedback.error { background: var(--color-surface); color: var(--color-danger); }
+@media (prefers-reduced-motion:reduce) {
+  .app-frame button:hover, .login-screen button:hover, .login-auth-card:hover { transform: none; }
+}
