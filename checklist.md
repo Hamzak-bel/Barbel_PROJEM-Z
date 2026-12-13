@@ -279,3 +279,11 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 - [x] Stage 2: `UserDao`, `DeviceDao`, `ServiceRequestDao` ile `JdbcUserDao`, `JdbcDeviceDao`, `JdbcServiceRequestDao` oluşturuldu. `JdbcRowMapper` tipli ilişkileri kuruyor. Yerel DB read-only entegrasyon testi 1/1, domain testleri 4/4 geçti; test hiçbir satır yazmadı.
 - [x] Stage 3 ve 4 kapsamında ServiceApp DAO arayüzlerine, ApiServlet tipli DTO dönüşümüne geçti.
 - [x] Stage 5 kapsamında eski yollar kaldırıldı. Maven 6/6, WAR dağıtımı, Vite build, API okuma/yazma ve JSON karşılaştırması geçti. Görsel tekrar kontrolü açık.
+
+## 12. Premium frontend V2
+
+- [x] İzole dal, ortak tema, giriş, navigasyon, istatistikler, dağılım, mobil liste ve form geri bildirimi tamamlandı.
+- [x] Altı aşamada üretim derlemesi ve erişim kontrolleri geçti. Edge ile iki rol, iki tema ve altı genişlik kontrol edildi.
+- [x] Geçici kayıtlarla müşteri ve teknisyen akışı tamamlandı. Test satırları temizlendi. API regresyonu ve Maven 6/6 geçti.
+- [x] LCP ve CLS ölçümleri ile test kapsamı [V2 raporuna](FRONTEND_V2_REPORT.md) kaydedildi.
+- [ ] V2 manuel tasarım onayı.
