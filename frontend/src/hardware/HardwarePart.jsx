@@ -30,6 +30,7 @@ function Fan({ reduced }) {
       <boxGeometry args={[.49,.091,.058]} /><meshStandardMaterial color="#617788" roughness={.58} />
     </instancedMesh>
     <mesh><cylinderGeometry args={[.257,.257,.179,36]} /><meshStandardMaterial color="#233649" /></mesh>
+    <mesh position={[0,.092,0]}><cylinderGeometry args={[.19,.19,.006,32]} /><meshStandardMaterial color="#cbd6df" roughness={.7} /></mesh>
     <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.77,.046,8,48]} /><meshStandardMaterial color="#8495a6" /></mesh>
   </>;
 }
