@@ -516,3 +516,43 @@
     transition-duration: .01ms !important;
   }
 }
+
+:root[data-theme='light'] .login-screen {
+  --login-cyan: #087f8c;
+  --login-green: #16834d;
+  color: #17283b;
+  background: #f1f5f8;
+}
+:root[data-theme='light'] .login-story {
+  background: radial-gradient(ellipse at 52% 72%, #cbeeed80 0, transparent 50%), linear-gradient(132deg, #f8fbfc 0%, #eef4f7 72%, #e8f3f5 100%);
+}
+:root[data-theme='light'] .login-brand,
+:root[data-theme='light'] .login-story h1 { color: #17283b; }
+:root[data-theme='light'] .login-brand-icon { border-color: #087f8c35; background: linear-gradient(145deg, #e4f4f5, #f8fbfc); box-shadow: 0 0 20px #087f8c16; }
+:root[data-theme='light'] .login-brand small,
+:root[data-theme='light'] .login-kicker,
+:root[data-theme='light'] .login-story-footer { color: #526579; }
+:root[data-theme='light'] .login-description { color: #526579; }
+:root[data-theme='light'] .login-story h1 span { color: #087f8c; text-shadow: 0 0 22px #087f8c1c; }
+:root[data-theme='light'] .artwork-aura { opacity: .18; }
+:root[data-theme='light'] .technician-artwork-image { mix-blend-mode: darken; }
+:root[data-theme='light'] .artwork-orbit { border-color: #087f8c36; }
+:root[data-theme='light'] .artwork-hud { border-color: #087f8c30; background: linear-gradient(135deg, #ffffffdf, #eaf5f7e8); box-shadow: 0 8px 26px #18384b15, 0 0 15px #087f8c12; }
+:root[data-theme='light'] .artwork-hud .hud-rule { background: #087f8c75; }
+:root[data-theme='light'] .login-panel-wrap { background: radial-gradient(ellipse at 51% 45%, #cbe9ef9c 0, transparent 59%), linear-gradient(135deg, #edf4f7 0%, #e5eff4 52%, #eaf3f6 100%); }
+:root[data-theme='light'] .login-panel-wrap::before { border-left-color: #087f8c1a; background: radial-gradient(ellipse at 50% 50%, transparent 40%, #152d3b10 100%); }
+:root[data-theme='light'] .login-panel-wrap::after { opacity: .45; }
+:root[data-theme='light'] .login-auth-card { border-color: #168b9555; background: linear-gradient(145deg, #ffffffed, #f7fbfcf2); box-shadow: 0 28px 75px #17384b18, 0 0 30px #0b9aa315, inset 0 1px #ffffff; }
+:root[data-theme='light'] .login-auth-card-heading h2 { color: #17283b; }
+:root[data-theme='light'] .login-auth-card-heading p { color: #526579; }
+:root[data-theme='light'] .login-field { color: #34495f; }
+:root[data-theme='light'] .login-input-shell { border-color: #cbd9e0; background: #fff; }
+:root[data-theme='light'] .login-input-shell:focus-within { border-color: #0b929c; background: #fff; box-shadow: 0 0 0 3px #0b929c1a, 0 0 18px #0b929c18; }
+:root[data-theme='light'] .login-input-shell > svg,
+:root[data-theme='light'] .login-password-toggle { color: #62768a; stroke: #62768a; }
+:root[data-theme='light'] .login-input-shell input { color: #17283b; }
+:root[data-theme='light'] .login-input-shell input::placeholder { color: #8092a2; }
+:root[data-theme='light'] .login-demo-access { color: #526579; }
+:root[data-theme='light'] .login-demo-access code { color: #34495f; }
+:root[data-theme='light'] .login-card-bottom { border-top-color: #d8e4e9; color: #526579; }
+:root[data-theme='light'] .login-auth-card:hover { border-color: #168b9575; box-shadow: 0 30px 80px #17384b1c, 0 0 36px #0b9aa31a, inset 0 1px #fff; }

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import TechnicianArtwork from '../components/TechnicianArtwork.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import '../styles/login.css';
 
-export default function LoginPage({ onSubmit, busy, error, notice }) {
+export default function LoginPage({ onSubmit, busy, error, notice, theme, onToggleTheme }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <main className="login-screen">
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} className="login-theme-toggle" />
       <section className="login-story" aria-labelledby="login-headline">
         <a className="login-brand" href="#login" aria-label="Servis Masası ana sayfa">
           <span className="login-brand-icon" aria-hidden="true">

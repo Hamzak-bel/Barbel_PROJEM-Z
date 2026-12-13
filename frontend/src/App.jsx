@@ -1,31 +1,56 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from './api/apiClient.js';
 import LoginPage from './pages/LoginPage.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 
+const THEME_KEY = 'servis-masasi-theme';
 const STATUS_LABELS = {
-  ATANDI: 'Atandı', İNCELEMEDE: 'İncelemede', ONARIMDA: 'Onarımda',
+  ATANDI: 'Atandı', İNCELEMEDE: 'İncelemede', INCELEMEDE: 'İncelemede', ONARIMDA: 'Onarımda',
   TAMAMLANDI: 'Tamamlandı', ONARILAMADI: 'Onarılamadı',
 };
 const STATUS_CLASSES = {
-  ATANDI: 'atandi', İNCELEMEDE: 'incelemede', ONARIMDA: 'onarimda',
+  ATANDI: 'atandi', İNCELEMEDE: 'incelemede', INCELEMEDE: 'incelemede', ONARIMDA: 'onarimda',
   TAMAMLANDI: 'tamamlandi', ONARILAMADI: 'onarilamadi',
 };
+const STATUS_FILTERS = ['ATANDI', 'İNCELEMEDE', 'ONARIMDA', 'TAMAMLANDI', 'ONARILAMADI'];
 const NEXT_STATUSES = {
   ATANDI: ['İNCELEMEDE'],
   İNCELEMEDE: ['İNCELEMEDE', 'ONARIMDA', 'ONARILAMADI'],
+  INCELEMEDE: ['İNCELEMEDE', 'ONARIMDA', 'ONARILAMADI'],
   ONARIMDA: ['ONARIMDA', 'TAMAMLANDI', 'ONARILAMADI'],
   TAMAMLANDI: ['TAMAMLANDI'], ONARILAMADI: ['ONARILAMADI'],
 };
+const FLOW_STAGES = [
+  { status: 'ATANDI', label: 'Atandı', icon: '01' },
+  { status: 'İNCELEMEDE', label: 'İncelemede', icon: '02' },
+  { status: 'ONARIMDA', label: 'Onarımda', icon: '03' },
+  { status: 'TAMAMLANDI', label: 'Tamamlandı', icon: '04' },
+];
+const DEVICE_TYPES = ['Dizüstü bilgisayar', 'Masaüstü bilgisayar', 'Akıllı telefon', 'Tablet', 'Monitör', 'Yazıcı', 'Diğer'];
+
+function storedTheme() {
+  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; }
+  catch { return 'dark'; }
+}
 
 export default function App() {
+  const [theme, setTheme] = useState(storedTheme);
   const [user, setUser] = useState(null);
-  const [view, setView] = useState('requests');
+  const [view, setView] = useState('devices');
   const [devices, setDevices] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const actionPending = useRef(false);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* Theme remains active for this page session. */ }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
 
   const loadData = useCallback(async (role) => {
     const [nextRequests, nextDevices] = await Promise.all([
@@ -48,10 +73,12 @@ export default function App() {
   }, []);
 
   const run = async (action, successMessage) => {
+    if (actionPending.current) return;
+    actionPending.current = true;
     setError(''); setNotice(''); setBusy(true);
     try { await action(); if (successMessage) setNotice(successMessage); }
     catch (e) { setError(e.message); }
-    finally { setBusy(false); }
+    finally { actionPending.current = false; setBusy(false); }
   };
 
   const login = async (event) => {
@@ -83,34 +110,47 @@ export default function App() {
   };
 
   const saveWork = (event) => {
-    event.preventDefault(); const form = new FormData(event.currentTarget);
+    event.preventDefault();
+    if (actionPending.current || !selected) return;
+    const form = new FormData(event.currentTarget);
     run(async () => {
       const updated = await apiRequest(`/requests/${selected.id}/work`, { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
       setSelected(updated); await loadData('TECHNICIAN');
     }, 'Talep bilgileri güncellendi.');
   };
 
-  const refresh = () => user && run(() => loadData(user.role));
+  const refresh = () => user && run(() => loadData(user.role), 'Bilgiler yenilendi.');
+  if (!user) return <LoginPage onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} />;
 
-  if (!user) return <LoginPage onSubmit={login} busy={busy} error={error} notice={notice} />;
+  const technician = user.role === 'TECHNICIAN';
+  const page = selected
+    ? { title: technician ? 'Servis talebini güncelle' : 'Servis talebi detayı', description: technician ? 'Arıza tespitini, yapılan işlemi ve güncel servis durumunu kaydedin.' : 'Servis sürecini, teknisyen notlarını ve maliyet bilgilerini inceleyin.' }
+    : technician
+      ? { title: 'Servis kuyruğu', description: 'Atanmış servis taleplerini inceleyip onarım sürecini güncelleyin.' }
+      : view === 'devices'
+        ? { title: 'Cihazlarım', description: 'Cihazlarınızı kaydedin ve ihtiyaç duyduğunuzda servis talebi oluşturun.' }
+        : { title: 'Servis taleplerim', description: 'Açtığınız servis taleplerinin durumunu ve maliyet bilgilerini takip edin.' };
 
   return (
     <div className="app-frame">
-      <aside className="sidebar"><a className="brand" href="#top"><span className="brand-mark">S</span><span>Servis<span className="brand-light">Masası</span></span></a><div className="workspace-label">ÇALIŞMA ALANI</div>
-        <nav className="side-nav">
+      <aside className="sidebar">
+        <a className="brand" href="#top"><span className="brand-mark">S</span><span>Servis<span className="brand-light">Masası</span></span></a>
+        <nav className="side-nav" aria-label="Ana gezinme">
           {user.role === 'USER' ? <>
-            <button className={view === 'devices' ? 'active' : ''} onClick={() => { setView('devices'); setSelected(null); }}>⌂ <span>Cihazlarım</span><small>{devices.length}</small></button>
-            <button className={view === 'requests' ? 'active' : ''} onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis taleplerim</span><small>{requests.length}</small></button>
-          </> : <button className="active" onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
+            <button className={view === 'devices' && !selected ? 'active' : ''} onClick={() => { setView('devices'); setSelected(null); }}>⌂ <span>Cihazlarım</span><small>{devices.length}</small></button>
+            <button className={view === 'requests' && !selected ? 'active' : ''} onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis taleplerim</span><small>{requests.length}</small></button>
+          </> : <button className={!selected ? 'active' : ''} onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
         </nav>
         <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" onClick={logout}>↪ <span>Oturumu kapat</span></button></div>
       </aside>
-      <main className="main-panel" id="top"><header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{user.role === 'TECHNICIAN' ? 'İş kuyruğu' : view === 'devices' ? 'Cihazlarım' : selected ? 'Talep detayı' : 'Servis taleplerim'}</strong></div><button className="icon-button" onClick={refresh} aria-label="Yenile">↻</button></header>
-        <div className="content"><div className="page-heading"><div><p className="eyebrow">{user.role === 'TECHNICIAN' ? 'TEKNİSYEN PANELİ' : 'MÜŞTERİ PANELİ'}</p><h1>{user.role === 'TECHNICIAN' ? 'Servis kuyruğu' : view === 'devices' ? 'Cihazlarım' : selected ? 'Talep detayı' : 'Servis taleplerim'}</h1><p className="muted">{user.role === 'TECHNICIAN' ? 'Atanmış talepleri inceleyin ve onarım sürecini güncelleyin.' : 'Cihazlarınızı kaydedin, servis sürecini adım adım takip edin.'}</p></div><div className="today-chip"><span className="live-dot" /> Sistem hazır</div></div>
+      <main className="main-panel" id="top">
+        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" onClick={refresh} aria-label="Yenile" title="Yenile">↻</button></div></header>
+        <div className="content">
+          <div className="page-heading"><div><h1>{page.title}</h1><p className="muted">{page.description}</p></div></div>
           <Feedback error={error} notice={notice} />
           {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} />}
-          {view === 'requests' && !selected && <RequestList requests={requests} technician={user.role === 'TECHNICIAN'} onSelect={setSelected} />}
-          {selected && <RequestDetail item={selected} technician={user.role === 'TECHNICIAN'} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} />}
+          {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} />}
+          {selected && <RequestDetail item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} />}
         </div>
       </main>
     </div>
@@ -119,32 +159,164 @@ export default function App() {
 
 function Feedback({ error, notice }) {
   if (!error && !notice) return null;
-  return <div className={`feedback ${error ? 'error' : 'success'}`} role="status">{error || notice}</div>;
+  return <div className={`feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</div>;
 }
 
 function UserDevices({ devices, requests, onAdd, onRequest, busy }) {
-  return <div className="dashboard-grid"><section className="panel"><div className="panel-heading"><div><h2>Cihaz kaydet</h2><p>Servis talebi açmak için önce cihazınızı ekleyin.</p></div><span className="panel-icon">＋</span></div>
-    <form className="form-grid" onSubmit={onAdd}><label>Cihaz türü<input name="deviceType" placeholder="Dizüstü bilgisayar" required /></label><label>Marka<input name="brand" placeholder="Lenovo" required /></label><label>Model<input name="model" placeholder="ThinkPad E14" required /></label><label>Seri numarası<input name="serialNumber" placeholder="Seri no" required /></label><button className="button primary" disabled={busy}>Cihazı kaydet <span>→</span></button></form></section>
-    <section className="panel request-create"><div className="panel-heading"><div><h2>Servis talebi oluştur</h2><p>Arızayı kısaca anlatın, teknisyenimize iletelim.</p></div><span className="panel-icon violet">↗</span></div>
-      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <form className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>Talebi gönder <span>→</span></button></form>}</section>
+  return <div className="dashboard-grid">
+    <section className="panel"><div className="panel-heading"><div><h2>Cihaz kaydet</h2><p>Servis talebi açmak için önce cihazınızı ekleyin.</p></div></div>
+      <form className="form-grid" onSubmit={onAdd}>
+        <label>Cihaz türü<select name="deviceType" defaultValue="" required><option value="" disabled>Cihaz türü seçin</option>{DEVICE_TYPES.map((type) => <option value={type} key={type}>{type}</option>)}</select></label>
+        <label>Marka<input name="brand" placeholder="Örn. Lenovo" required /></label>
+        <label>Model<input name="model" placeholder="Örn. ThinkPad E14" required /></label>
+        <label>Seri numarası<input name="serialNumber" placeholder="Cihazın seri numarası" required /></label>
+        <button className="button primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Cihazı kaydet'}</button>
+      </form>
+    </section>
+    <section className="panel request-create"><div className="panel-heading"><div><h2>Servis talebi oluştur</h2><p>Arızayı kısaca anlatın, teknisyenimize iletelim.</p></div></div>
+      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <form className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{busy ? 'Gönderiliyor…' : 'Talebi gönder'}</button></form>}
+    </section>
     <section className="panel device-panel"><div className="panel-heading"><div><h2>Kayıtlı cihazlar</h2><p>{devices.length} cihaz hesabınıza bağlı</p></div><span className="count-badge">{devices.length}</span></div>
-      {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><div className="device-symbol">▱</div><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}</section>
-    <section className="panel quick-panel"><p className="eyebrow">SERVİS DURUMU</p><h2>Her adımda<br />bilgilisiniz.</h2><p className="muted">Açtığınız talepler teknisyen kuyruğuna otomatik olarak atanır. Güncel durumu Servis taleplerim ekranından izleyebilirsiniz.</p><div className="status-steps"><span><i>1</i> Atandı</span><b>→</b><span><i>2</i> İncelemede</span><b>→</b><span><i>3</i> Onarım</span></div></section>
+      {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><DeviceIcon type={d.deviceType} /><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}
+    </section>
+    <section className="panel quick-panel"><p className="eyebrow">SERVİS SÜRECİ</p><h2>Talebinizin her adımı takipte.</h2><p className="muted">Servis aşamaları güncel durum bilgisine göre görüntülenir. Onarılamadı, sürecin alternatif sonuç durumudur.</p><StatusFlow status="ATANDI" compact /><p className="alternate-outcome">Alternatif sonuç: Onarılamadı</p></section>
   </div>;
 }
 
+function DeviceIcon({ type }) {
+  const value = (type || '').toLocaleLowerCase('tr-TR');
+  const glyph = value.includes('telefon') || value.includes('phone') ? '▯'
+    : value.includes('tablet') ? '▰'
+      : value.includes('yazıcı') || value.includes('printer') ? '▤'
+        : value.includes('monitör') || value.includes('monitor') ? '▣'
+          : value.includes('masaüstü') || value.includes('desktop') || value === 'pc' ? '▰'
+            : value.includes('dizüstü') || value.includes('laptop') || value.includes('notebook') ? '▱' : '◇';
+  return <span className="device-symbol" aria-label={type || 'Cihaz'} title={type || 'Cihaz'}>{glyph}</span>;
+}
+
 function RequestList({ requests, technician, onSelect }) {
-  return <section className="panel table-panel"><div className="panel-heading"><div><h2>{technician ? 'Atanmış talepler' : 'Tüm talepleriniz'}</h2><p>{requests.length ? `${requests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
-    {!requests.length ? <Empty title="Bekleyen talep yok" text={technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} /> : <div className="table-scroll"><table><thead><tr><th>TALEP</th>{technician && <th>MÜŞTERİ</th>}<th>CİHAZ</th><th>DURUM</th><th>MALİYET</th><th /></tr></thead><tbody>{requests.map((r) => <tr key={r.id} onClick={() => onSelect(r)}><td><strong className="request-id">SR-{String(r.id).padStart(4, '0')}</strong><span className="table-sub">{formatDate(r.createdAt)}</span></td>{technician && <td>{r.customerName}</td>}<td><strong>{r.brand} {r.model}</strong><span className="table-sub">{r.deviceType}</span></td><td><StatusBadge status={r.status} /></td><td>{formatMoney(r.finalCost ?? r.estimatedCost)}</td><td><button className="row-open" aria-label="Detayı aç">→</button></td></tr>)}</tbody></table></div>}</section>;
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const stats = useMemo(() => buildRequestStats(requests), [requests]);
+  const visibleRequests = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('tr-TR');
+    return requests.filter((request) => {
+      const matchesStatus = statusFilter === 'ALL' || request.status === statusFilter;
+      const haystack = [formatRequestId(request.id), request.customerName, request.brand, request.model]
+        .filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
+      return matchesStatus && (!query || haystack.includes(query));
+    }).sort((a, b) => technician
+      ? statusPriority(a.status) - statusPriority(b.status) || dateNumber(b.createdAt) - dateNumber(a.createdAt)
+      : dateNumber(b.createdAt) - dateNumber(a.createdAt));
+  }, [requests, technician, search, statusFilter]);
+
+  return <>
+    <RequestMetrics stats={stats} technician={technician} />
+    <section className="panel table-panel">
+      <div className="panel-heading"><div><h2>{technician ? 'Atanmış talepler' : 'Tüm talepleriniz'}</h2><p>{requests.length ? `${requests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
+      <div className="table-tools"><label className="search-field"><span className="search-icon" aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={technician ? 'Talep, müşteri, marka veya model ara' : 'Talep numarası, marka veya model ara'} aria-label="Servis taleplerinde ara" /></label><label className="filter-field"><span>Durum</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Duruma göre filtrele"><option value="ALL">Tüm durumlar</option>{STATUS_FILTERS.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label></div>
+      {!requests.length ? <Empty title="Bekleyen talep yok" text={technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} />
+        : !visibleRequests.length ? <Empty title="Eşleşen talep bulunamadı" text="Arama sözcüğünü veya durum filtresini değiştirip tekrar deneyin." />
+          : <RequestTable requests={visibleRequests} technician={technician} onSelect={onSelect} />}
+    </section>
+  </>;
+}
+
+function buildRequestStats(requests) {
+  const finals = requests.filter((item) => item.finalCost !== null && item.finalCost !== undefined && item.finalCost !== '');
+  return {
+    total: requests.length,
+    active: requests.filter((item) => !['TAMAMLANDI', 'ONARILAMADI'].includes(item.status)).length,
+    completed: requests.filter((item) => item.status === 'TAMAMLANDI').length,
+    finalCost: finals.reduce((sum, item) => sum + Number(item.finalCost), 0),
+    finalCostCount: finals.length,
+    assigned: requests.filter((item) => item.status === 'ATANDI').length,
+    reviewing: requests.filter((item) => ['İNCELEMEDE', 'INCELEMEDE'].includes(item.status)).length,
+    repairing: requests.filter((item) => item.status === 'ONARIMDA').length,
+    unrepairable: requests.filter((item) => item.status === 'ONARILAMADI').length,
+  };
+}
+
+function RequestMetrics({ stats, technician }) {
+  const cards = technician ? [
+    ['Toplam talep', stats.total, 'metric-cyan'], ['Atanan', stats.assigned, 'metric-neutral'],
+    ['İncelemede', stats.reviewing, 'metric-warning'], ['Onarımda', stats.repairing, 'metric-info'],
+    ['Tamamlanan', stats.completed, 'metric-success'], ['Onarılamayan', stats.unrepairable, 'metric-danger'],
+  ] : [
+    ['Toplam talep', stats.total, 'metric-cyan'], ['Aktif talep', stats.active, 'metric-info'],
+    ['Tamamlanan', stats.completed, 'metric-success'],
+    ['Kayıtlı nihai maliyet', stats.finalCostCount ? formatMoney(stats.finalCost) : 'Henüz yok', 'metric-cost'],
+  ];
+  return <div className={`metrics-grid ${technician ? 'metrics-technician' : ''}`}>
+    {cards.map(([label, value, tone]) => <article className={`metric-card ${tone}`} key={label}><span>{label}</span><strong>{value}</strong>{label === 'Kayıtlı nihai maliyet' && !stats.finalCostCount && <small>Henüz sonuçlanmış maliyet kaydı yok</small>}</article>)}
+  </div>;
+}
+
+function RequestTable({ requests, technician, onSelect }) {
+  return <div className="table-scroll"><table><thead><tr><th>TALEP</th>{technician && <th>MÜŞTERİ</th>}<th>CİHAZ</th><th>DURUM</th><th>MALİYET</th><th /></tr></thead><tbody>
+    {requests.map((request) => <tr key={request.id}>
+      <td><strong className="request-id">{formatRequestId(request.id)}</strong><span className="table-sub">{formatDate(request.createdAt)}</span></td>
+      {technician && <td>{request.customerName}</td>}
+      <td><strong>{request.brand} {request.model}</strong><span className="table-sub">{request.deviceType}</span></td>
+      <td><StatusBadge status={request.status} /></td><td>{formatMoney(request.finalCost ?? request.estimatedCost)}</td>
+      <td><button className="row-open" type="button" onClick={() => onSelect(request)}>{technician ? 'İncele' : 'Detaylar'}</button></td>
+    </tr>)}
+  </tbody></table></div>;
 }
 
 function RequestDetail({ item, technician, onBack, onSave, busy }) {
-  return <div className="detail-layout"><section className="panel detail-main"><button className="back-link" onClick={onBack}>← Taleplere dön</button><div className="detail-title"><div><p className="eyebrow">SR-{String(item.id).padStart(4, '0')}</p><h2>{item.brand} {item.model}</h2><p className="muted">{item.deviceType} · Seri no {item.serialNumber}</p></div><StatusBadge status={item.status} /></div><div className="issue-box"><span className="section-label">ARIZA AÇIKLAMASI</span><p>{item.issueDescription}</p></div>
-    {technician ? <form className="work-form" onSubmit={onSave}><span className="section-label">SERVİS GÜNCELLEMESİ</span><label>Durum<select name="status" defaultValue={item.status}>{(NEXT_STATUSES[item.status] || [item.status]).map((status) => <option value={status} key={status}>{STATUS_LABELS[status]}</option>)}</select></label><label>Arıza tespiti<textarea name="diagnosis" rows="3" defaultValue={item.diagnosis || ''} placeholder="Tespit edilen arıza…" /></label><label>Yapılan işlem<textarea name="repairNotes" rows="3" defaultValue={item.repairNotes || ''} placeholder="Yapılan onarım…" /></label><div className="form-grid two"><label>Tahmini maliyet (₺)<input name="estimatedCost" type="number" min="0" step="0.01" defaultValue={item.estimatedCost ?? ''} /></label><label>Nihai maliyet (₺)<input name="finalCost" type="number" min="0" step="0.01" defaultValue={item.finalCost ?? ''} /></label></div><button className="button primary" disabled={busy}>Güncellemeyi kaydet <span>→</span></button></form> : <div className="notes-grid"><div><span className="section-label">ARIZA TESPİTİ</span><p>{item.diagnosis || 'Henüz eklenmedi.'}</p></div><div><span className="section-label">YAPILAN İŞLEM</span><p>{item.repairNotes || 'Henüz eklenmedi.'}</p></div></div>}</section>
-    <aside className="panel detail-aside"><span className="section-label">TALEP ÖZETİ</span><div className="summary-line"><span>Durum</span><StatusBadge status={item.status} /></div><div className="summary-line"><span>Oluşturulma</span><strong>{formatDate(item.createdAt)}</strong></div>{technician && <div className="summary-line"><span>Müşteri</span><strong>{item.customerName}</strong></div>}<div className="summary-line"><span>Tahmini tutar</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line"><span>Nihai tutar</span><strong>{formatMoney(item.finalCost)}</strong></div><div className="help-card"><span>?</span><p>Bir sorunuz mu var?<br /><small>Servis sürecinizle ilgili bilgi için servis ekibinizle iletişime geçin.</small></p></div></aside></div>;
+  return <div className="detail-layout"><section className="panel detail-main">
+    <button className="back-link" onClick={onBack}>← Taleplere dön</button>
+    <div className="detail-title"><div><p className="eyebrow">{formatRequestId(item.id)}</p><h2>{item.brand} {item.model}</h2><p className="muted">{item.deviceType} · Seri no {item.serialNumber}</p></div><StatusBadge status={item.status} /></div>
+    <StatusFlow status={item.status} />
+    <div className="detail-info-grid">
+      <InfoCard icon="!" title="Arıza açıklaması" text={item.issueDescription} empty="Arıza açıklaması bulunmuyor." />
+      <InfoCard icon="⌕" title="Arıza tespiti" text={item.diagnosis} empty="Teknisyen tarafından henüz arıza tespiti eklenmedi." />
+      <InfoCard icon="✓" title="Yapılan işlem" text={item.repairNotes} empty="Henüz yapılan bir işlem kaydedilmedi." />
+    </div>
+    {technician ? <form className="work-form" onSubmit={onSave}>
+      <span className="section-label">SERVİS BİLGİLERİNİ GÜNCELLE</span>
+      <label>Durum<select name="status" defaultValue={item.status}>{(NEXT_STATUSES[item.status] || [item.status]).map((status) => <option value={status} key={status}>{STATUS_LABELS[status]}</option>)}</select></label>
+      <label>Arıza tespiti<textarea name="diagnosis" rows="3" defaultValue={item.diagnosis || ''} placeholder="Tespit edilen arızayı açıklayın" /></label>
+      <label>Yapılan işlem<textarea name="repairNotes" rows="3" defaultValue={item.repairNotes || ''} placeholder="Gerçekleştirilen onarım işlemini yazın" /></label>
+      <div className="form-grid two"><label>Tahmini maliyet (₺)<input name="estimatedCost" type="number" min="0" step="0.01" defaultValue={item.estimatedCost ?? ''} placeholder="Belirlenmediyse boş bırakın" /></label><label>Nihai maliyet (₺)<input name="finalCost" type="number" min="0" step="0.01" defaultValue={item.finalCost ?? ''} placeholder="Onarım tamamlandığında girin" /></label></div>
+      <button className="button primary" disabled={busy}>{busy ? <><span className="button-spinner" /> Kaydediliyor…</> : 'Güncellemeyi kaydet'}</button>
+    </form> : <CostSummary item={item} />}
+  </section>
+    {!technician && <aside className="panel detail-aside"><span className="section-label">MALİYET ÖZETİ</span><div className="summary-line"><span>Tahmini tutar</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line summary-final"><span>Nihai servis tutarı</span><strong>{formatMoney(item.finalCost)}</strong></div><p className="cost-note">Nihai tutar, teknisyen tarafından kaydedildiğinde burada görünür.</p></aside>}
+  </div>;
+}
+
+function StatusFlow({ status, compact = false }) {
+  const failed = status === 'ONARILAMADI';
+  const currentIndex = FLOW_STAGES.findIndex((stage) => stage.status === status);
+  const completedIndex = status === 'TAMAMLANDI' ? FLOW_STAGES.length - 1 : failed ? 0 : currentIndex;
+  return <div className={`status-flow ${compact ? 'status-flow-compact' : ''} ${failed ? 'status-flow-failed' : ''}`} aria-label={`Servis durumu: ${STATUS_LABELS[status] || status}`}>
+    <div className="flow-track">{FLOW_STAGES.map((stage, index) => {
+      const complete = failed ? index === 0 : index < completedIndex || status === 'TAMAMLANDI' && index === completedIndex;
+      const current = !failed && index === currentIndex && status !== 'TAMAMLANDI';
+      return <div className={`flow-stage ${complete ? 'is-complete' : ''} ${current ? 'is-current' : ''}`} key={stage.status}>
+        <span className="flow-node">{complete ? '✓' : stage.icon}</span><span className="flow-label">{stage.label}</span>
+      </div>;
+    })}</div>
+    {failed ? <p className="flow-outcome"><StatusBadge status="ONARILAMADI" /> Bu talep alternatif sonuç olarak sonlandırıldı. Önceki aşamaların işlem geçmişi tutulmuyor.</p>
+      : status === 'TAMAMLANDI' ? <p className="flow-outcome flow-outcome-success">Servis talebi tamamlandı.</p>
+        : <p className="flow-outcome">Mevcut aşama: <StatusBadge status={status} /></p>}
+  </div>;
+}
+
+function InfoCard({ icon, title, text, empty }) {
+  return <article className="detail-info-card"><span className="info-icon" aria-hidden="true">{icon}</span><div><h3>{title}</h3><p className={text ? '' : 'empty-info'}>{text || empty}</p></div></article>;
+}
+
+function CostSummary({ item }) {
+  return <div className="work-cost-summary"><span className="section-label">MEVCUT MALİYETLER</span><div className="summary-line"><span>Tahmini maliyet</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line summary-final"><span>Nihai maliyet</span><strong>{formatMoney(item.finalCost)}</strong></div></div>;
 }
 
 function StatusBadge({ status }) { return <span className={`status-badge status-${STATUS_CLASSES[status] || ''}`}>{STATUS_LABELS[status] || status}</span>; }
-function Empty({ title, text }) { return <div className="empty-state"><span className="empty-icon">▤</span><strong>{title}</strong><p>{text}</p></div>; }
-function formatMoney(value) { return value == null ? '—' : new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(value)); }
+function Empty({ title, text }) { return <div className="empty-state"><span className="empty-icon" aria-hidden="true">▤</span><strong>{title}</strong><p>{text}</p></div>; }
+function formatRequestId(id) { return `SR-${String(id).padStart(4, '0')}`; }
+function statusPriority(status) { return ({ ATANDI: 0, 'İNCELEMEDE': 1, INCELEMEDE: 1, ONARIMDA: 2, TAMAMLANDI: 3, ONARILAMADI: 4 })[status] ?? 5; }
+function dateNumber(value) { const date = value ? new Date(value).getTime() : 0; return Number.isFinite(date) ? date : 0; }
+function formatMoney(value) { return value == null || value === '' ? 'Belirlenmedi' : new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(value)); }
 function formatDate(value) { return value ? new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' }).format(new Date(value)) : '—'; }
