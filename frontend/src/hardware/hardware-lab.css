@@ -17,7 +17,7 @@
 }
 .lab-surface > header { margin-bottom: 14px; }
 .lab-surface > header strong { margin-right: auto; font-size: 21px; letter-spacing: -.04em; }
-.lab-surface button:not(.primary,.part-pin), .button.lab-open {
+.lab-surface button:not(.primary,.part-pin) {
   color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border);
   padding: 9px 12px; min-height: 38px; border-radius: 10px; font-size: 13px;
 }
@@ -74,4 +74,20 @@
   .lab-grid aside { max-height: none; }
   .lab-surface { padding: 10px; }
   .lab-canvas { height: 350px; }
+}
+.lab-tools button[aria-pressed=true] { outline: 1px solid var(--color-cyan); }
+.lab-surface button.primary:enabled:hover { color: var(--primary-text); }
+.lab-surface .save-diagnoses { position: sticky; bottom: 0; width: 100%; }
+.lab-surface > header { position: sticky; top: 0; background: var(--color-page); z-index: 6; padding-block: 6px; }
+.lab-main { background: linear-gradient(150deg,var(--color-surface-raised),var(--color-surface) 60%); }
+.lab-canvas { border: 1px solid var(--color-border); }
+.lab-canvas canvas { touch-action: none; }
+.lab-parts, .lab-inspector { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+.lab-surface .part-pin { white-space: nowrap; }
+.lab-surface .lab-selector select { flex: 1; }
+@media(max-width:760px) {
+  .lab-surface > header strong { font-size: 15px; }
+  .lab-surface > header { gap: 5px; }
+  .lab-surface button:not(.primary,.part-pin) { padding: 7px 9px; min-height: 44px; }
+  .hardware-dialog { width: 100%; max-height: 100dvh; border-radius: 0; }
 }

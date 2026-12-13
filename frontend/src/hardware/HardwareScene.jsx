@@ -20,7 +20,7 @@ function Part({ id, progress, refs, selected, mode, fault, reduced, choose, hove
   const [home,offset,phase,pin,rotation] = layout[id];
   const picked = selected === id;
   const faded = mode==='focus' && !picked;
-  const ghost = (mode==='xray' || mode==='fault') && (outer.has(id) || chipCover.has(id)) && !fault && !picked;
+  const ghost = (mode==='xray' || mode==='fault') && (outer.has(id) || chipCover.has(id)) && !fault;
   const materials = useRef([]);
   useEffect(() => {
     const node = group.current;
@@ -37,17 +37,18 @@ function Part({ id, progress, refs, selected, mode, fault, reduced, choose, hove
     const p = progress.current;
     const phaseAt = index => ease(clamp((p-index*.06)/.76));
     const k = phaseAt(phase);
-    const rise = phase===4 ? .92*phaseAt(2)+(offset[1]-.92)*k : offset[1]*k;
+    const rise = phase===1 ? 1.38*ease(clamp((p-.06)/.55))+(offset[1]-1.38)*k :
+      phase===4 ? .92*phaseAt(2)+(offset[1]-.92)*k : offset[1]*k;
     // Clear the chips vertically before sliding the palm rest forward.
-    const slide = phase===1 ? ease(clamp((p-.23)/.7)) : k;
-    node.position.set(home[0]+offset[0]*k,home[1]+rise,home[2]+offset[2]*slide);
+    const slide = phase===1 ? ease(clamp((p-.23)/.7)) : id==='BOTTOM_CASE' ? ease(clamp((p-.54)/.46)) : k;
+    node.position.set(home[0]+offset[0]*slide,home[1]+rise,home[2]+offset[2]*slide);
     const pulse = reduced ? 0 : .13*Math.sin(clock.elapsedTime*3);
     tint.set(fault ? fault.severity==='HIGH' ? '#ff3b29' : '#ff880c' :
       picked || hover===id ? '#00c7e6' : '#000000');
     tint.multiplyScalar(fault ? .85+pulse : picked ? .58 : .29);
     for(const material of materials.current){
       if (!material.emissive) continue;
-      const opacity = faded ? .085 : ghost ? .14 : 1;
+      const opacity = faded ? .052 : ghost ? .14 : 1;
       if(material.transparent !== (opacity<1)){
         material.transparent = opacity<1;
         material.depthWrite = opacity===1;
@@ -58,7 +59,7 @@ function Part({ id, progress, refs, selected, mode, fault, reduced, choose, hove
     }
     const tag = label.current[id];
     if(tag){
-      const show = fault || picked || hover===id || (p>.86 && featured.includes(id) && mode!=='focus');
+      const show = (fault && mode!=='focus') || picked || hover===id || (p>.86 && featured.includes(id) && mode!=='focus');
       anchor.set(...pin).applyEuler(node.rotation).add(node.position).project(camera);
       tag.hidden = !show || Math.abs(anchor.x)>.99 || Math.abs(anchor.y)>.98 || Math.abs(anchor.z)>1;
       if(!tag.hidden){
@@ -75,7 +76,7 @@ function Part({ id, progress, refs, selected, mode, fault, reduced, choose, hove
   return <group ref={group} position={home} rotation={rotation}
     onClick={select} onPointerOver={e=>{if(!ghost && !faded){e.stopPropagation();setHover(id);}}}
     onPointerOut={()=>setHover(null)}>
-    <HardwarePart id={id} reduced={reduced} hideScreen={faded || fault || picked || hover===id} />
+    <HardwarePart id={id} reduced={reduced} hideScreen={faded || !!fault} />
   </group>;
 }
 
@@ -115,6 +116,7 @@ function Rig({ refs, progress, motion, cameraAction, selected, mode, reduced, fa
     const remaining = m.target-progress.current;
     const step = dt/(remaining>0?1.45:1.12);
     if(remaining){
+      if (Math.abs(remaining)<=step) transition.current=.32;
       progress.current = reduced || m.snap ? m.target : progress.current+Math.sign(remaining)*Math.min(Math.abs(remaining),step);
       if(m.slider) m.slider.value = String(Math.round(progress.current*100));
       if(m.output) m.output.textContent = Math.round(progress.current*100)+'%';
@@ -125,10 +127,12 @@ function Rig({ refs, progress, motion, cameraAction, selected, mode, reduced, fa
       transition.current = Math.max(0,transition.current-dt);
       const fit = Math.max(1,1.16*size.height/size.width);
       const p = progress.current;
-      center.set(0,1.62+p*.41,-.38+p*1.13);
+      center.set(4.3*p,1.62+p*.14,-.38+p*1.21);
       if(focus) center.copy(focus.position);
-      const distance = focus ? (['TOP_CASE','BOTTOM_CASE','DISPLAY','MOTHERBOARD','KEYBOARD','LID','BEZEL','SPEAKERS'].includes(selected)?12:5.6) : 14.5+10*p;
-      direction.fromArray(axes[goal.current] || axes.iso).setLength(distance*fit).add(center);
+      const distance = focus ? (['TOP_CASE','BOTTOM_CASE','DISPLAY','MOTHERBOARD','KEYBOARD','LID','BEZEL','SPEAKERS'].includes(selected)?12:5.6) : 13.3+10.8*p;
+      direction.fromArray(axes[goal.current] || axes.iso);
+      if (!focus && goal.current === 'iso') direction.set(5-3*p,7+6*p,12);
+      direction.setLength(distance*fit).add(center);
       camera.position.lerp(direction,blend);
       orbit.target.lerp(center,blend);
     }

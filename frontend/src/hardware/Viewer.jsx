@@ -28,14 +28,14 @@ export default function Viewer({ selected, choose, records, controller, light })
       </Suspense></Boundary>
     </div>
     <label className="lab-slider">Ayrılma
-      <input type="range" min="0" max="100" defaultValue="0" ref={el=>{motion.current.slider=el;}}
+      <input type="range" min="0" max="100" defaultValue={Math.round(motion.current.target*100)} ref={el=>{motion.current.slider=el;}}
         onInput={e=>change('exploded',Number(e.target.value)/100,true)} />
-      <output ref={el=>{motion.current.output=el;}}>0%</output>
+      <output ref={el=>{motion.current.output=el;}}>{Math.round(motion.current.target*100)}%</output>
     </label>
     <div className="lab-tools">
-      <button onClick={()=>change('normal',0)}>Birleştir</button>
-      <button onClick={()=>change('exploded',1)}>Parçalarına Ayır</button>
-      <button onClick={()=>change('xray',0)}>X-Ray</button>
+      <button aria-pressed={mode==='normal'} onClick={()=>change('normal',0)}>Birleştir</button>
+      <button aria-pressed={mode==='exploded'} onClick={()=>change('exploded',1)}>Parçalarına Ayır</button>
+      <button aria-pressed={mode==='xray'} onClick={()=>change('xray',0)}>X-Ray</button>
       <button disabled={selected==='OTHER'} onClick={()=>change('focus')}>Bileşene odaklan</button>
       {!!records.length && <button onClick={()=>change('fault',0)}>Arıza görünümü</button>}
     </div>

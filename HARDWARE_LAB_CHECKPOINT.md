@@ -16,3 +16,5 @@ Dal feature/hardware-lab. Taban 2f3a2ce, etiket v2.0-immersive-service-center.
 - 5a. MySQL TIMESTAMP okuması Unix milisaniyesine çevrildi. Taze API tespitinin sunucu zamanı ile farkı 30 saniyeden az. Geçici satırlar temizlendi.
 
 - 6. Misafir E, müşteri cihaz ve menü, teknisyen atölye laboratuvarı ve servis kuyruğu test edildi. Robot aynı konumda kaldı ve kapanınca hareket etti. Monitörde 2D liste açıldı.
+
+- 7. 22 model grubu ve OTHER eşleşmesi doğrulandı. Edge 390/768/1366 px, iki tema, WebGL kapalı liste, yüzey seçimi, %100 → %43 → %0 hareketi geçti. Vite üretim derlemesi başarılı.
