@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
     include: ['three', '@react-three/fiber', 'three/addons/geometries/RoundedBoxGeometry.js',
-      'three/addons/utils/BufferGeometryUtils.js'],
+      'three/addons/utils/BufferGeometryUtils.js', 'three/addons/controls/OrbitControls.js'],
   },
   // Keep engine code cacheable across workshop edits, behind the lazy scene boundary.
   build: {

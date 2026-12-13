@@ -1,3 +1,4 @@
+import { DiagnosisSummary } from './hardware/LabDialog.jsx';
 import ServiceCenter, { supportsWorkshop, useMedia } from './immersive/ServiceCenter.jsx';
 import { History, PaymentPanel } from './components/RequestActivity.jsx';
 import { Feedback, Form, Skeleton } from './components/Feedback.jsx';
@@ -363,6 +364,7 @@ function RequestDetail({ notify, item, technician, onBack, onSave, busy, pending
       <button className="button primary" disabled={busy}>{pendingForm === 'work' ? <><span className="button-spinner" /> Kaydediliyor…</> : 'Güncellemeyi kaydet'}</button>
     </Form> : <CostSummary item={item} />}
     <PaymentPanel key={item.updatedAt} item={item} technician={technician} notify={notify} money={formatMoney} number={formatRequestId(item.id)} />
+    <DiagnosisSummary item={item} technician={technician} status={STATUS_LABELS[item.status]} />
     <History item={item} labels={STATUS_LABELS} />
   </section>
     {!technician && <aside className="panel detail-aside"><span className="section-label">MALİYET ÖZETİ</span><div className="summary-line"><span>Tahmini tutar</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line summary-final"><span>Nihai servis tutarı</span><strong>{formatMoney(item.finalCost)}</strong></div><p className="cost-note">Nihai tutar, teknisyen tarafından kaydedildiğinde burada görünür.</p></aside>}
