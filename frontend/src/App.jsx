@@ -1,4 +1,4 @@
-import { DiagnosisSummary } from './hardware/LabDialog.jsx';
+import { DiagnosisSummary, LabButton } from './hardware/LabDialog.jsx';
 import ServiceCenter, { supportsWorkshop, useMedia } from './immersive/ServiceCenter.jsx';
 import { History, PaymentPanel } from './components/RequestActivity.jsx';
 import { Feedback, Form, Skeleton } from './components/Feedback.jsx';
@@ -153,7 +153,7 @@ export default function App() {
   const technician = user.role === 'TECHNICIAN';
   const deviceProps = { onAdd:addDevice, onRequest:addRequest, busy, pendingForm };
   const detail = selected && <RequestDetail notify={setNotice} item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />;
-  if (workshop && !mobile) return <ServiceCenter user={user} logout={logout} exit={leaveWorkshop}
+  if (workshop && !mobile) return <ServiceCenter user={user} requests={requests} devices={devices} statuses={STATUS_LABELS} logout={logout} exit={leaveWorkshop}
     theme={theme} toggle={toggleTheme} panel={panel} onPanel={changePanel} busy={busy} error={error}>
     <Feedback error={error} notice={notice} dismiss={setNotice} />
     {panel && <div hidden={Boolean(selected)}>
@@ -180,6 +180,9 @@ export default function App() {
             <button aria-current={view === 'devices' ? 'page' : undefined} onClick={() => { setView('devices'); setSelected(null); }}><Icon name="laptop" /> <span>Cihazlarım</span><small>{devices.length}</small></button>
             <button aria-current={view === 'requests' ? 'page' : undefined} onClick={() => { setView('requests'); setSelected(null); }}><Icon name="list" /> <span>Servis taleplerim</span><small>{requests.length}</small></button>
           </> : <button aria-current="page" onClick={() => { setView('requests'); setSelected(null); }}><Icon name="list" /> <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
+          <LabButton className="lab-nav" devices={devices} requests={requests} statuses={STATUS_LABELS} technician={technician}>
+            <Icon name="tool" /><span>Donanım Laboratuvarı</span>
+          </LabButton>
         </nav>
         <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" aria-label="Oturumu kapat" onClick={logout}><Icon name="logout" /> <span>Oturumu kapat</span></button></div>
       </aside>
@@ -221,7 +224,7 @@ function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm })
       {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <Form aria-busy={busy} className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{pendingForm === 'request' ? 'Gönderiliyor…' : 'Talebi gönder'}</button></Form>}
     </section>
     <section className="panel device-panel"><div className="panel-heading"><div><h2>Kayıtlı cihazlar</h2><p>{devices.length} cihaz hesabınıza bağlı</p></div><span className="count-badge">{devices.length}</span></div>
-      {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><DeviceIcon type={d.deviceType} /><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}
+      {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><DeviceIcon type={d.deviceType} /><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><LabButton initialDevice={d} devices={[d]} requests={requests.filter(r=>r.deviceId===d.id)} statuses={STATUS_LABELS}>Donanımı İncele</LabButton><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}
     </section>
     <section className="panel quick-panel"><p className="eyebrow">SERVİS SÜRECİ</p><h2>Talebinizin her adımı takipte.</h2><p className="muted">Servis aşamaları güncel durum bilgisine göre görüntülenir. Onarılamadı, sürecin alternatif sonuç durumudur.</p><StatusFlow status="ATANDI" compact /><p className="alternate-outcome">Alternatif sonuç: Onarılamadı</p></section>
   </div>;

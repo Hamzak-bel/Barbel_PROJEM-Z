@@ -376,3 +376,12 @@ td strong { color: var(--color-text); font-size: 11px; }
   .status-flow:not(.status-flow-compact) .flow-stage { display: flex; align-items: center; }
   .app-frame .status-flow:not(.status-flow-compact) .flow-label { font-size: 13px; }
 }
+.button.lab-open { background: var(--color-cyan-soft); color: var(--color-cyan); border-color: var(--color-border); }
+.button.lab-open:hover { border-color: var(--color-cyan); }
+.device-row:has(.lab-open) { flex-wrap: wrap; }
+.device-row .lab-open { min-height: 36px; padding: 6px 9px; }
+.side-nav .lab-nav { line-height: 1.15; }
+@media(max-width:760px) {
+  .side-nav:has(.lab-nav) { flex-wrap: wrap; }
+  .side-nav .lab-nav { flex-basis: 100%; }
+}

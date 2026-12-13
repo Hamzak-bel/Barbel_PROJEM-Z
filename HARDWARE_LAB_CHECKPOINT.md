@@ -14,3 +14,5 @@ Dal feature/hardware-lab. Taban 2f3a2ce, etiket v2.0-immersive-service-center.
 - 5. Ortak dialog ve tespit paneli bağlandı. Geçici kayıtla Edge teknisyen RAM + SSD yazma, müşteri yenileme, iki renkli etiket ve salt okunur odak testi başarılı. Geçici veri temizlendi. Zaman dilimi görsel kontrolde tekrar sınanacak.
 
 - 5a. MySQL TIMESTAMP okuması Unix milisaniyesine çevrildi. Taze API tespitinin sunucu zamanı ile farkı 30 saniyeden az. Geçici satırlar temizlendi.
+
+- 6. Misafir E, müşteri cihaz ve menü, teknisyen atölye laboratuvarı ve servis kuyruğu test edildi. Robot aynı konumda kaldı ve kapanınca hareket etti. Monitörde 2D liste açıldı.
