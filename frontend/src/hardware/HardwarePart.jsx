@@ -62,7 +62,7 @@ function Screen() {
   </mesh>;
 }
 
-export default function HardwarePart({ id, reduced }) {
+export default function HardwarePart({ id, reduced, hideScreen }) {
   const [metalness,roughness] = finishes[id] || [.18,.55];
   return <>
     {shapes[id] && <mesh geometry={shapes[id]}>
@@ -70,6 +70,6 @@ export default function HardwarePart({ id, reduced }) {
     </mesh>}
     {id==='COOLING_SYSTEM' && <Fan reduced={reduced} />}
     {id==='HEAT_PIPES' && <><Pipe offset={-.078} /><Pipe offset={.078} /></>}
-    {id==='DISPLAY' && <Screen />}
+    {id==='DISPLAY' && !hideScreen && <Screen />}
   </>;
 }
