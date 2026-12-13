@@ -202,10 +202,45 @@ function DeviceIcon({ type }) {
   return <span className="device-symbol" title={type}><Icon name={icon} /></span>;
 }
 
-function RequestList({ requests, technician, onSelect }) {
+function RequestOverview({ requests, technician }) {
+  const stats = useMemo(() => buildRequestStats(requests), [requests]);
+  return (
+    <div className="overview">
+      <RequestMetrics stats={stats} technician={technician} />
+      <StatusDonut stats={stats} />
+    </div>
+  );
+}
+
+function StationContent({ station, devices, requests, technician, onSelect, deviceProps }) {
+  const [deviceId, setDeviceId] = useState('');
+  if (station === 'login') return <UserDevices devices={devices} requests={requests} {...deviceProps} />;
+  if (station === 'control') return <RequestOverview requests={requests} technician={technician} />;
+  if (station === 'devices') {
+    const device = devices.find(item => String(item.id) === deviceId);
+    return <>
+      <section className="panel station-devices">
+        <h2>Cihazlarım</h2>
+        {!devices.length && <p>Henüz cihaz yok. Servis kabul noktasında cihaz kaydedebilirsiniz.</p>}
+        {devices.map(item => <button type="button" key={item.id} aria-pressed={item === device}
+          onClick={() => setDeviceId(String(item.id))}>
+          <DeviceIcon type={item.deviceType} />
+          <span><strong>{item.brand} {item.model}</strong><small>{item.deviceType} · {item.serialNumber}</small></span>
+        </button>)}
+      </section>
+      {device && <RequestList key={device.id} compact title={device.brand+' '+device.model+' · Servis talepleri'}
+        requests={requests.filter(item => item.deviceId === device.id)} onSelect={onSelect} />}
+    </>;
+  }
+  const payment = station === 'payment';
+  const rows = payment ? requests.filter(item => item.status === 'TAMAMLANDI' && item.finalCost != null) : requests;
+  return <RequestList compact={station !== 'bench'} technician={technician} requests={rows} onSelect={onSelect}
+    title={payment ? 'Nihai tutarı belirlenmiş tamamlanan servisler' : station === 'history' ? 'Geçmişini görmek için bir talep seçin' : undefined} />;
+}
+
+function RequestList({ requests, technician = false, onSelect, compact = false, title }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const stats = useMemo(() => buildRequestStats(requests), [requests]);
   const visibleRequests = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('tr-TR');
     return requests.filter((request) => {
@@ -219,15 +254,12 @@ function RequestList({ requests, technician, onSelect }) {
   }, [requests, technician, search, statusFilter]);
 
   return <>
-    <div className="overview">
-      <RequestMetrics stats={stats} technician={technician} />
-      <StatusDonut stats={stats} />
-    </div>
+    {!compact && <RequestOverview requests={requests} technician={technician} />}
     <section className="panel table-panel">
-      <div className="panel-heading"><div><h2>{technician ? 'Atanmış talepler' : 'Tüm talepleriniz'}</h2><p>{requests.length ? `${visibleRequests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
+      <div className="panel-heading"><div><h2>{title || (technician ? 'Atanmış talepler' : 'Tüm talepleriniz')}</h2><p>{requests.length ? `${visibleRequests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
       <div className="table-tools"><label className="search-field"><span className="search-icon" aria-hidden="true"><Icon name="search" /></span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={technician ? 'Talep, müşteri, marka veya model ara' : 'Talep numarası, marka veya model ara'} aria-label="Servis taleplerinde ara" /></label><label className="filter-field"><span>Durum</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Duruma göre filtrele"><option value="ALL">Tüm durumlar</option>{STATUS_FILTERS.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label></div>
       <div className="results" key={statusFilter + ':' + search}>
-      {!requests.length ? <Empty title="Bekleyen talep yok" text={technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} />
+      {!requests.length ? <Empty title={compact ? 'Uygun kayıt bulunmuyor' : 'Bekleyen talep yok'} text={compact ? 'Bu bölümde gösterilecek servis talebi yok.' : technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} />
         : !visibleRequests.length ? <Empty title="Eşleşen talep bulunamadı" text="Arama sözcüğünü veya durum filtresini değiştirip tekrar deneyin." />
           : <RequestTable requests={visibleRequests} technician={technician} onSelect={onSelect} />}
       </div>
