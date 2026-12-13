@@ -15,3 +15,31 @@
 .activity dialog::backdrop { background: #030812b5; }
 .activity button { margin: 10px 8px 0 0; }
 .activity [role=alert] { color: var(--color-danger); }
+.receipt {
+  margin: auto;
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: clamp(16px, 4vw, 36px);
+  width: min(620px, 94vw);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.receipt::backdrop { background: #050b18bc; }
+.receipt header { color: var(--color-cyan); font-weight: 700; }
+.receipt h2 { margin: 12px 0; }
+.receipt dl > div { border-top: 1px solid var(--color-border); padding: 10px 0; break-inside: avoid; }
+.receipt dt { font-size: 13px; color: var(--color-muted); }
+.receipt dd { margin: 4px 0 0; white-space: pre-wrap; }
+.receipt footer { display: flex; gap: 8px; flex-wrap: wrap; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body:has(.receipt[open]) > :not(.receipt), .receipt footer { display: none !important; }
+  body:has(.receipt[open]), .receipt[open] {
+    position: static; inset: auto; width: auto; height: auto; max-height: none;
+    overflow: visible; border: none; margin: 0; padding: 0;
+    color: black; background: white; font: 11pt/1.35 system-ui;
+  }
+  .receipt::backdrop { background: transparent; }
+  .receipt header, .receipt dt { color: #26364c; }
+}

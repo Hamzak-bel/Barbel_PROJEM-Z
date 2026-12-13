@@ -7,3 +7,5 @@ Her kurulumda database/schema.sql veya mevcut veritabanında database/migrations
 - 1. Geçmiş tamamlandı. 001-history iki kez uygulandı. Maven 7/7, rollback, yetki ve tekrar kontrolü, WAR ve Vite başarılı.
 
 - 2. 002-payments iki kez uygulandı. Maven 8/8, eş zamanlı ödeme, yanlış tutar, rol, sahiplik, eksik tutar, ödenmiş tutar kilidi geçti. WAR Tomcat’e kopyalandı. Vite başarılı.
+
+- 3. Makbuz. Edge geçici cihaz 23, talep 25, dört olay, filtre, ödeme, print görünümü ve PDF üretimi (35264 bayt), iki tema × altı genişlik başarılı.

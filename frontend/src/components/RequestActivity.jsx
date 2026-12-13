@@ -1,3 +1,4 @@
+import { Receipt } from './Receipt.jsx';
 import { useEffect, useState, useRef } from 'react';
 import { apiRequest } from '../api/apiClient.js';
 import '../styles/activity.css';
@@ -66,6 +67,7 @@ export function PaymentPanel({ item, technician, notify, money, number }) {
       <strong>Ödendi · {money(payment.amount)}</strong>
       <p>{date(payment.paidAt)} · {payment.transactionReference}</p>
       <p>Simülasyon kaydıdır. Gerçek para aktarılmadı.</p>
+      <Receipt item={item} payment={payment} technicianName={data.technicianName} number={number} money={money} />
     </> : payment ? <>
       <p>Ödenmedi · {eligible ? money(item.finalCost) : 'Ödeme için servis tamamlanmalı ve nihai tutar belirlenmelidir.'}</p>
       {!technician && eligible && <>
