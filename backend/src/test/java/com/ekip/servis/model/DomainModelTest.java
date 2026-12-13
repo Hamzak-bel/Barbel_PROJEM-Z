@@ -8,6 +8,31 @@ import java.time.Instant;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DomainModelTest {
+    @Test
+    void allStatusPairsRespectTheOriginalWorkflow() {
+        for (RequestStatus from : RequestStatus.values()) {
+            for (RequestStatus to : RequestStatus.values()) {
+                ServiceRequest request = new ServiceRequest(4L, device, technician, "Test", from,
+                        null, null, null, null, null, null);
+                boolean allowed = from == to || switch (from) {
+                    case ATANDI -> to == RequestStatus.İNCELEMEDE;
+                    case İNCELEMEDE -> to == RequestStatus.ONARIMDA || to == RequestStatus.ONARILAMADI;
+                    case ONARIMDA -> to == RequestStatus.TAMAMLANDI || to == RequestStatus.ONARILAMADI;
+                    default -> false;
+                };
+                if (allowed) {
+                    request.updateWork(to, "", null, BigDecimal.ZERO, null);
+                    assertEquals(to, request.getStatus());
+                    assertEquals("", request.getDiagnosis());
+                    assertNull(request.getRepairNotes());
+                } else {
+                    assertThrows(IllegalArgumentException.class, () -> request.updateWork(to, null, null, null, null));
+                    assertEquals(from, request.getStatus());
+                }
+            }
+        }
+    }
+
     private final Customer customer = new Customer(1L, "Demo Kullanıcı", "kullanici@servis.local", true);
     private final Technician technician = new Technician(2L, "Demo Teknisyen", "teknisyen@servis.local", true);
     private final Device device = new Device(3L, customer, "Dizüstü bilgisayar", "Lenovo", "ThinkPad E14", "DEMO-001", Instant.EPOCH);
