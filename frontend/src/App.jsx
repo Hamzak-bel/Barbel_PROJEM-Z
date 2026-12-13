@@ -1,3 +1,5 @@
+import Icon from './components/Icon.jsx';
+import StatCard from './components/StatCard.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from './api/apiClient.js';
 import LoginPage from './pages/LoginPage.jsx';
@@ -136,15 +138,15 @@ export default function App() {
         <a className="brand" href="#top"><span className="brand-mark">S</span><span>Servis<span className="brand-light">Masası</span></span></a>
         <nav className="side-nav" aria-label="Ana gezinme">
           {user.role === 'USER' ? <>
-            <button className={view === 'devices' && !selected ? 'active' : ''} onClick={() => { setView('devices'); setSelected(null); }}>⌂ <span>Cihazlarım</span><small>{devices.length}</small></button>
-            <button className={view === 'requests' && !selected ? 'active' : ''} onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis taleplerim</span><small>{requests.length}</small></button>
-          </> : <button className={!selected ? 'active' : ''} onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
+            <button aria-current={view === 'devices' ? 'page' : undefined} onClick={() => { setView('devices'); setSelected(null); }}><Icon name="laptop" /> <span>Cihazlarım</span><small>{devices.length}</small></button>
+            <button aria-current={view === 'requests' ? 'page' : undefined} onClick={() => { setView('requests'); setSelected(null); }}><Icon name="list" /> <span>Servis taleplerim</span><small>{requests.length}</small></button>
+          </> : <button aria-current="page" onClick={() => { setView('requests'); setSelected(null); }}><Icon name="list" /> <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
         </nav>
-        <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" onClick={logout}>↪ <span>Oturumu kapat</span></button></div>
+        <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" aria-label="Oturumu kapat" onClick={logout}><Icon name="logout" /> <span>Oturumu kapat</span></button></div>
       </aside>
       <main className="main-panel" id="top">
-        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" onClick={refresh} aria-label="Yenile" title="Yenile">↻</button></div></header>
-        <div className="content">
+        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
+        <div className="content" key={selected?.id ?? view}>
           <div className="page-heading"><div><h1>{page.title}</h1><p className="muted">{page.description}</p></div></div>
           <Feedback error={error} notice={notice} />
           {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} />}
@@ -247,7 +249,8 @@ function RequestMetrics({ stats, technician }) {
     ['Kayıtlı nihai maliyet', stats.finalCostCount ? formatMoney(stats.finalCost) : 'Henüz yok', 'metric-cost'],
   ];
   return <div className={`metrics-grid ${technician ? 'metrics-technician' : ''}`}>
-    {cards.map(([label, value, tone]) => <article className={`metric-card ${tone}`} key={label}><span>{label}</span><strong>{value}</strong>{label === 'Kayıtlı nihai maliyet' && !stats.finalCostCount && <small>Henüz sonuçlanmış maliyet kaydı yok</small>}</article>)}
+    {cards.map(([label, value, tone], index) =>
+      <StatCard key={label} label={label} value={value} tone={tone.slice(7)} index={index} />)}
   </div>;
 }
 
