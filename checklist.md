@@ -269,3 +269,13 @@ Görevler iki kişinin tek bilgisayarda birlikte çalışmasına göre düzenlen
 - [x] Kullanıcı manuel olarak demo kartları, arama/filtre, takip çizelgeleri ve açık/koyu tema görünümünü inceledi ve onayladı.
 - [x] README'ye başka bilgisayarda kurulum, yedekleme ve geri yükleme yönergeleri eklendi.
 - [x] Kullanıcının manuel inceleme ve commit onayı alındı; demo veri değişiklikleri istenen mesajla `feature/frontend-redesign` dalına kaydedildi.
+
+## 11. OOP mimari refactoring
+
+- [x] Stage 0: `refactor/oop-architecture` branch'i güncel `feature/frontend-redesign` tabanından oluşturuldu; `OOP_ANALYSIS.md` ve `OOP_REFACTOR_PLAN.md` branch'e korunarak kaydedildi.
+- [x] Mevcut API davranışını salt-okuma regresyon betiğiyle kayda al: `backend/scripts/api-regression.mjs`. Login/session, cihaz/talep JSON alanları, null alanların JSON'dan çıkarılması, 401/403 rol kontrolleri, logout ve 10 demo cihaz/12 talep durum dağılımı doğrulandı.
+- [x] Baseline `mvn -f backend/pom.xml -q test` başarılı; mevcut backend'de test sınıfı olmadığı ayrıca kaydedildi. API smoke/regresyon betiği yerel Tomcat/MySQL üzerinde başarılı.
+- [ ] Domain model sınıfları ve `UserRole` kullanımı.
+- [ ] DAO interface'leri ve JDBC implementasyonları.
+- [ ] Service ve Controller DTO/mapper geçişi; eski Map tabanlı repository yolunun kaldırılması.
+- [ ] Final regresyon, Maven test/build, Tomcat WAR, frontend production build ve dokümantasyon güncellemesi.
