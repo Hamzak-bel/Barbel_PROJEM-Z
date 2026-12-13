@@ -10,3 +10,5 @@ Dal feature/immersive-login-v2. Başlangıç 0240495, geri dönüş etiketi v1.0
 - 3. Auth ve misafir ServiceCenter üzerinde birleşti. Klasik → 3D → E ile servis kabul → klasik dönüş gerçek müşteri oturumunda ve build doğrulandı.
 
 - 4. Geniş oda, endüstriyel yüzeyler, kablolar, raf ve tezgâhlar, LED göz ve gövde hareketleri hazır. Edge sahne görüntüsü ve Vite build kontrol edildi.
+
+- 5. HUD, canlı mini harita, kilitler ve fare seçimi tamamlandı. Edge müşteri akışında beş istasyon ve klasik dönüş geçti. Ödeme onayı açılıp iptal edildi.

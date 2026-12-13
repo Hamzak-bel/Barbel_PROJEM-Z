@@ -132,3 +132,72 @@
 .station-devices button[aria-pressed=true], .station-devices button:hover { border-color: var(--color-cyan); }
 .station-devices small { display: block; color: var(--color-muted); margin-top: 6px; }
 @media (max-width: 1050px) { .topbar .breadcrumb, .topbar .breadcrumb-sep { display: none; } }
+.station-stage > .scene-canvas { position: absolute; inset: 0 0 0 190px; }
+.station-map {
+  position: absolute;
+  top: 48%;
+  transform: translateY(-50%);
+  left: 18px;
+  width: 186px;
+  padding: 10px;
+  border: 1px solid #29425a;
+  border-radius: 16px;
+  background: #0e1b2ef5;
+}
+.map-floor {
+  position: relative;
+  aspect-ratio: 16/11;
+  margin-bottom: 10px;
+  background: repeating-linear-gradient(#26405850 0 1px,transparent 1px 14px),
+    repeating-linear-gradient(90deg,#26405850 0 1px,transparent 1px 14px), #071320;
+  border: 1px solid #30465c;
+  border-radius: 8px;
+}
+.map-floor span, .map-floor i {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  font: bold 11px/19px system-ui;
+  text-align: center;
+  color: #d1e3ed;
+  background: #234158;
+  width: 19px;
+  border-radius: 5px;
+}
+.map-floor span.lit { background: #6ae5f7; color: #102036; }
+.map-floor i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a6f593;
+  box-shadow: 0 0 6px #82ea95;
+  left: 50%;
+  top: 56%;
+}
+.station-map button {
+  width: 100%;
+  font-size: 13px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 8px;
+  min-height: 38px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #d4e2ec;
+  text-align: left;
+  transition: color .18s, background-color .18s;
+}
+.station-map button b { color: #70dcee; font-size: 11px; }
+.station-map button.lit, .station-map button:enabled:hover { background: #20455a; color: white; }
+.station-map button:disabled { cursor: not-allowed; opacity: .72; }
+.station-map svg { width: 14px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (max-height: 620px), (max-width: 1020px) {
+  .station-map { width: 153px; left: 8px; padding: 6px; }
+  .station-map button { min-height: 31px; padding: 4px; font-size: 12px; }
+  .station-stage > .scene-canvas { left: 155px; }
+}
+@media (max-height: 485px) {
+  .map-floor { display: none; }
+  .station-map { max-height: 50vh; overflow: auto; }
+}

@@ -8,7 +8,7 @@ import { advance, nearby } from './movement.js';
 
 const directions = new Set(['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
 
-function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId }) {
+function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker }) {
   const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
   const keys = useRef(new Set());
   const current = useRef(null);
@@ -55,6 +55,10 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
     if (!active) return;
     const r = robot.current;
     advance(r,keys.current,delta);
+    if (marker.current && (Math.abs(r.vx)+Math.abs(r.vz) > .001 || !marker.current.style.left)) {
+      marker.current.style.left = (r.x+8)*100/16+'%';
+      marker.current.style.top = (r.z+5.5)*100/11+'%';
+    }
     const station = nearby(r);
     if (current.current !== station) {
       current.current = station;

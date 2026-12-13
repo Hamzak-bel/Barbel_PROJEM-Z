@@ -1,3 +1,4 @@
+import StationMap from './StationMap.jsx';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { stations, canOpen } from './stations.js';
@@ -37,6 +38,7 @@ export default function ServiceCenter({ user, login, logout, exit, theme, toggle
   const [hover,setHover] = useState(null);
   const active = hover || near;
   const close = useRef(null);
+  const marker = useRef(null);
   const interact = useCallback(id => {
     const station = stations.find(s => s.id === id);
     if (busy || panel || !canOpen(station,user)) return;
@@ -63,12 +65,15 @@ export default function ServiceCenter({ user, login, logout, exit, theme, toggle
 
   return <main className="workshop-view">
     <div className="station-stage" inert={Boolean(panel)}>
+      <div className="scene-canvas" style={{cursor:hover && canOpen(hover,user) ? 'pointer' : 'default'}}>
       <SceneBoundary fail={login || exit}>
         <Suspense fallback={<p className="scene-load" role="status">Atölye hazırlanıyor…</p>}>
-          <WorkshopScene paused={Boolean(panel)} panel={panel} reduced={reduced} interact={interact}
+          <WorkshopScene marker={marker} paused={Boolean(panel)} panel={panel} reduced={reduced} interact={interact}
             onHint={setNear} onHover={setHover} activeId={active?.id} user={user} fail={login || exit} />
         </Suspense>
       </SceneBoundary>
+      </div>
+      <StationMap marker={marker} user={user} active={active} interact={interact} onHover={setHover} />
       <header className="scene-bar">
         <strong>{user ? user.name : 'Servis Masası'}<small>{user ? user.role === 'USER' ? 'Müşteri' : 'Teknisyen' : 'Ziyaretçi'}</small></strong>
         <ThemeToggle theme={theme} onToggle={toggle} />
