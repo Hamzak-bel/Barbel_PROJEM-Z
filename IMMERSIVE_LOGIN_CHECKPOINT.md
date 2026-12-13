@@ -10,3 +10,5 @@ Dal feature/immersive-login. Başlangıç b68caf6, geri dönüş etiketi v2.0-pr
 - 3. Robot modülü derlendi. Dört yönde dört farklı kare hızında 16 hareket ve sınır kontrolü geçti.
 
 - 4. WorkshopScene kamera takibi, klavye ve üç yakınlık eylemi derlendi. Tarayıcı doğrulaması 7. aşamada.
+
+- 5. Seçim ekranı, yükleme ve hata sınırı, mevcut LoginPage ve HUD bağlandı. Vite build ve Edge sahneden müşteri giriş testi geçti. İlk Vite bağımlılık taramasında bir yeniden yükleme görüldü.

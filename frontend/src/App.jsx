@@ -5,7 +5,7 @@ import Icon from './components/Icon.jsx';
 import StatCard from './components/StatCard.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from './api/apiClient.js';
-import LoginPage from './pages/LoginPage.jsx';
+import ImmersiveLogin from './immersive/ImmersiveLogin.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 
 const THEME_KEY = 'servis-masasi-theme';
@@ -131,7 +131,7 @@ export default function App() {
   };
 
   const refresh = () => user && run(() => loadData(user.role), 'Bilgiler yenilendi.');
-  if (!user) return <LoginPage onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} />;
+  if (!user) return <ImmersiveLogin onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} />;
 
   const technician = user.role === 'TECHNICIAN';
   const page = selected
