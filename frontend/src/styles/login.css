@@ -41,7 +41,7 @@
   border-radius: 50%;
   background: radial-gradient(ellipse, #04aebd30 0%, #087c9330 32%, transparent 72%);
   content: '';
-  filter: blur(48px);
+
   pointer-events: none;
   animation: ambient-drift 19s ease-in-out infinite alternate;
 }
@@ -321,7 +321,7 @@
   inset: -25%;
   background: radial-gradient(ellipse at 45% 48%, #12879a2b 0%, #185b8520 34%, transparent 69%);
   content: '';
-  filter: blur(52px);
+
   pointer-events: none;
   animation: ambient-drift 23s ease-in-out infinite alternate-reverse;
 }
@@ -338,8 +338,7 @@
   box-shadow: 0 28px 85px #0006, 0 0 34px #2bcad414, inset 0 1px #ffffff0a;
   backdrop-filter: blur(18px);
   transition: border-color 300ms ease, box-shadow 300ms ease;
-  animation: login-reveal-right 760ms 450ms cubic-bezier(.2, .7, .2, 1) both,
-    card-edge-glow 5.2s 1.3s ease-in-out infinite;
+  animation: card-in 350ms var(--ease) both;
 }
 
 .login-auth-card::before {
@@ -362,7 +361,6 @@
   filter: blur(7px);
   opacity: .35;
   pointer-events: none;
-  animation: card-edge-glow 5.2s 1.3s ease-in-out infinite;
 }
 
 .login-auth-card:hover {
@@ -440,7 +438,6 @@
 .login-lock { color: #6fcfd0; font-size: 9px; }
 
 @keyframes login-reveal-left { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes login-reveal-right { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes artwork-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes artwork-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @keyframes artwork-orbit { to { transform: translate(-50%, -50%) rotate(348deg); } }
@@ -448,7 +445,6 @@
 @keyframes circuit-flow { to { stroke-dashoffset: -52; } }
 @keyframes hud-glow { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.18); } }
 @keyframes ambient-drift { from { transform: translate3d(-2%, -1%, 0) scale(.94); } to { transform: translate3d(5%, 4%, 0) scale(1.08); } }
-@keyframes card-edge-glow { 0%, 100% { border-color: #7bd7dc45; box-shadow: 0 28px 85px #0006, 0 0 24px #2bcad411, inset 0 1px #ffffff0a; } 50% { border-color: #7bd7dc75; box-shadow: 0 28px 85px #0006, 0 0 34px #2bcad42b, inset 0 1px #ffffff0a; } }
 
 @media (max-width: 1050px) and (min-width: 761px) {
   .login-story { padding-inline: 28px; }
@@ -556,3 +552,17 @@
 :root[data-theme='light'] .login-demo-access code { color: #34495f; }
 :root[data-theme='light'] .login-card-bottom { border-top-color: #d8e4e9; color: #526579; }
 :root[data-theme='light'] .login-auth-card:hover { border-color: #168b9575; box-shadow: 0 30px 80px #17384b1c, 0 0 36px #0b9aa31a, inset 0 1px #fff; }
+.login-screen { animation: fade-in 450ms var(--ease); }
+.login-story-copy { animation: page-in 350ms var(--ease) both; }
+.login-form > * { animation: page-in 350ms var(--ease) backwards; }
+.login-form > :nth-child(2) { animation-delay: 45ms; }
+.login-form > :nth-child(3) { animation-delay: 90ms; }
+.login-submit { gap: 8px; transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+.login-password-toggle { min-width: 44px; min-height: 44px; }
+.login-input-shell:focus-within { outline: var(--focus); outline-offset: 2px; }
+.login-screen .login-feedback-error { background: var(--color-surface); color: var(--color-danger); }
+:root[data-theme='light'] .login-input-shell input::placeholder { color: var(--color-muted); }
+.login-panel-wrap::before {
+  background-image: linear-gradient(#36d9f508 1px, transparent 1px), linear-gradient(90deg,#36d9f508 1px,transparent 1px);
+  background-size: 40px 40px;
+}

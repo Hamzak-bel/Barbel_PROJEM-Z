@@ -1,0 +1,12 @@
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+.app-frame, .app-frame .content { animation: page-in 280ms var(--ease); }
+.button-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+button:enabled:active { scale: .97; transition: scale 100ms var(--ease); }
+:focus-visible { outline: var(--focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  button:enabled:active { scale: 1; }
+}
