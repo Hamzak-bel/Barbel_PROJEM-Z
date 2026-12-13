@@ -138,6 +138,8 @@
   height: clamp(280px, 42vh, 390px);
   flex: 0 0 auto;
   margin: 4px 0 0 clamp(8px, 3vw, 48px);
+  /* Keep the text clear even at the top of the floating and tilt cycles. */
+  mask-image: linear-gradient(to bottom, transparent 12px, #000 36px, #000 94%, transparent);
 }
 
 .artwork-aura {
@@ -409,20 +411,11 @@
   gap: 12px;
   overflow: hidden;
   margin-top: 4px;
-  border: 1px solid #66f2a0;
   border-radius: 10px;
-  background: linear-gradient(100deg, #39e887, #48ed9c);
-  box-shadow: 0 8px 25px #32e98938;
-  color: #09251a;
   font-size: 15px;
   font-weight: 750;
-  transition: transform 180ms ease, box-shadow 220ms ease, filter 180ms ease;
 }
 
-.login-submit::before { position: absolute; top: -65%; left: -40%; width: 28%; height: 220%; background: #ffffff62; content: ''; filter: blur(12px); transform: rotate(23deg); transition: left 500ms ease; }
-.login-submit:hover { transform: translateY(-2px); filter: saturate(1.08); box-shadow: 0 12px 30px #32e98959; }
-.login-submit:hover::before { left: 130%; }
-.login-submit:active { transform: translateY(0); }
 .login-submit:disabled { cursor: wait; opacity: .68; }
 .login-submit svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -441,7 +434,7 @@
 @keyframes artwork-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes artwork-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @keyframes artwork-orbit { to { transform: translate(-50%, -50%) rotate(348deg); } }
-@keyframes hud-drift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes hud-drift { 0%, 100% { translate: 0 var(--hud-lift, 0px); } 50% { translate: 0 calc(var(--hud-lift, 0px) - 6px); } }
 @keyframes circuit-flow { to { stroke-dashoffset: -52; } }
 @keyframes hud-glow { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.18); } }
 @keyframes ambient-drift { from { transform: translate3d(-2%, -1%, 0) scale(.94); } to { transform: translate3d(5%, 4%, 0) scale(1.08); } }
@@ -557,7 +550,7 @@
 .login-form > * { animation: page-in 350ms var(--ease) backwards; }
 .login-form > :nth-child(2) { animation-delay: 45ms; }
 .login-form > :nth-child(3) { animation-delay: 90ms; }
-.login-submit { gap: 8px; transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+.login-submit { gap: 8px; }
 .login-password-toggle { min-width: 44px; min-height: 44px; }
 .login-input-shell:focus-within { outline: var(--focus); outline-offset: 2px; }
 .login-screen .login-feedback-error { background: var(--color-surface); color: var(--color-danger); }
@@ -565,4 +558,67 @@
 .login-panel-wrap::before {
   background-image: linear-gradient(#36d9f508 1px, transparent 1px), linear-gradient(90deg,#36d9f508 1px,transparent 1px);
   background-size: 40px 40px;
+}
+
+@property --hud-lift {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.artwork-scene { position: absolute; inset: 16px 0 0; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .technician-artwork {
+    --mx: 0;
+    --my: 0;
+    --follow: 520ms var(--ease);
+    perspective: 1100px;
+  }
+  .technician-artwork[data-tracking] { --follow: 85ms ease-out; }
+  .artwork-scene {
+    transform: rotateX(calc(-4deg * var(--my))) rotateY(calc(4deg * var(--mx)));
+    transition: transform var(--follow);
+    pointer-events: none;
+  }
+  /* Floating uses transform, so parallax uses the independent translate property. */
+  .artwork-aura, .artwork-orbit, .technician-artwork-image, .artwork-circuit, .artwork-spark {
+    --depth: -5px;
+    translate: calc(var(--mx) * var(--depth)) calc(var(--my) * var(--depth));
+    transition: translate var(--follow);
+  }
+  .technician-artwork-image { --depth: 10px; scale: 1.03; }
+  .artwork-circuit { --depth: -8px; }
+  .artwork-spark { --depth: 20px; }
+  .artwork-spark-two { --depth: -16px; }
+
+  /* HUD drift already animates translate. Keep pointer motion on transform. */
+  .artwork-hud {
+    --depth: -12px;
+    --turn: -3deg;
+    pointer-events: auto;
+    cursor: default;
+    transform: translate(calc(var(--mx) * var(--depth)), calc(var(--my) * var(--depth)));
+    transition: --hud-lift 240ms var(--ease), transform var(--follow), scale 240ms var(--ease), rotate 240ms var(--ease),
+      border-color 240ms var(--ease), box-shadow 240ms var(--ease);
+  }
+  .artwork-hud-right { --depth: 18px; --turn: 3deg; }
+  .technician-artwork .artwork-hud:hover {
+    --hud-lift: -4px;
+    scale: 1.08;
+    rotate: var(--turn);
+    border-color: #36d9f5aa;
+    box-shadow: 0 0 16px #36d9f52b;
+  }
+  .artwork-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 250px, #36d9f5, transparent) no-repeat;
+    background-size: 200% 200%;
+    background-position: calc(50% - var(--mx) * 50%) calc(50% - var(--my) * 50%);
+    opacity: 0;
+    transition: opacity 450ms var(--ease), background-position var(--follow);
+  }
+  .technician-artwork[data-tracking] .artwork-spotlight { opacity: .12; transition-duration: 180ms, 85ms; }
 }

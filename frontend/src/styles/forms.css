@@ -6,12 +6,31 @@
 .app-frame :is(input,select,textarea):focus, button:focus-visible, summary:focus-visible {
   outline: var(--focus); outline-offset: 2px; box-shadow: none;
 }
-.app-frame .button.primary {
-  min-height: 46px; background: var(--color-green); border: 0; color: #102008;
-  font-size: 14px; box-shadow: none; transition: transform var(--transition-fast), filter var(--transition-fast);
+button:is(.button.primary, .login-submit) {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  border: 0;
+  box-shadow: 0 3px 8px #08120814;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), scale 100ms var(--ease);
 }
-:root[data-theme='light'] .app-frame .button.primary { background: var(--color-green); color: white; }
-.app-frame .button.primary::before { content: none; }
+.button.primary { min-height: 46px; font-size: 14px; }
+@media (hover: hover) {
+  button:is(.button.primary, .login-submit):enabled:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+  }
+}
+button:is(.button.primary, .login-submit):enabled:active {
+  background-color: var(--primary-active);
+  transform: none;
+  scale: .98;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:is(.button.primary, .login-submit):enabled:is(:hover, :active) {
+    transform: none;
+    scale: 1;
+  }
+}
 button:disabled { opacity: .64; cursor: wait; }
 .field-error, .app-frame .feedback.error { color: var(--color-danger); background: var(--color-surface); font-size: 13px; grid-column: 1/-1; }
 [aria-invalid=true] { border-color: var(--color-danger) !important; }
@@ -29,7 +48,6 @@ button:disabled { opacity: .64; cursor: wait; }
 @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .icon-button[aria-busy=true] svg { animation: spin .9s linear infinite; }
 @media(max-width:760px) { .app-frame :is(input,select,textarea), .login-input-shell input { font-size: 16px; } }
-.app-frame .button.primary:enabled:hover { filter: brightness(1.04); transform: translateY(-1px); }
 :root .app-frame .feedback.error { background: var(--color-surface); color: var(--color-danger); }
 @media (prefers-reduced-motion:reduce) {
   .app-frame button:hover, .login-screen button:hover, .login-auth-card:hover { transform: none; }
