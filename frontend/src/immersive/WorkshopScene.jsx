@@ -12,11 +12,11 @@ function Simulation({ active, reduced, onHint, interact, fail }) {
   const keys = useRef(new Set());
   const current = useRef(null);
   const scan = useRef(-Infinity);
-  const focus = useRef(new Vector3(0,1.36,0));
+  const focus = useRef(new Vector3(0,2.06,0));
   const { gl, clock, camera, size } = useThree();
 
   useEffect(() => {
-    camera.zoom = Math.min(size.width/14.7, size.height/11.35);
+    camera.zoom = Math.min(size.width/14.7, size.height/12.2);
     camera.updateProjectionMatrix();
   }, [camera,size.width,size.height]);
 
@@ -64,7 +64,7 @@ function Simulation({ active, reduced, onHint, interact, fail }) {
     const target = focus.current;
     const blend = 1-Math.exp(-5*delta);
     target.x += (r.x*.26-target.x)*blend;
-    target.z += (r.z*.22-target.z)*blend;
+    target.z += (r.z*.14-target.z)*blend;
     const x = 1.5 + target.x + (reduced ? 0 : pointer.x*.68);
     const y = 10.8 + (reduced ? 0 : pointer.y*.45);
     camera.position.x += (x-camera.position.x)*blend;

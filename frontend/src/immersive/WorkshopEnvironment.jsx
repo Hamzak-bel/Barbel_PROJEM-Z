@@ -22,6 +22,7 @@ const room = assembly(box => {
   box(0,3.98,-4.5,12.2,.16,.36,steel,.04);
   box(0,3.24,-4.33,5.3,1,.22,ink,.09);
   // Anti-static worktop, drawers and instrument stands.
+  box(0,.8,-2.46,2.18,.48,.13,ink,.04);
   box(0,1.12,-3.15,4.6,.16,1.65,shell,.05);
   box(0,1.21,-3.1,4.35,.03,1.45,blue);
   for(const s of sides) {
@@ -132,7 +133,7 @@ export default function WorkshopEnvironment({ reduced, scan }) {
       <circleGeometry args={[1,32]} /><meshBasicMaterial color="#030d1c" transparent opacity={.45} />
     </mesh>)}
     {[stations[0],stations[2]].map(({id,x,z,name}) =>
-      <Sign key={id} text={name} position={[x,1.68,z+.29]} width={1.33} color={x<0 ? mint : cyan} />)}
+      <Sign key={id} text={name} position={[x,1.78,z+.29]} width={1.36} color={x<0 ? mint : cyan} />)}
     <group ref={pulses}>
       {stations.map(({id,x,z,d}) => <mesh key={id} position={[x,.025,z+d/2+.83]} rotation={[-Math.PI/2,0,0]}>
         <ringGeometry args={[.63,.67,48]} /><meshBasicMaterial color={id==='login'?mint:cyan} transparent />

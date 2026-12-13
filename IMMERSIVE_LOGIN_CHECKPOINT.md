@@ -12,3 +12,5 @@ Dal feature/immersive-login. Başlangıç b68caf6, geri dönüş etiketi v2.0-pr
 - 4. WorkshopScene kamera takibi, klavye ve üç yakınlık eylemi derlendi. Tarayıcı doğrulaması 7. aşamada.
 
 - 5. Seçim ekranı, yükleme ve hata sınırı, mevcut LoginPage ve HUD bağlandı. Vite build ve Edge sahneden müşteri giriş testi geçti. İlk Vite bağımlılık taramasında bir yeniden yükleme görüldü.
+
+- 6. Kapak, temalı HUD, hareket tercihi ve Vite ön taraması tamamlandı. Edge ile WebGL kapalıyken ve 390 px ekranda LoginPage açıldı. Üç istasyon ve çıkış doğrulandı.

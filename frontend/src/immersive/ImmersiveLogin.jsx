@@ -84,7 +84,7 @@ export default function ImmersiveLogin(props) {
     setMode('explore');
   }
 
-  if (mobile || mode === 'login' || props.error || props.busy) {
+  if (mobile || mode === 'login' || props.error) {
     return <div className="workshop-login"><LoginPage {...props} /></div>;
   }
 
@@ -97,7 +97,7 @@ export default function ImmersiveLogin(props) {
         <h1>Servis <span>Masası</span></h1>
         <p>Servis robotunun kontrolünü al, onarım masasını keşfet veya doğrudan hesabına giriş yap.</p>
         <div className="workshop-actions">
-          <button className="button primary explore" onClick={explore}>Atölyeyi Keşfet</button>
+          <button className="button primary explore" onClick={explore}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" /></svg>Atölyeyi Keşfet</button>
           <button className="button direct" onClick={login}>Doğrudan Giriş Yap</button>
         </div>
       </div>
@@ -121,7 +121,7 @@ export default function ImmersiveLogin(props) {
       <div aria-live="polite">{hint && <span className="scene-hint" key={hint}>
         {scan && hint === 'Cihazı incele' ? 'Görsel tarama · Yalnızca animasyon' : 'E — ' + hint}
       </span>}</div>
-      <div><kbd>WASD</kbd> veya <kbd>↑ ← ↓ →</kbd> Hareket <kbd>E</kbd> Etkileşim <kbd>Esc</kbd> Çıkış</div>
+      <div className="key-guide"><kbd>WASD</kbd> veya <kbd>↑ ← ↓ →</kbd> Hareket <kbd>E</kbd> Etkileşim <kbd>Esc</kbd> Çıkış</div>
     </footer>
     {info && <ProjectInfo close={() => setInfo(false)} />}
   </main>;
