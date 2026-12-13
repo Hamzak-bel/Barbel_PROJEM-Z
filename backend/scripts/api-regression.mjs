@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 // Read-only API contract/regression check. It deliberately does not create or edit records.
@@ -80,6 +81,11 @@ async function main() {
   const demoRequests = customerRequests.filter((request) => request.serialNumber.startsWith('DEMO-SM-2026-'));
   assert.equal(demoRequests.length, 12, 'customer demo request count changed');
 
+  const ordered = rows => rows.slice().sort((a,b) => a.id - b.id)
+    .map(row => Object.fromEntries(Object.entries(row).sort(([a],[b]) => a.localeCompare(b))));
+  const snapshot = [ordered(devices), ordered(customerRequests)];
+  console.log('Customer data SHA256', createHash('sha256').update(JSON.stringify(snapshot)).digest('hex'));
+
   const counts = {
     ATANDI: demoRequests.filter((request) => request.status === 'ATANDI').length,
     'İNCELEMEDE': demoRequests.filter((request) => request.status === 'İNCELEMEDE').length,
@@ -93,7 +99,7 @@ async function main() {
   assert.equal(detailResponse.status, 200);
   checkRequest(await detailResponse.json(), 'request detail');
 
-  const deniedCustomerWork = await call(`/requests/${demoRequests[0].id}/work`, {
+  const deniedCustomerWork = await call(`/requests/0/work`, {
     method: 'POST', cookie: customer.cookie, body: { status: demoRequests[0].status },
   });
   assert.equal(deniedCustomerWork.status, 403, 'customer must not update technician work');
@@ -104,6 +110,9 @@ async function main() {
   const queue = await queueResponse.json();
   queue.forEach((request) => checkRequest(request, 'technician queue request'));
   assert.equal(queue.filter((request) => request.serialNumber.startsWith('DEMO-SM-2026-')).length, 12);
+
+  assert.deepEqual(ordered(queue.filter(r => r.serialNumber.startsWith('DEMO-SM-2026-'))), ordered(demoRequests));
+  assert.equal(demoRequests.reduce((sum,r) => sum + (r.finalCost ?? 0), 0), 10600);
 
   const deniedTechnicianDevices = await call('/devices', { cookie: technician.cookie });
   assert.equal(deniedTechnicianDevices.status, 403, 'technician must not use customer device endpoint');

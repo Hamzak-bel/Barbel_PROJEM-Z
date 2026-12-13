@@ -1,49 +1,105 @@
 package com.ekip.servis.controller;
 
-import com.ekip.servis.service.LegacyService;
+import com.ekip.servis.dao.jdbc.*;
+import com.ekip.servis.model.*;
+import com.ekip.servis.service.ServiceApp;
 import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.lang.reflect.Type;
-import java.util.*;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @WebServlet("/api/*")
 public class ApiServlet extends HttpServlet {
-    private final LegacyService app=new LegacyService();
-    private final Gson gson=new Gson();
-    private static final Type BODY_TYPE=new TypeToken<Map<String,Object>>(){}.getType();
-    @Override protected void doGet(HttpServletRequest req,HttpServletResponse res)throws IOException{handle(req,res);}
-    @Override protected void doPost(HttpServletRequest req,HttpServletResponse res)throws IOException{handle(req,res);}
-    private void handle(HttpServletRequest req,HttpServletResponse res)throws IOException{
-        res.setContentType("application/json");res.setCharacterEncoding("UTF-8");
-        String path=Optional.ofNullable(req.getPathInfo()).orElse("");HttpSession session=req.getSession(false);
-        try{
-            Object payload;
-            if(path.equals("/health")&&req.getMethod().equals("GET")){payload=Map.of("status","ok","application","servis","message","Java API bağlantısı çalışıyor.");}
-            else if(path.equals("/auth/login")&&req.getMethod().equals("POST")){
-                Map<String,Object> credentials=body(req);
-                Map<String,Object> user=app.login(credentials.get("email")==null?null:String.valueOf(credentials.get("email")),credentials.get("password")==null?null:String.valueOf(credentials.get("password")));
-                if(session!=null)session.invalidate();session=req.getSession(true);session.setAttribute("userId",((Number)user.get("id")).longValue());session.setAttribute("role",user.get("role"));session.setAttribute("name",user.get("name"));payload=user;
-            }else if(path.equals("/auth/logout")&&req.getMethod().equals("POST")){if(session!=null)session.invalidate();payload=Map.of("message","Oturum kapatıldı.");}
-            else if(path.equals("/auth/me")&&req.getMethod().equals("GET")){payload=userInfo(session);}
-            else if(path.equals("/devices")&&req.getMethod().equals("GET")){payload=app.devices(userId(session));}
-            else if(path.equals("/devices")&&req.getMethod().equals("POST")){long id=app.addDevice(userId(session),body(req));res.setStatus(201);payload=Map.of("id",id,"message","Cihaz kaydedildi.");}
-            else if(path.equals("/requests")&&req.getMethod().equals("GET")){boolean tech=isTech(session);payload=app.requests(userId(session),tech);}
-            else if(path.equals("/requests")&&req.getMethod().equals("POST")){long id=app.addRequest(userId(session),body(req));res.setStatus(201);payload=Map.of("id",id,"message","Servis talebi oluşturuldu.");}
-            else if(path.matches("/requests/\\d+")&&req.getMethod().equals("GET")){long id=Long.parseLong(path.substring("/requests/".length()));payload=app.request(id,userId(session),isTech(session));}
-            else if(path.matches("/requests/\\d+/work")&&req.getMethod().equals("POST")){long id=Long.parseLong(path.split("/")[2]);payload=app.updateWork(userId(session),id,body(req));}
-            else{res.setStatus(404);payload=Map.of("message","API adresi bulunamadı.");}
-            res.getWriter().write(gson.toJson(payload));
-        }catch(SecurityException e){res.setStatus(403);writeError(res,e.getMessage());}
-        catch(NoSuchElementException e){res.setStatus(404);writeError(res,e.getMessage());}
-        catch(IllegalArgumentException e){res.setStatus(400);writeError(res,e.getMessage());}
-        catch(Exception e){getServletContext().log("API request failed",e);res.setStatus(500);writeError(res,"İşlem tamamlanamadı. Veritabanı bağlantısını kontrol edin.");}
+    private final ServiceApp app = new ServiceApp(new JdbcUserDao(), new JdbcDeviceDao(), new JdbcServiceRequestDao());
+    private final Gson gson = new Gson();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        handle(req, res);
     }
-    private Map<String,Object> body(HttpServletRequest req)throws IOException{req.setCharacterEncoding("UTF-8");Map<String,Object> value=gson.fromJson(req.getReader(),BODY_TYPE);return value==null?Collections.emptyMap():value;}
-    private long userId(HttpSession s){return (Long)s.getAttribute("userId");}
-    private boolean isTech(HttpSession s){return "TECHNICIAN".equals(s.getAttribute("role"));}
-    private Map<String,Object> userInfo(HttpSession s){return Map.of("id",userId(s),"role",s.getAttribute("role"),"name",s.getAttribute("name"));}
-    private void writeError(HttpServletResponse r,String message)throws IOException{r.setContentType("application/json");r.getWriter().write(gson.toJson(Map.of("message",message==null?"İstek reddedildi.":message)));}
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        handle(req, res);
+    }
+
+    private void handle(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        res.setContentType("application/json");
+        res.setCharacterEncoding("UTF-8");
+        try {
+            Object result = dispatch(req, res);
+            res.getWriter().write(gson.toJson(result));
+        } catch (SecurityException e) {
+            error(res, 403, e.getMessage());
+        } catch (NoSuchElementException e) {
+            error(res, 404, e.getMessage());
+        } catch (IllegalArgumentException e) {
+            error(res, 400, e.getMessage());
+        } catch (Exception e) {
+            getServletContext().log("API request failed", e);
+            error(res, 500, "İşlem tamamlanamadı. Veritabanı bağlantısını kontrol edin.");
+        }
+    }
+
+    private Object dispatch(HttpServletRequest req, HttpServletResponse res) throws IOException, java.sql.SQLException {
+        String path = Optional.ofNullable(req.getPathInfo()).orElse("");
+        boolean post = "POST".equals(req.getMethod());
+        HttpSession session = req.getSession(false);
+        if (post && path.equals("/auth/login")) {
+            LoginInput input = body(req, LoginInput.class);
+            User user = app.login(input.email(), input.password());
+            if (session != null) session.invalidate();
+            session = req.getSession(true);
+            session.setAttribute("userId", user.getId());
+            session.setAttribute("role", user.getRole().name());
+            session.setAttribute("name", user.getFullName());
+            return new LoginResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+        }
+        if (post && path.equals("/auth/logout")) {
+            session.invalidate();
+            return new Message("Oturum kapatıldı.");
+        }
+        long id = (Long) session.getAttribute("userId");
+        UserRole role = UserRole.valueOf((String) session.getAttribute("role"));
+        if ("GET".equals(req.getMethod())) {
+            if (path.equals("/auth/me")) return new SessionResponse(id, role, (String) session.getAttribute("name"));
+            if (path.equals("/devices")) return app.devices(id).stream().map(DeviceResponse::from).toList();
+            if (path.equals("/requests")) return app.requests(id, role).stream().map(RequestResponse::from).toList();
+            if (path.matches("/requests/[0-9]+"))
+                return RequestResponse.from(app.request(Long.parseLong(path.substring("/requests/".length())), id, role));
+        }
+        if (post && path.equals("/devices")) {
+            DeviceInput d = body(req, DeviceInput.class);
+            long key = app.addDevice(id, d.deviceType(), d.brand(), d.model(), d.serialNumber());
+            res.setStatus(201);
+            return new Created(key, "Cihaz kaydedildi.");
+        }
+        if (post && path.equals("/requests")) {
+            RequestInput input = body(req, RequestInput.class);
+            long key = app.addRequest(id, input.id(), input.issueDescription());
+            res.setStatus(201);
+            return new Created(key, "Servis talebi oluşturuldu.");
+        }
+        if (post && path.matches("/requests/[0-9]+/work")) {
+            long key = Long.parseLong(path.split("/")[2]);
+            WorkInput w = body(req, WorkInput.class);
+            return RequestResponse.from(app.updateWork(id, key, w.status(), w.diagnosis(),
+                    w.repairNotes(), w.estimatedCost(), w.finalCost()));
+        }
+        res.setStatus(404);
+        return new Message("API adresi bulunamadı.");
+    }
+
+    private <T> T body(HttpServletRequest req, Class<T> type) throws IOException {
+        req.setCharacterEncoding("UTF-8");
+        T value = gson.fromJson(req.getReader(), type);
+        return value == null ? gson.fromJson("{}", type) : value;
+    }
+
+    private void error(HttpServletResponse res, int status, String message) throws IOException {
+        res.setStatus(status);
+        res.getWriter().write(gson.toJson(new Message(message == null ? "İstek reddedildi." : message)));
+    }
 }
