@@ -25,7 +25,8 @@ class SprintIntegrationTest {
 
     @AfterEach void cleanup() throws Exception {
         try (var c = DatabaseConnection.open()) {
-            for (String sql : List.of("DELETE FROM service_request_history WHERE service_request_id=?",
+            for (String sql : List.of("DELETE FROM payments WHERE service_request_id=?",
+                    "DELETE FROM service_request_history WHERE service_request_id=?",
                     "DELETE FROM service_requests WHERE id=? AND device_id=? AND issue_description=?",
                     "DELETE FROM devices WHERE id=? AND serial_number=?")) {
                 try (var s = c.prepareStatement(sql)) {
@@ -60,5 +61,32 @@ class SprintIntegrationTest {
         assertNull(events.get(0).previousStatus());
         assertEquals(RequestStatus.ATANDI, events.get(1).previousStatus());
         assertEquals(RequestStatus.İNCELEMEDE, events.get(1).newStatus());
+    }
+
+    @Test void paymentRulesAndConcurrentSubmission() throws Exception {
+        var service = new com.ekip.servis.service.PaymentService(new JdbcPaymentDao());
+        assertThrows(IllegalArgumentException.class, () -> service.pay(id, owner, UserRole.USER, null));
+        for (String status : List.of("İNCELEMEDE", "ONARIMDA", "TAMAMLANDI"))
+            app.updateWork(tech, id, status, null, null, null, null);
+        assertThrows(IllegalArgumentException.class, () -> service.pay(id, owner, UserRole.USER, null));
+        app.updateWork(tech, id, "TAMAMLANDI", null, null, null, "100.25");
+        assertThrows(SecurityException.class, () -> service.pay(id, tech, UserRole.TECHNICIAN, null));
+        assertThrows(NoSuchElementException.class, () -> service.pay(id, -1, UserRole.USER, null));
+        assertThrows(IllegalArgumentException.class, () -> service.pay(id, owner, UserRole.USER, java.math.BigDecimal.ONE));
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var gate = new java.util.concurrent.CyclicBarrier(2);
+        try {
+            java.util.concurrent.Callable<Integer> attempt = () -> {
+                gate.await();
+                try { service.pay(id, owner, UserRole.USER, null); return 1; }
+                catch (IllegalArgumentException duplicate) { return 0; }
+            };
+            var results = pool.invokeAll(List.of(attempt, attempt));
+            assertEquals(1, results.get(0).get() + results.get(1).get());
+        } finally { pool.shutdownNow(); }
+        assertEquals("100.25", service.find(id).amount().toPlainString());
+        assertThrows(IllegalArgumentException.class, () -> service.pay(id, owner, UserRole.USER, null));
+        assertThrows(IllegalArgumentException.class, () -> app.updateWork(tech, id, "TAMAMLANDI", null, null, null, "90"));
+        assertThrows(IllegalArgumentException.class, () -> app.updateWork(tech, id, "TAMAMLANDI", null, null, null, null));
     }
 }

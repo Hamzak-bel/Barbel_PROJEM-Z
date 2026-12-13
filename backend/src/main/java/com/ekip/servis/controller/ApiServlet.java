@@ -3,6 +3,7 @@ package com.ekip.servis.controller;
 import com.ekip.servis.dao.jdbc.*;
 import com.ekip.servis.model.*;
 import com.ekip.servis.service.ServiceApp;
+import com.ekip.servis.service.PaymentService;
 import com.google.gson.Gson;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -13,6 +14,7 @@ import java.util.Optional;
 @WebServlet("/api/*")
 public class ApiServlet extends HttpServlet {
     private final ServiceApp app = new ServiceApp(new JdbcUserDao(), new JdbcDeviceDao(), new JdbcServiceRequestDao());
+    private final PaymentService payments = new PaymentService(new JdbcPaymentDao());
     private final Gson gson = new Gson();
 
     @Override
@@ -63,6 +65,15 @@ public class ApiServlet extends HttpServlet {
         }
         long id = (Long) session.getAttribute("userId");
         UserRole role = UserRole.valueOf((String) session.getAttribute("role"));
+        if (path.matches("/requests/[0-9]+/payment")) {
+            long key = Long.parseLong(path.split("/")[2]);
+            ServiceRequest request = app.request(key, id, role);
+            Payment payment = post ? payments.pay(key, id, role, body(req, PaymentInput.class).expected())
+                    : payments.find(key);
+            if (post) res.setStatus(201);
+            res.setHeader("Cache-Control", "no-store");
+            return new PaymentResponse(payment, request.getTechnician().getFullName());
+        }
         if ("GET".equals(req.getMethod())) {
             if (path.equals("/auth/me")) return new SessionResponse(id, role, (String) session.getAttribute("name"));
             if (path.equals("/devices")) return app.devices(id).stream().map(DeviceResponse::from).toList();

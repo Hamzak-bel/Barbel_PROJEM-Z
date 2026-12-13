@@ -82,6 +82,14 @@ public final class JdbcServiceRequestDao implements ServiceRequestDao {
                     if (!row.next()) return false;
                     if (!previous.name().equals(row.getString("status")))
                         throw new IllegalArgumentException("Durum değişti. Talebi yenileyin.");
+                    try (var paid = connection.prepareStatement("SELECT amount FROM payments WHERE service_request_id=?")) {
+                        paid.setLong(1, request.getId());
+                        try (var payment = paid.executeQuery()) {
+                            if (payment.next() && (request.getFinalCost() == null ||
+                                    payment.getBigDecimal("amount").compareTo(request.getFinalCost()) != 0))
+                                throw new IllegalArgumentException("Ödenmiş servisin nihai tutarı değiştirilemez.");
+                        }
+                    }
                 }
             }
             if (!update(connection, request)) return false;

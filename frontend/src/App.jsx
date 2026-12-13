@@ -1,4 +1,4 @@
-import { History } from './components/RequestActivity.jsx';
+import { History, PaymentPanel } from './components/RequestActivity.jsx';
 import { Feedback, Form, Skeleton } from './components/Feedback.jsx';
 import StatusDonut from './components/StatusDonut.jsx';
 import Icon from './components/Icon.jsx';
@@ -163,7 +163,7 @@ export default function App() {
           {ready && <>
           {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} pendingForm={pendingForm} />}
           {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} />}
-          {selected && <RequestDetail item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />}
+          {selected && <RequestDetail notify={setNotice} item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />}
           </>}
         </div>
       </main>
@@ -278,7 +278,7 @@ function RequestTable({ requests, technician, onSelect }) {
   </tbody></table></div>;
 }
 
-function RequestDetail({ item, technician, onBack, onSave, busy, pendingForm }) {
+function RequestDetail({ notify, item, technician, onBack, onSave, busy, pendingForm }) {
   return <div className="detail-layout"><section className="panel detail-main">
     <button className="back-link" onClick={onBack}>← Taleplere dön</button>
     <div className="detail-title"><div><p className="eyebrow">{formatRequestId(item.id)}</p><h2>{item.brand} {item.model}</h2><p className="muted">{item.deviceType} · Seri no {item.serialNumber}</p></div><StatusBadge status={item.status} /></div>
@@ -296,6 +296,7 @@ function RequestDetail({ item, technician, onBack, onSave, busy, pendingForm }) 
       <div className="form-grid two"><label>Tahmini maliyet (₺)<input name="estimatedCost" type="number" min="0" step="0.01" defaultValue={item.estimatedCost ?? ''} placeholder="Belirlenmediyse boş bırakın" /></label><label>Nihai maliyet (₺)<input name="finalCost" type="number" min="0" step="0.01" defaultValue={item.finalCost ?? ''} placeholder="Onarım tamamlandığında girin" /></label></div>
       <button className="button primary" disabled={busy}>{pendingForm === 'work' ? <><span className="button-spinner" /> Kaydediliyor…</> : 'Güncellemeyi kaydet'}</button>
     </Form> : <CostSummary item={item} />}
+    <PaymentPanel key={item.updatedAt} item={item} technician={technician} notify={notify} money={formatMoney} number={formatRequestId(item.id)} />
     <History item={item} labels={STATUS_LABELS} />
   </section>
     {!technician && <aside className="panel detail-aside"><span className="section-label">MALİYET ÖZETİ</span><div className="summary-line"><span>Tahmini tutar</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line summary-final"><span>Nihai servis tutarı</span><strong>{formatMoney(item.finalCost)}</strong></div><p className="cost-note">Nihai tutar, teknisyen tarafından kaydedildiğinde burada görünür.</p></aside>}

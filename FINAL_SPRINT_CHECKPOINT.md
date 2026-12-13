@@ -5,3 +5,5 @@ Sıra: geçmiş → demo ödeme → makbuz → diyagramlar → çevrimdışı si
 Her kurulumda database/schema.sql veya mevcut veritabanında database/migrations dosyaları sırayla uygulanır.
 
 - 1. Geçmiş tamamlandı. 001-history iki kez uygulandı. Maven 7/7, rollback, yetki ve tekrar kontrolü, WAR ve Vite başarılı.
+
+- 2. 002-payments iki kez uygulandı. Maven 8/8, eş zamanlı ödeme, yanlış tutar, rol, sahiplik, eksik tutar, ödenmiş tutar kilidi geçti. WAR Tomcat’e kopyalandı. Vite başarılı.

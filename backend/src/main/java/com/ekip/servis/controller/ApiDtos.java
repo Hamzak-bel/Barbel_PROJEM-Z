@@ -39,3 +39,12 @@ record RequestResponse(long id, long deviceId, long technicianId, String issueDe
                 d.getBrand(), d.getModel(), d.getSerialNumber(), d.getOwner().getFullName());
     }
 }
+
+record PaymentInput(String amount) {
+    BigDecimal expected() {
+        if (amount == null) return null;
+        try { return new BigDecimal(amount); }
+        catch (NumberFormatException e) { throw new IllegalArgumentException("Geçersiz tutar."); }
+    }
+}
+record PaymentResponse(Payment payment, String technicianName) {}

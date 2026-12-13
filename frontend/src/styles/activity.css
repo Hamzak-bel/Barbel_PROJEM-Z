@@ -3,3 +3,15 @@
 .activity ol { list-style: none; padding: 0; }
 .activity li { padding: 6px 16px; border-left: 2px solid var(--color-cyan); margin-bottom: 8px; }
 .activity time, .activity p { display: block; margin: 6px 0; color: var(--color-muted); font-size: 14px; line-height: 1.6; }
+.activity dialog {
+  width: min(420px, 92vw);
+  margin: auto;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.activity dialog::backdrop { background: #030812b5; }
+.activity button { margin: 10px 8px 0 0; }
+.activity [role=alert] { color: var(--color-danger); }
