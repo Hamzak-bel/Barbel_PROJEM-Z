@@ -7,6 +7,19 @@ export default defineConfig({
     include: ['three', '@react-three/fiber', 'three/addons/geometries/RoundedBoxGeometry.js',
       'three/addons/utils/BufferGeometryUtils.js'],
   },
+  // Keep engine code cacheable across workshop edits, behind the lazy scene boundary.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'three-core', test: /three\.core\.js$/ },
+            { name: 'three-renderer', test: /three\.module\.js$/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': {

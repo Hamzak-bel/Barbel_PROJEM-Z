@@ -14,3 +14,5 @@ Dal feature/immersive-login-v2. Başlangıç 0240495, geri dönüş etiketi v1.0
 - 5. HUD, canlı mini harita, kilitler ve fare seçimi tamamlandı. Edge müşteri akışında beş istasyon ve klasik dönüş geçti. Ödeme onayı açılıp iptal edildi.
 
 - 6. Kamera odağı, tekerlekle yakınlaştırma ve 380 ms sonra panelde render duraklatma eklendi. Edge ile fare seçimi, klavye rol kilidi, mini harita hareketi, panelde durma ve Esc kontrol edildi.
+
+- 7. Üretimde three-core, three-renderer ve WorkshopScene ayrı yükleniyor. Preview gerçek girişte 0, keşifte 3 modül indirdi. Vite 500 kB uyarısı artık yok.
