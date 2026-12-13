@@ -25,7 +25,8 @@ class SprintIntegrationTest {
 
     @AfterEach void cleanup() throws Exception {
         try (var c = DatabaseConnection.open()) {
-            for (String sql : List.of("DELETE FROM payments WHERE service_request_id=?",
+            for (String sql : List.of("DELETE FROM component_diagnoses WHERE service_request_id=?",
+                    "DELETE FROM payments WHERE service_request_id=?",
                     "DELETE FROM service_request_history WHERE service_request_id=?",
                     "DELETE FROM service_requests WHERE id=? AND device_id=? AND issue_description=?",
                     "DELETE FROM devices WHERE id=? AND serial_number=?")) {
@@ -88,5 +89,21 @@ class SprintIntegrationTest {
         assertThrows(IllegalArgumentException.class, () -> service.pay(id, owner, UserRole.USER, null));
         assertThrows(IllegalArgumentException.class, () -> app.updateWork(tech, id, "TAMAMLANDI", null, null, null, "90"));
         assertThrows(IllegalArgumentException.class, () -> app.updateWork(tech, id, "TAMAMLANDI", null, null, null, null));
+    }
+
+    @Test void diagnosesRespectOwnershipAndTerminalState() throws Exception {
+        var service = new com.ekip.servis.service.ComponentDiagnosisService(app,
+                new JdbcComponentDiagnosisDao(), new com.ekip.servis.service.PaymentService(new JdbcPaymentDao()));
+        var input = List.of(new com.ekip.servis.service.ComponentDiagnosisService.Change(
+                "RAM", "HIGH", "Test", "INSPECTION"));
+        assertThrows(NoSuchElementException.class, () -> service.read(id, -1, UserRole.USER));
+        assertThrows(NoSuchElementException.class, () -> service.save(id, -1, UserRole.TECHNICIAN, input));
+        assertThrows(SecurityException.class, () -> service.save(id, owner, UserRole.USER, input));
+        service.save(id, tech, UserRole.TECHNICIAN, input);
+        for (String status : List.of("İNCELEMEDE","ONARIMDA","TAMAMLANDI"))
+            app.updateWork(tech, id, status, null, null, null, "32");
+        assertFalse(service.read(id, tech, UserRole.TECHNICIAN).editable());
+        assertThrows(SecurityException.class, () -> service.save(id, tech, UserRole.TECHNICIAN, input));
+        assertEquals(1, service.read(id, owner, UserRole.USER).diagnoses().size());
     }
 }

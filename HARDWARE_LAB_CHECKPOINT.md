@@ -8,3 +8,5 @@ Dal feature/hardware-lab. Taban 2f3a2ce, etiket v2.0-immersive-service-center.
 - 2. Temsili bilgisayarın 21 grubu, kaplama ve elektronik ayrıntıları ile 24 kanatlı fan hazır. HardwarePart modül derlemesi başarılı. Sahne incelemesi entegrasyondan sonra.
 
 - 3. Viewer, OrbitControls, kademeli hareket, X-Ray, odak ve arıza modülleri derlendi. API ve görsel entegrasyon sırada.
+
+- 4. 003-component-diagnoses iki kez uygulandı. WAR Tomcat’e dağıtıldı. Maven 11/11 geçti. GET ve PUT gerçek oturum, iki bileşen, güncelleme, doğrulama, yetki ve temizlik kontrolü başarılı.

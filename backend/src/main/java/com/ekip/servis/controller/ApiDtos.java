@@ -48,3 +48,4 @@ record PaymentInput(String amount) {
     }
 }
 record PaymentResponse(Payment payment, String technicianName) {}
+record ComponentDiagnosisResponse(java.util.List<ComponentDiagnosis> diagnoses, boolean editable) {}

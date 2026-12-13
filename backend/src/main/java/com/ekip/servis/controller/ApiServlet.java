@@ -4,7 +4,8 @@ import com.ekip.servis.dao.jdbc.*;
 import com.ekip.servis.model.*;
 import com.ekip.servis.service.ServiceApp;
 import com.ekip.servis.service.PaymentService;
-import com.google.gson.Gson;
+import com.ekip.servis.service.ComponentDiagnosisService;
+import com.google.gson.*;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
@@ -15,6 +16,8 @@ import java.util.Optional;
 public class ApiServlet extends HttpServlet {
     private final ServiceApp app = new ServiceApp(new JdbcUserDao(), new JdbcDeviceDao(), new JdbcServiceRequestDao());
     private final PaymentService payments = new PaymentService(new JdbcPaymentDao());
+    private final ComponentDiagnosisService diagnoses =
+            new ComponentDiagnosisService(app, new JdbcComponentDiagnosisDao(), payments);
     private final Gson gson = new Gson();
 
     @Override
@@ -24,6 +27,11 @@ public class ApiServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        handle(req, res);
+    }
+
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse res) throws IOException {
         handle(req, res);
     }
 
@@ -65,6 +73,14 @@ public class ApiServlet extends HttpServlet {
         }
         long id = (Long) session.getAttribute("userId");
         UserRole role = UserRole.valueOf((String) session.getAttribute("role"));
+        boolean put = "PUT".equals(req.getMethod());
+        if (path.matches("/requests/[0-9]+/diagnoses") && (put || "GET".equals(req.getMethod()))) {
+            long key = Long.parseLong(path.split("/")[2]);
+            res.setHeader("Cache-Control", "no-store");
+            var result = put ? diagnoses.save(key, id, role, diagnosisInput(req)) : diagnoses.read(key, id, role);
+            return new ComponentDiagnosisResponse(result.diagnoses(), result.editable());
+        }
+        if (put) throw new NoSuchElementException("API adresi bulunamadı.");
         if (path.matches("/requests/[0-9]+/payment")) {
             long key = Long.parseLong(path.split("/")[2]);
             ServiceRequest request = app.request(key, id, role);
@@ -103,6 +119,29 @@ public class ApiServlet extends HttpServlet {
         }
         res.setStatus(404);
         return new Message("API adresi bulunamadı.");
+    }
+
+    private java.util.List<ComponentDiagnosisService.Change> diagnosisInput(HttpServletRequest req) throws IOException {
+        req.setCharacterEncoding("UTF-8");
+        var invalid = new IllegalArgumentException("Geçerli bir diagnoses dizisi gönderin.");
+        try {
+            JsonElement body = gson.fromJson(req.getReader(), JsonElement.class);
+            if (body == null || !body.isJsonObject()) throw invalid;
+            var rows = body.getAsJsonObject().get("diagnoses");
+            if (rows == null || !rows.isJsonArray()) throw invalid;
+            var changes = new java.util.ArrayList<ComponentDiagnosisService.Change>();
+            for (var row : rows.getAsJsonArray()) {
+                if (!row.isJsonObject()) throw invalid;
+                for (String key : java.util.List.of("component","severity","diagnosisNote","repairAction")) {
+                    var field = row.getAsJsonObject().get(key);
+                    if (field == null || !field.isJsonPrimitive() || !field.getAsJsonPrimitive().isString()) throw invalid;
+                }
+                changes.add(gson.fromJson(row, ComponentDiagnosisService.Change.class));
+            }
+            return changes;
+        } catch (JsonParseException ex) {
+            throw invalid;
+        }
     }
 
     private <T> T body(HttpServletRequest req, Class<T> type) throws IOException {
