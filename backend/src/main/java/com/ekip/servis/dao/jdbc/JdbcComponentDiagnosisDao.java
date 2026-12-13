@@ -16,7 +16,11 @@ public final class JdbcComponentDiagnosisDao implements ComponentDiagnosisDao {
     }
 
     private List<ComponentDiagnosis> read(Connection c, long requestId) throws SQLException {
-        try (var query = c.prepareStatement("SELECT * FROM component_diagnoses WHERE service_request_id=? ORDER BY id")) {
+        try (var query = c.prepareStatement("""
+                SELECT *, UNIX_TIMESTAMP(created_at)*1000 AS created_ms,
+                       UNIX_TIMESTAMP(updated_at)*1000 AS updated_ms
+                FROM component_diagnoses WHERE service_request_id=? ORDER BY id
+                """)) {
             query.setLong(1, requestId);
             List<ComponentDiagnosis> result = new ArrayList<>();
             try (var row = query.executeQuery()) {
@@ -25,8 +29,8 @@ public final class JdbcComponentDiagnosisDao implements ComponentDiagnosisDao {
                             HardwareComponent.valueOf(row.getString("component")),
                             DiagnosisSeverity.valueOf(row.getString("severity")), row.getString("diagnosis_note"),
                             RepairAction.valueOf(row.getString("repair_action")), row.getLong("diagnosed_by"),
-                            row.getTimestamp("created_at").toInstant().toString(),
-                            row.getTimestamp("updated_at").toInstant().toString()));
+                            java.time.Instant.ofEpochMilli(row.getLong("created_ms")).toString(),
+                            java.time.Instant.ofEpochMilli(row.getLong("updated_ms")).toString()));
                 }
             }
             return result;

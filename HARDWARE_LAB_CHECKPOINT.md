@@ -12,3 +12,5 @@ Dal feature/hardware-lab. Taban 2f3a2ce, etiket v2.0-immersive-service-center.
 - 4. 003-component-diagnoses iki kez uygulandı. WAR Tomcat’e dağıtıldı. Maven 11/11 geçti. GET ve PUT gerçek oturum, iki bileşen, güncelleme, doğrulama, yetki ve temizlik kontrolü başarılı.
 
 - 5. Ortak dialog ve tespit paneli bağlandı. Geçici kayıtla Edge teknisyen RAM + SSD yazma, müşteri yenileme, iki renkli etiket ve salt okunur odak testi başarılı. Geçici veri temizlendi. Zaman dilimi görsel kontrolde tekrar sınanacak.
+
+- 5a. MySQL TIMESTAMP okuması Unix milisaniyesine çevrildi. Taze API tespitinin sunucu zamanı ile farkı 30 saniyeden az. Geçici satırlar temizlendi.
