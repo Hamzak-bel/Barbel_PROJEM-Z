@@ -53,7 +53,7 @@ public final class ServiceRequest {
     }
 
     private static String optional(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
+        return value == null ? null : value.trim();
     }
 
     private static BigDecimal nonNegative(BigDecimal value, String label) {

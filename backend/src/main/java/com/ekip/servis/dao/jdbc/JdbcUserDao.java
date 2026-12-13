@@ -15,6 +15,18 @@ import java.util.Optional;
 
 public final class JdbcUserDao implements UserDao {
     @Override
+    public Optional<User> findById(long id) throws SQLException, IOException {
+        String sql = "SELECT id,full_name,email,role,active FROM users WHERE id=?";
+        try (Connection connection = DatabaseConnection.open();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next() ? Optional.of(toUser(row)) : Optional.empty();
+            }
+        }
+    }
+
+    @Override
     public Optional<Credentials> findCredentialsByEmail(String email) throws SQLException, IOException {
         String sql = "SELECT id,full_name,email,password_hash,role,active FROM users WHERE email=?";
         try (Connection connection = DatabaseConnection.open(); PreparedStatement statement = connection.prepareStatement(sql)) {

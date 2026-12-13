@@ -40,7 +40,7 @@ class DomainModelTest {
         assertEquals(new BigDecimal("450.00"), request.getFinalCost());
         assertThrows(IllegalArgumentException.class, () -> request.updateWork(RequestStatus.ATANDI, null, null, null, null));
         assertEquals(RequestStatus.TAMAMLANDI, request.getStatus());
-        assertThrows(IllegalArgumentException.class, () -> request.updateWork(RequestStatus.ONARILAMADI, "Yeni teşhis", "Yeni not", null, new BigDecimal("-1")));
+        assertThrows(IllegalArgumentException.class, () -> request.updateWork(RequestStatus.TAMAMLANDI, "Yeni teşhis", "Yeni not", null, new BigDecimal("-1")));
         assertEquals(RequestStatus.TAMAMLANDI, request.getStatus());
         assertEquals("Bağlantı yenilendi", request.getRepairNotes());
     }

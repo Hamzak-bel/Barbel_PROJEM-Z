@@ -55,6 +55,13 @@ class JdbcDaoReadIntegrationTest {
         assertTrue(demoRequests.stream().allMatch(request -> request.getTechnician().getId().equals(technician.getId())));
 
         ServiceRequest sample = demoRequests.get(0);
+        var app = new com.ekip.servis.service.ServiceApp(users, devices, requests);
+        assertInstanceOf(Customer.class, users.findById(customer.getId()).orElseThrow());
+        assertEquals(customerRequests.size(), app.requests(customer.getId(), customer.getRole()).size());
+        assertEquals(sample.getStatus(), app.request(sample.getId(), technician.getId(), technician.getRole()).getStatus());
+        assertThrows(SecurityException.class, () -> app.addRequest(customer.getId(), -1, "Test"));
+        assertThrows(IllegalArgumentException.class, () -> app.updateWork(technician.getId(), sample.getId(),
+                sample.getStatus().name(), null, null, "-1", null));
         assertEquals(sample.getId(), requests.findByIdForCustomer(sample.getId(), customer.getId()).orElseThrow().getId());
         assertEquals(sample.getId(), requests.findByIdForTechnician(sample.getId(), technician.getId()).orElseThrow().getId());
         assertTrue(requests.findByTechnicianId(technician.getId()).stream()

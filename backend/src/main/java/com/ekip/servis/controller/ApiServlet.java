@@ -1,6 +1,6 @@
 package com.ekip.servis.controller;
 
-import com.ekip.servis.service.ServiceApp;
+import com.ekip.servis.service.LegacyService;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,7 +11,7 @@ import java.util.*;
 
 @WebServlet("/api/*")
 public class ApiServlet extends HttpServlet {
-    private final ServiceApp app=new ServiceApp();
+    private final LegacyService app=new LegacyService();
     private final Gson gson=new Gson();
     private static final Type BODY_TYPE=new TypeToken<Map<String,Object>>(){}.getType();
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res)throws IOException{handle(req,res);}

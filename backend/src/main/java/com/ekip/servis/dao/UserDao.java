@@ -9,6 +9,7 @@ import java.util.Optional;
 
 /** Persistence operations required for users and technician assignment. */
 public interface UserDao {
+    Optional<User> findById(long id) throws SQLException, IOException;
     Optional<Credentials> findCredentialsByEmail(String email) throws SQLException, IOException;
     Optional<Technician> findFirstActiveTechnician() throws SQLException, IOException;
 

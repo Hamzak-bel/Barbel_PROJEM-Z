@@ -1,45 +1,96 @@
 package com.ekip.servis.service;
 
-import com.ekip.servis.dao.ServiceRepository;
-import com.ekip.servis.model.RequestStatus;
+import com.ekip.servis.dao.*;
+import com.ekip.servis.model.*;
 import com.ekip.servis.util.PasswordHasher;
-
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.*;
 
-public class ServiceApp {
-    private final ServiceRepository repository = new ServiceRepository();
-    public Map<String,Object> login(String email,String password)throws Exception{
-        if(email==null||password==null)throw new IllegalArgumentException("E-posta ve parola gerekli.");
-        Map<String,Object> user=repository.findUser(email.trim().toLowerCase(Locale.ROOT));
-        if(user==null||!Boolean.TRUE.equals(user.get("active"))||!PasswordHasher.verify(password,(String)user.get("passwordHash")))throw new SecurityException("E-posta veya parola hatalı.");
-        user.remove("passwordHash");user.remove("active");return user;
+public final class ServiceApp {
+    private final UserDao users;
+    private final DeviceDao devices;
+    private final ServiceRequestDao requests;
+
+    public ServiceApp(UserDao users, DeviceDao devices, ServiceRequestDao requests) {
+        this.users = Objects.requireNonNull(users);
+        this.devices = Objects.requireNonNull(devices);
+        this.requests = Objects.requireNonNull(requests);
     }
-    public List<Map<String,Object>> devices(long owner)throws Exception{return repository.devices(owner);}
-    public long addDevice(long owner,Map<String,Object> body)throws Exception{
-        String type=text(body,"deviceType"),brand=text(body,"brand"),model=text(body,"model"),serial=text(body,"serialNumber");
-        return repository.createDevice(owner,type,brand,model,serial);
+
+    public User login(String email, String password) throws SQLException, IOException {
+        if (email == null || password == null)
+            throw new IllegalArgumentException("E-posta ve parola gerekli.");
+        var credentials = users.findCredentialsByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .orElseThrow(() -> new SecurityException("E-posta veya parola hatalı."));
+        if (!credentials.user().isActive() || !PasswordHasher.verify(password, credentials.passwordHash()))
+            throw new SecurityException("E-posta veya parola hatalı.");
+        return credentials.user();
     }
-    public long addRequest(long owner,Map<String,Object> body)throws Exception{
-        long device=number(body,"deviceId");String issue=text(body,"issueDescription");
-        if(!repository.ownsDevice(device,owner))throw new SecurityException("Bu cihaz için işlem yapma yetkiniz yok.");
-        return repository.createRequest(device,repository.demoTechnicianId(),issue);
+
+    public List<Device> devices(long owner) throws SQLException, IOException {
+        return devices.findByOwnerId(owner);
     }
-    public List<Map<String,Object>> requests(long id,boolean technician)throws Exception{return repository.requests(id,technician);}
-    public Map<String,Object> request(long requestId,long id,boolean technician)throws Exception{
-        Map<String,Object> result=repository.request(requestId,id,technician);if(result==null)throw new NoSuchElementException("Servis talebi bulunamadı.");return result;
+
+    public long addDevice(long owner, String type, String brand, String model, String serial)
+            throws SQLException, IOException {
+        if (!(users.findById(owner).orElse(null) instanceof Customer customer))
+            throw new SecurityException("Bu işlem kullanıcı rolü gerektiriyor.");
+        Device device = new Device(null, customer, required(type, "deviceType"), required(brand, "brand"),
+                required(model, "model"), required(serial, "serialNumber"), null);
+        return devices.create(device).getId();
     }
-    public Map<String,Object> updateWork(long technician,long requestId,Map<String,Object> body)throws Exception{
-        Map<String,Object> current=request(requestId,technician,true);
-        RequestStatus before=RequestStatus.valueOf((String)current.get("status"));RequestStatus next=parseStatus(text(body,"status"));
-        if(before!=next&&!before.canTransitionTo(next))throw new IllegalArgumentException("Bu durum geçişine izin verilmiyor.");
-        BigDecimal estimate=money(body.get("estimatedCost")),finalCost=money(body.get("finalCost"));
-        repository.updateWork(requestId,technician,next.name(),optional(body,"diagnosis"),optional(body,"repairNotes"),estimate,finalCost);
-        return request(requestId,technician,true);
+
+    public long addRequest(long owner, long deviceId, String description) throws SQLException, IOException {
+        String issue = required(description, "issueDescription");
+        Device device = devices.findOwnedById(deviceId, owner)
+                .orElseThrow(() -> new SecurityException("Bu cihaz için işlem yapma yetkiniz yok."));
+        Technician tech = users.findFirstActiveTechnician()
+                .orElseThrow(() -> new IllegalStateException("Demo technician is not configured"));
+        ServiceRequest request = new ServiceRequest(null, device, tech, issue, RequestStatus.ATANDI,
+                null, null, null, null, null, null);
+        return requests.create(request).getId();
     }
-    private static String text(Map<String,Object>b,String k){String v=optional(b,k);if(v==null||v.isBlank())throw new IllegalArgumentException(k+" alanı gerekli.");return v.trim();}
-    private static String optional(Map<String,Object>b,String k){Object v=b.get(k);return v==null?null:String.valueOf(v).trim();}
-    private static RequestStatus parseStatus(String value){return "INCELEMEDE".equals(value)?RequestStatus.İNCELEMEDE:RequestStatus.valueOf(value);}
-    private static long number(Map<String,Object>b,String k){try{Object value=b.get(k);return value instanceof Number n?n.longValue():Long.parseLong(String.valueOf(value));}catch(Exception e){throw new IllegalArgumentException(k+" geçerli değil.");}}
-    private static BigDecimal money(Object value){if(value==null||String.valueOf(value).isBlank())return null;try{BigDecimal n=new BigDecimal(String.valueOf(value));if(n.signum()<0)throw new NumberFormatException();return n;}catch(NumberFormatException ex){throw new IllegalArgumentException("Maliyet sıfır veya daha büyük olmalı.");}}
+
+    public List<ServiceRequest> requests(long userId, UserRole role) throws SQLException, IOException {
+        return switch (role) {
+            case TECHNICIAN -> requests.findByTechnicianId(userId);
+            case USER -> requests.findByCustomerId(userId);
+        };
+    }
+
+    public ServiceRequest request(long id, long userId, UserRole role) throws SQLException, IOException {
+        var result = switch (role) {
+            case TECHNICIAN -> requests.findByIdForTechnician(id, userId);
+            case USER -> requests.findByIdForCustomer(id, userId);
+        };
+        return result.orElseThrow(() -> new NoSuchElementException("Servis talebi bulunamadı."));
+    }
+
+    public ServiceRequest updateWork(long technician, long id, String status, String diagnosis,
+                                     String notes, String estimate, String total) throws SQLException, IOException {
+        ServiceRequest current = request(id, technician, UserRole.TECHNICIAN);
+        String value = required(status, "status");
+        RequestStatus next = "INCELEMEDE".equals(value) ? RequestStatus.İNCELEMEDE : RequestStatus.valueOf(value);
+        current.updateWork(next, diagnosis, notes, money(estimate), money(total));
+        if (!requests.updateWork(current)) throw new NoSuchElementException("Servis talebi bulunamadı.");
+        return request(id, technician, UserRole.TECHNICIAN);
+    }
+
+    private static String required(String value, String key) {
+        if (value == null || value.isBlank()) throw new IllegalArgumentException(key + " alanı gerekli.");
+        return value.trim();
+    }
+
+    private static BigDecimal money(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            BigDecimal amount = new BigDecimal(value);
+            if (amount.signum() >= 0) return amount;
+        } catch (NumberFormatException ignored) {
+            // The existing API uses the same message for malformed and negative amounts.
+        }
+        throw new IllegalArgumentException("Maliyet sıfır veya daha büyük olmalı.");
+    }
 }
