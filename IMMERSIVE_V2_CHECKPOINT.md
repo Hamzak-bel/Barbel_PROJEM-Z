@@ -16,3 +16,5 @@ Dal feature/immersive-login-v2. Başlangıç 0240495, geri dönüş etiketi v1.0
 - 6. Kamera odağı, tekerlekle yakınlaştırma ve 380 ms sonra panelde render duraklatma eklendi. Edge ile fare seçimi, klavye rol kilidi, mini harita hareketi, panelde durma ve Esc kontrol edildi.
 
 - 7. Üretimde three-core, three-renderer ve WorkshopScene ayrı yükleniyor. Preview gerçek girişte 0, keşifte 3 modül indirdi. Vite 500 kB uyarısı artık yok.
+
+- 8. Her iki rol, misafir, API regresyonu, production build, Vite preview, WebGL fallback, mobil ve konsol kontrolleri tamamlandı. Yazma yapılmadı. Sınırlar IMMERSIVE_V2_REPORT.md içinde. Sonraki adım manuel inceleme, merge yok.
