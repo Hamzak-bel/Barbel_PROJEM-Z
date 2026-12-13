@@ -4,3 +4,5 @@ Dal feature/immersive-login. Başlangıç b68caf6, geri dönüş etiketi v2.0-pr
 
 
 - 1. Yedekler doğrulandı. three 0.187.0 ve @react-three/fiber 9.8.2 sabitlendi. Önceki React 19.3.1 kilidi değişmedi. Vite build geçti. Sırada atölye var.
+
+- 2. Geometri, oda, ekranlar ve istasyonlar hazır. WorkshopEnvironment modül derlemesi geçti. Görsel test entegrasyon sonrası.
