@@ -47,30 +47,37 @@ function Workspace({ item, device, status, technician, data, setData, onSaved, s
   const records = data.diagnoses;
   const editable = technician && data.editable;
   const supported = !device || isLaptop(device.deviceType);
-  const [selected,setSelected] = useState(records[0]?.component || 'DISPLAY');
+  // Customers opening a real diagnosis see the first modelled faulty part on its own.
+  const shown = records.find(row=>row.component!=='OTHER');
+  const isolateFirst = !technician && supported && !!shown;
+  const [selected,setSelected] = useState((isolateFirst ? shown : records[0])?.component || 'DISPLAY');
   const [drafts,setDrafts] = useState({});
   const [notice,setNotice] = useState('');
   const [error,setError] = useState('');
   const [flat,setFlat] = useState(!supported || matchMedia('(max-width: 700px)').matches);
   const savingRef = useRef(false);
-  const controller = useViewer(records.length>0);
+  const controller = useViewer(isolateFirst ? 'isolate' : records.length>0 ? 'fault' : 'normal');
   const current = records.find(row=>row.component===selected);
   const light = document.documentElement.dataset.theme === 'light';
   function choose(id) {
     setSelected(id);
-    if (id==='OTHER' && controller.mode==='focus') controller.change('normal',0);
+    if (id==='OTHER' && ['focus','isolate'].includes(controller.mode)) controller.change('normal',0);
   }
-  function focus(record) {
+  function focus(record, keep) {
     if (!record) return;
     choose(record.component);
     if (supported && record.component!=='OTHER') {
       setFlat(false);
-      controller.change('focus');
+      if (!keep) controller.change('focus');
     }
   }
   function step(direction) {
-    const index = records.indexOf(current);
-    focus(records[(Math.max(index,0)+direction+records.length)%records.length]);
+    // Stepping inside the single-part view keeps it (modelled parts only); the camera re-frames the next part.
+    const keep = controller.mode==='isolate';
+    const list = keep ? records.filter(row=>row.component!=='OTHER') : records;
+    if (!list.length) return;
+    const index = list.indexOf(current);
+    focus(list[(Math.max(index,0)+direction+list.length)%list.length], keep);
   }
   function edit(change) {
     const next={...drafts};
@@ -124,7 +131,7 @@ function Workspace({ item, device, status, technician, data, setData, onSaved, s
           {records.length>1 && <button onClick={()=>step(1)}>Sonraki arıza</button>}
         </>}
       </div>
-      {!flat && supported ? <Viewer {...{selected,choose,records,controller,light}} /> :
+      {!flat && supported ? <Viewer {...{selected,choose,records,controller,light,step}} request={!!item} /> :
         <div className="lab-flat">
           <h2>{supported?'Bileşen listesi':'Bu cihaz türü için 3D model bulunmuyor.'}</h2>
           {records.map(row=><button key={row.id} onClick={()=>choose(row.component)}>
