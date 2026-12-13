@@ -5,11 +5,17 @@ function distance(x, z, item) {
 }
 
 export function accessible(x,z) {
-  return Math.abs(x) <= 5.24 && Math.abs(z) <= 3.82 && furniture.every(item => distance(x,z,item) >= .64);
+  return Math.abs(x) <= 7.15 && Math.abs(z) <= 4.95 && furniture.every(item => distance(x,z,item) >= .64);
 }
 
 export function nearby({x,z}) {
-  return stations.find(item => distance(x,z,item) <= 1.48);
+  let near;
+  let best = 1.52;
+  for (const item of stations) {
+    const gap = distance(x,z,item);
+    if (gap < best) { near = item; best = gap; }
+  }
+  return near;
 }
 
 export function advance(robot, keys, delta) {

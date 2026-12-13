@@ -1,3 +1,4 @@
+import ServiceCenter, { supportsWorkshop, useMedia } from './immersive/ServiceCenter.jsx';
 import { History, PaymentPanel } from './components/RequestActivity.jsx';
 import { Feedback, Form, Skeleton } from './components/Feedback.jsx';
 import StatusDonut from './components/StatusDonut.jsx';
@@ -40,6 +41,21 @@ function storedTheme() {
 export default function App() {
   const [theme, setTheme] = useState(storedTheme);
   const [user, setUser] = useState(null);
+  const mobile = useMedia('(max-width: 760px), (pointer: coarse)');
+  const [workshop,setWorkshop] = useState(false);
+  const [panel,setPanel] = useState(null);
+  const changePanel = useCallback(station => {
+    setSelected(null);
+    setError('');
+    setNotice('');
+    setPanel(station);
+  }, []);
+  const leaveWorkshop = useCallback(() => {
+    setWorkshop(false);
+    setPanel(null);
+    setSelected(null);
+  }, []);
+  useEffect(() => { if (mobile && workshop) leaveWorkshop(); }, [mobile,workshop,leaveWorkshop]);
   const [view, setView] = useState('devices');
   const [devices, setDevices] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -101,7 +117,7 @@ export default function App() {
   };
 
   const logout = () => run(async () => {
-    await apiRequest('/auth/logout', { method: 'POST' }); setReady(false); setUser(null); setRequests([]); setDevices([]); setSelected(null);
+    await apiRequest('/auth/logout', { method: 'POST' }); leaveWorkshop(); setReady(false); setUser(null); setRequests([]); setDevices([]); setSelected(null);
   });
 
   const addDevice = (event) => {
@@ -134,6 +150,18 @@ export default function App() {
   if (!user) return <ImmersiveLogin onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} />;
 
   const technician = user.role === 'TECHNICIAN';
+  const deviceProps = { onAdd:addDevice, onRequest:addRequest, busy, pendingForm };
+  const detail = selected && <RequestDetail notify={setNotice} item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />;
+  if (workshop && !mobile) return <ServiceCenter user={user} logout={logout} exit={leaveWorkshop}
+    theme={theme} toggle={toggleTheme} panel={panel} onPanel={changePanel} busy={busy} error={error}>
+    <Feedback error={error} notice={notice} dismiss={setNotice} />
+    {panel && <div hidden={Boolean(selected)}>
+      <StationContent key={panel.id} station={panel.id} devices={devices} requests={requests}
+        technician={technician} onSelect={setSelected} deviceProps={deviceProps} />
+    </div>}
+    {detail}
+  </ServiceCenter>;
+
   const page = selected
     ? { title: technician ? 'Servis talebini güncelle' : 'Servis talebi detayı', description: technician ? 'Arıza tespitini, yapılan işlemi ve güncel servis durumunu kaydedin.' : 'Servis sürecini, teknisyen notlarını ve maliyet bilgilerini inceleyin.' }
     : technician
@@ -155,15 +183,21 @@ export default function App() {
         <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" aria-label="Oturumu kapat" onClick={logout}><Icon name="logout" /> <span>Oturumu kapat</span></button></div>
       </aside>
       <main className="main-panel" id="top">
-        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" disabled={busy} aria-busy={busy} onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
+        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions">
+          {!mobile && !selected && <button className="button workshop-start" disabled={busy || !ready}
+            onClick={() => {
+              if (!supportsWorkshop()) return setError('WebGL 2 kullanılamıyor. Klasik görünüm açık.');
+              setError(''); setWorkshop(true);
+            }}>3D Atölye Modu</button>}
+          <ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" disabled={busy} aria-busy={busy} onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
         <div className="content" key={selected?.id ?? view}>
           <div className="page-heading"><div><h1>{page.title}</h1><p className="muted">{page.description}</p></div></div>
           <Feedback error={error} notice={notice} dismiss={setNotice} />
           {!ready && !error && <Skeleton devices={view === 'devices'} />}
           {ready && <>
-          {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} pendingForm={pendingForm} />}
+          {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} {...deviceProps} />}
           {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} />}
-          {selected && <RequestDetail notify={setNotice} item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />}
+          {detail}
           </>}
         </div>
       </main>

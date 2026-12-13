@@ -93,3 +93,42 @@
   .scene-bar, .scene-tips { padding-block: 6px; gap: 5px; }
   .key-guide, .scene-hint { padding: 5px 12px; }
 }
+.station-stage { height: 100%; }
+.scene-bar small { display: block; color: #8addeb; font-size: 12px; letter-spacing: .04em; }
+.topbar .workshop-start { background: var(--color-cyan-soft); color: var(--color-cyan); border: 1px solid currentColor; }
+.station-overlay {
+  position: absolute;
+  inset: 0;
+  background: #05102185;
+  overflow: auto;
+  padding: 5vh 4vw;
+}
+.app-frame.station-panel {
+  display: block;
+  width: min(1240px,100%);
+  margin: auto;
+  padding: 24px;
+  min-height: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  animation: workshop-in 320ms var(--ease);
+}
+.station-panel > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.station-panel h1 { margin: 0; font-size: 24px; }
+.station-devices { display: grid; grid-template-columns: repeat(auto-fit,minmax(245px,1fr)); gap: 12px; margin-bottom: 18px; }
+.station-devices h2 { grid-column: 1/-1; }
+.station-devices button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.station-devices button[aria-pressed=true], .station-devices button:hover { border-color: var(--color-cyan); }
+.station-devices small { display: block; color: var(--color-muted); margin-top: 6px; }
+@media (max-width: 1050px) { .topbar .breadcrumb, .topbar .breadcrumb-sep { display: none; } }

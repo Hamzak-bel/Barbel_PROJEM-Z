@@ -6,3 +6,5 @@ Dal feature/immersive-login-v2. Başlangıç 0240495, geri dönüş etiketi v1.0
 - 1. Yerel V1 ve GitHub 0240495 üzerinde eşleşti. Açıklamalı etiket gönderildi, ayrı dal açıldı. Önceki yedekler korunuyor.
 
 - 2. İstasyon izinleri ve ortak React içerikleri hazır. Ödeme ve geçmiş bileşenleri doğrulandı. Vite build geçti. Etkileşim testleri bağlantı sonrası.
+
+- 3. Auth ve misafir ServiceCenter üzerinde birleşti. Klasik → 3D → E ile servis kabul → klasik dönüş gerçek müşteri oturumunda ve build doğrulandı.

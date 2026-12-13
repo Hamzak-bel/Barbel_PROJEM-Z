@@ -3,11 +3,12 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import WorkshopEnvironment from './WorkshopEnvironment.jsx';
 import ServiceRobot from './ServiceRobot.jsx';
+import { stations, canOpen } from './stations.js';
 import { advance, nearby } from './movement.js';
 
 const directions = new Set(['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
 
-function Simulation({ active, reduced, onHint, interact, fail }) {
+function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId }) {
   const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
   const keys = useRef(new Set());
   const current = useRef(null);
@@ -16,7 +17,7 @@ function Simulation({ active, reduced, onHint, interact, fail }) {
   const { gl, clock, camera, size } = useThree();
 
   useEffect(() => {
-    camera.zoom = Math.min(size.width/14.7, size.height/12.2);
+    camera.zoom = Math.min(size.width/18.6, size.height/13.9);
     camera.updateProjectionMatrix();
   }, [camera,size.width,size.height]);
 
@@ -59,7 +60,7 @@ function Simulation({ active, reduced, onHint, interact, fail }) {
     const station = nearby(r);
     if (current.current !== station) {
       current.current = station;
-      onHint(station?.action || '');
+      onHint(station);
     }
     const target = focus.current;
     const blend = 1-Math.exp(-5*delta);
@@ -76,6 +77,20 @@ function Simulation({ active, reduced, onHint, interact, fail }) {
   return <>
     <color attach="background" args={['#080f1c']} />
     <WorkshopEnvironment reduced={reduced} scan={scan} />
+    {stations.map(station => {
+      const {id,x,z,w,d} = station;
+      const allowed = canOpen(station,user);
+      return <group key={id} position={[x,0,z]}>
+        <mesh position={[0,1,0]} onPointerOver={e => { e.stopPropagation(); onHover(station); }}
+          onPointerOut={() => onHover(null)} onClick={e => { e.stopPropagation(); interact(id); }}>
+          <boxGeometry args={[w,2,d]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+        <mesh position={[0,.04,0]}>
+          <boxGeometry args={[w+.18,.05,d+.18]} />
+          <meshBasicMaterial color={!allowed ? '#506079' : activeId===id ? '#81fcda' : '#31899d'} />
+        </mesh>
+      </group>;
+    })}
     <ServiceRobot robot={robot} reduced={reduced} />
   </>;
 }
