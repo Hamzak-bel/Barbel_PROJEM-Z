@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Vector3 } from 'three';
+import WorkshopEnvironment from './WorkshopEnvironment.jsx';
+import ServiceRobot from './ServiceRobot.jsx';
+import { advance, nearby } from './movement.js';
+
+const directions = new Set(['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
+
+function Simulation({ active, reduced, onHint, interact, fail }) {
+  const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
+  const keys = useRef(new Set());
+  const current = useRef(null);
+  const scan = useRef(-Infinity);
+  const focus = useRef(new Vector3(0,1.36,0));
+  const { gl, clock, camera, size } = useThree();
+
+  useEffect(() => {
+    camera.zoom = Math.min(size.width/14.7, size.height/11.35);
+    camera.updateProjectionMatrix();
+  }, [camera,size.width,size.height]);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.addEventListener('webglcontextlost', fail);
+    return () => canvas.removeEventListener('webglcontextlost', fail);
+  }, [gl,fail]);
+
+  useEffect(() => {
+    if (!active) return;
+    const held = keys.current;
+    const clear = () => held.clear();
+    function down(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (directions.has(event.code)) {
+        event.preventDefault();
+        held.add(event.code);
+      } else if (event.code === 'KeyE' && !event.repeat && current.current) {
+        if (current.current.id === 'bench') scan.current = clock.elapsedTime;
+        interact(current.current.id);
+      }
+    }
+    const up = event => held.delete(event.code);
+    window.addEventListener('keydown',down);
+    window.addEventListener('keyup',up);
+    window.addEventListener('blur',clear);
+    return () => {
+      clear();
+      window.removeEventListener('keydown',down);
+      window.removeEventListener('keyup',up);
+      window.removeEventListener('blur',clear);
+    };
+  }, [active,clock,interact]);
+
+  useFrame(({pointer},delta) => {
+    if (!active) return;
+    const r = robot.current;
+    advance(r,keys.current,delta);
+    const station = nearby(r);
+    if (current.current !== station) {
+      current.current = station;
+      onHint(station?.action || '');
+    }
+    const target = focus.current;
+    const blend = 1-Math.exp(-5*delta);
+    target.x += (r.x*.26-target.x)*blend;
+    target.z += (r.z*.22-target.z)*blend;
+    const x = 1.5 + target.x + (reduced ? 0 : pointer.x*.68);
+    const y = 10.8 + (reduced ? 0 : pointer.y*.45);
+    camera.position.x += (x-camera.position.x)*blend;
+    camera.position.y += (y-camera.position.y)*blend;
+    camera.position.z = 14+target.z;
+    camera.lookAt(target);
+  }, -1);
+
+  return <>
+    <color attach="background" args={['#080f1c']} />
+    <WorkshopEnvironment reduced={reduced} scan={scan} />
+    <ServiceRobot robot={robot} reduced={reduced} />
+  </>;
+}
+
+export default function WorkshopScene({ paused, ...props }) {
+  const [visible,setVisible] = useState(!document.hidden);
+  useEffect(() => {
+    const update = () => setVisible(!document.hidden);
+    document.addEventListener('visibilitychange',update);
+    return () => document.removeEventListener('visibilitychange',update);
+  }, []);
+  const active = visible && !paused;
+  return <Canvas orthographic camera={{position:[1.5,10.8,14],zoom:70,near:.1,far:65}}
+    dpr={[1,1.5]} frameloop={active ? 'always' : 'never'} gl={{antialias:true,alpha:false}}>
+    <Simulation active={active} {...props} />
+  </Canvas>;
+}
