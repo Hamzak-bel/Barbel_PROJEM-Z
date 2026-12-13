@@ -1,3 +1,4 @@
+import IndustrialDetails from './IndustrialDetails.jsx';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace } from 'three';
@@ -20,6 +21,7 @@ const room = assembly(box => {
   }
   box(0,3.98,-5.5,16,.16,.36,steel,.04);
   box(0,3.24,-5.33,5.3,1,.22,ink,.09);
+  box(-5.4,3.18,-3.64,3.14,.58,.21,ink,.04);
   // Anti-static worktop, drawers and instrument stands.
   box(0,.8,-3.36,2.18,.48,.13,ink,.04);
   box(0,1.12,-4.05,4.6,.16,1.65,shell,.05);
@@ -41,7 +43,7 @@ const room = assembly(box => {
   }
 
   for(const {x,z,w,d,id} of stations) {
-    if(id==='bench') continue;
+    if(id==='bench' || id==='devices') continue;
     box(x,.1,z,w,.2,d,ink,.06);
     box(x,.64,z,w*.9,1.04,d*.86,steel,.08);
     box(x,1.18,z,w,.13,d,shell,.05);
@@ -82,9 +84,9 @@ function Sign({ text, position, width, color = cyan }) {
   </mesh>;
 }
 
-export default function WorkshopEnvironment({ reduced, scan }) {
+export default function WorkshopEnvironment({ reduced }) {
   const pulses = useRef();
-  const scanner = useRef();
+  const lights = useRef();
   const screens = useRef();
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -92,23 +94,23 @@ export default function WorkshopEnvironment({ reduced, scan }) {
       ring.material.opacity = reduced ? .8 : .68 + .24*Math.sin(t*2.6);
     });
     screens.current.position.y = reduced ? 1.9 : 1.88 + .13*Math.sin(t*2);
-    const age = t - scan.current;
-    scanner.current.visible = age < 1.6;
-    scanner.current.position.y = reduced ? 1.7 : 1.32 + .68*Math.sin(Math.min(1,age/1.6)*Math.PI);
+    lights.current.position.x = reduced ? 0 : .28*Math.sin(t*1.6);
   });
   return <>
     <hemisphereLight args={['#e8f7ff','#586e9c',1.65]} />
     <directionalLight position={[4,9,5]} intensity={2.1} />
     <pointLight position={[-2,3,-2]} color={cyan} intensity={12} distance={6} />
+    <IndustrialDetails />
     <mesh geometry={room}><meshStandardMaterial vertexColors roughness={.68} metalness={.17} /></mesh>
     <mesh geometry={lighting}><meshBasicMaterial vertexColors toneMapped={false} /></mesh>
     <Sign text="SERVİS MASASI" position={[0,3.24,-5.19]} width={4.9} />
+    <Sign text="GİRİŞ" position={[-7, .14, 5.32]} width={1.5} />
     <Sign text="ONARIM" position={[0,.79,-3.26]} width={1.84} />
     {furniture.map(({x,z,w,d}) => <mesh key={x} position={[x,.008,z]} rotation={[-Math.PI/2,0,0]} scale={[w*.66,d*.75,1]}>
       <circleGeometry args={[1,32]} /><meshBasicMaterial color="#030d1c" transparent opacity={.45} />
     </mesh>)}
     {stations.filter(s => s.id !== 'bench').map(({id,x,z,w,name}) =>
-      <Sign key={id} text={name.toLocaleUpperCase('tr-TR')} position={[x,1.62,z+.13]} width={w*.94} color={x<0 ? mint : cyan} />)}
+      <Sign key={id} text={name.toLocaleUpperCase('tr-TR')} position={id==='devices' ? [x,3.18,-3.51] : [x,1.62,z+.13]} width={w*.94} color={x<0 ? mint : cyan} />)}
     <group ref={pulses}>
       {stations.map(({id,x,z,d}) => <mesh key={id} position={[x,.025,z+(z>2?-1:1)*(d/2+.83)]} rotation={[-Math.PI/2,0,0]}>
         <ringGeometry args={[.63,.67,48]} /><meshBasicMaterial color={id==='login'?mint:cyan} transparent />
@@ -117,8 +119,10 @@ export default function WorkshopEnvironment({ reduced, scan }) {
     <group ref={screens}>{sides.map(x => <mesh key={x} position={[x,0,-4.52]}>
       <boxGeometry args={[1.22,.035,.02]} /><meshBasicMaterial color={mint} />
     </mesh>)}</group>
-    <mesh ref={scanner} visible={false} position={[.94,1.4,-3.88]}>
-      <boxGeometry args={[1.26,.055,.34]} /><meshBasicMaterial color={mint} />
-    </mesh>
+    <group ref={lights}>
+      {[[-5.7,.835],[4.6,4.27],[5.7,.645]].map(([x,z]) => <mesh key={x} position={[x,.77,z]}>
+        <boxGeometry args={[.26,.07,.02]} /><meshBasicMaterial color={mint} />
+      </mesh>)}
+    </group>
   </>;
 }

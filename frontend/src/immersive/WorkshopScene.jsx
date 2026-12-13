@@ -12,9 +12,8 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
   const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
   const keys = useRef(new Set());
   const current = useRef(null);
-  const scan = useRef(-Infinity);
   const focus = useRef(new Vector3(0,2.06,0));
-  const { gl, clock, camera, size } = useThree();
+  const { gl, camera, size } = useThree();
 
   useEffect(() => {
     camera.zoom = Math.min(size.width/18.6, size.height/13.9);
@@ -37,7 +36,6 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
         event.preventDefault();
         held.add(event.code);
       } else if (event.code === 'KeyE' && !event.repeat && current.current) {
-        if (current.current.id === 'bench') scan.current = clock.elapsedTime;
         interact(current.current.id);
       }
     }
@@ -51,7 +49,7 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
       window.removeEventListener('keyup',up);
       window.removeEventListener('blur',clear);
     };
-  }, [active,clock,interact]);
+  }, [active,interact]);
 
   useFrame(({pointer},delta) => {
     if (!active) return;
@@ -76,14 +74,14 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
 
   return <>
     <color attach="background" args={['#080f1c']} />
-    <WorkshopEnvironment reduced={reduced} scan={scan} />
+    <WorkshopEnvironment reduced={reduced} />
     {stations.map(station => {
       const {id,x,z,w,d} = station;
       const allowed = canOpen(station,user);
       return <group key={id} position={[x,0,z]}>
-        <mesh position={[0,1,0]} onPointerOver={e => { e.stopPropagation(); onHover(station); }}
+        <mesh position={[0,1.4,0]} onPointerOver={e => { e.stopPropagation(); onHover(station); }}
           onPointerOut={() => onHover(null)} onClick={e => { e.stopPropagation(); interact(id); }}>
-          <boxGeometry args={[w,2,d]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          <boxGeometry args={[w,2.8,d]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
         <mesh position={[0,.04,0]}>
           <boxGeometry args={[w+.18,.05,d+.18]} />
