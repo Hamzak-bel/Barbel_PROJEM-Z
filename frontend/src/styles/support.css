@@ -1,0 +1,85 @@
+/* Barbel Robot support head (bottom right) and its support window. */
+.support-assistant { --support-tint: #36d9f5; --support-glow: #36d9f566; position: fixed; right: 18px; bottom: 18px; z-index: 30; display: grid; justify-items: end; gap: 10px; pointer-events: none; }
+.support-assistant.support-user { --support-tint: #4ff0b4; --support-glow: #4ff0b466; }
+.support-assistant.support-technician { --support-tint: #b79bff; --support-glow: #b79bff66; }
+.support-assistant > * { pointer-events: auto; }
+
+.support-trigger { display: grid; width: 60px; height: 60px; place-items: center; padding: 0; border: 1px solid color-mix(in srgb, var(--support-tint) 45%, #243142); border-radius: 22px; background: radial-gradient(circle at 50% 35%, #183049, #0b1422); box-shadow: 0 10px 26px #00000059, 0 0 0 0 var(--support-glow); cursor: pointer; animation: support-glow 3.6s ease-in-out infinite; transition: transform 200ms var(--ease), border-color 200ms; }
+.support-trigger:hover { transform: translateY(-2px) scale(1.04); border-color: var(--support-tint); }
+.support-trigger:focus-visible { outline: 2px solid var(--support-tint); outline-offset: 3px; }
+.support-head { width: 46px; height: 46px; overflow: visible; animation: support-tilt 7s ease-in-out infinite; transform-origin: 50% 80%; }
+.support-shell { fill: #e9f2f8; stroke: #12293b; stroke-width: 2.5; }
+.support-ear { fill: #5f7f96; stroke: #12293b; stroke-width: 2.5; }
+.support-visor { fill: #0b1b2b; }
+.support-eyes { transition: transform 140ms ease-out; }
+.support-eyes rect { fill: var(--support-tint); transform-box: fill-box; transform-origin: center; animation: support-blink 5.5s infinite; }
+.support-antenna { stroke: #12293b; stroke-width: 3; stroke-linecap: round; }
+.support-antenna-tip { fill: var(--support-tint); animation: support-pulse 2s ease-in-out infinite; }
+.support-technician .support-antenna-tip { fill: #fbbf24; }
+.support-mouth { stroke: #5f7f96; stroke-width: 2.5; stroke-linecap: round; }
+
+.support-panel { width: min(360px, calc(100vw - 36px)); max-height: min(560px, calc(100dvh - 110px)); display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; border: 1px solid color-mix(in srgb, var(--support-tint) 35%, #243142); border-radius: 18px; background: #0e1724f7; color: #e8f0f6; box-shadow: 0 22px 60px #0008; transform-origin: 100% 100%; animation: support-open 240ms var(--ease) both; backdrop-filter: blur(10px); }
+.support-panel[data-minimized] { max-height: none; }
+.support-top { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 14px; border-bottom: 1px solid #ffffff14; }
+.support-top h2 { flex: 1; margin: 0; font-size: 15px; letter-spacing: .08em; font-weight: 800; outline: none; }
+.support-top h2 span { margin-left: 4px; color: var(--support-tint); letter-spacing: .02em; font-weight: 700; }
+.support-icon { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid #ffffff1c; border-radius: 9px; background: transparent; color: #c4d3df; cursor: pointer; }
+.support-icon:hover { border-color: var(--support-tint); color: #fff; }
+.support-icon:focus-visible { outline: 2px solid var(--support-tint); outline-offset: 1px; }
+.support-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.support-icon[aria-pressed='false'] { color: #8a9bab; }
+.support-body { overflow-y: auto; padding: 14px 16px 16px; overscroll-behavior: contain; }
+.support-body h3 { margin: 16px 0 8px; color: #9fb1c2; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.support-greeting { margin: 0; padding: 11px 13px; border-radius: 4px 14px 14px 14px; background: #182434; font-size: 13.5px; line-height: 1.5; animation: support-bubble 320ms var(--ease) both; }
+.support-greeting small { display: block; margin-top: 5px; color: #9fb1c2; font-size: 12px; }
+.support-contact { display: grid; gap: 6px; margin: 0; }
+.support-contact div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: #ffffff08; font-size: 13px; }
+.support-contact dt { color: #9fb1c2; }
+.support-contact dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.support-contact a { color: var(--support-tint); font-weight: 600; }
+.support-contact em { color: #fbbf24; font-style: normal; font-size: 12px; }
+.support-tip { margin: 0; color: #cfdbe5; font-size: 13px; line-height: 1.5; }
+.support-faq { display: grid; gap: 6px; }
+.support-faq details { border: 1px solid #ffffff12; border-radius: 10px; background: #ffffff05; }
+.support-faq summary { padding: 9px 11px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.support-faq summary:focus-visible { outline: 2px solid var(--support-tint); outline-offset: -2px; border-radius: 10px; }
+.support-faq p { margin: 0; padding: 0 11px 10px; color: #c4d3df; font-size: 12.5px; line-height: 1.5; }
+
+:root[data-theme='light'] .support-trigger { border-color: color-mix(in srgb, var(--support-tint) 55%, #c8d6df); background: radial-gradient(circle at 50% 35%, #ffffff, #e5eef5); box-shadow: 0 10px 24px #0b31581f; }
+:root[data-theme='light'] .support-assistant { --support-tint: #087f8c; --support-glow: #087f8c40; }
+:root[data-theme='light'] .support-assistant.support-user { --support-tint: #187345; --support-glow: #18734540; }
+:root[data-theme='light'] .support-assistant.support-technician { --support-tint: #6137ad; --support-glow: #6137ad40; }
+:root[data-theme='light'] .support-eyes rect { fill: color-mix(in srgb, var(--support-tint) 50%, #5ef2ff); }
+:root[data-theme='light'] .support-panel { background: #fffffff7; color: #10233a; box-shadow: 0 22px 50px #0b315833; }
+:root[data-theme='light'] .support-top { border-color: #10233a14; }
+:root[data-theme='light'] .support-icon { border-color: #10233a1f; color: #34495f; }
+:root[data-theme='light'] .support-icon:hover { color: #10233a; }
+:root[data-theme='light'] .support-greeting { background: #eef4f8; }
+:root[data-theme='light'] :is(.support-greeting small, .support-body h3, .support-contact dt) { color: #526579; }
+:root[data-theme='light'] .support-contact div, :root[data-theme='light'] .support-faq details { border-color: #10233a14; background: #f6f9fb; }
+:root[data-theme='light'] :is(.support-tip, .support-faq p) { color: #34495f; }
+:root[data-theme='light'] .support-contact em { color: #a15c00; }
+
+/* Keep the last controls of scrolling pages reachable above the head. */
+.main-panel .content { padding-bottom: 88px; }
+
+@keyframes support-glow { 50% { box-shadow: 0 10px 26px #00000059, 0 0 22px 2px var(--support-glow); } }
+@keyframes support-tilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg) translateY(-1px); } 60% { transform: rotate(3deg); } }
+@keyframes support-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes support-pulse { 50% { opacity: .45; } }
+@keyframes support-open { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes support-bubble { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 560px) {
+  .support-assistant { right: 12px; bottom: 12px; }
+  .support-trigger { width: 48px; height: 48px; border-radius: 17px; }
+  .support-head { width: 36px; height: 36px; }
+  .support-panel { width: calc(100vw - 24px); max-height: calc(100dvh - 90px); }
+}
+/* Below 1050px the sign-in card can be taller than the screen; leave room for the head under its last button. */
+@media (max-width: 1050px) {
+  .login-screen .login-panel-wrap { padding-bottom: 88px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-trigger, .support-head, .support-eyes rect, .support-antenna-tip, .support-panel, .support-greeting { animation: none !important; }
+}
