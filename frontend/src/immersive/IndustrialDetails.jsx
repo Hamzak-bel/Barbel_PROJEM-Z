@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { CatmullRomCurve3, Object3D, Vector3 } from 'three';
-import { assembly } from './assembly.js';
+import { assembly, daylight } from './assembly.js';
 
 const steel = '#7893a8', ink = '#0b1828', trim = '#244765', cyan = '#59e1f4';
 const sides = [-1,1];
@@ -83,12 +83,12 @@ const accents = assembly(box => {
   for(let i=0;i<16;i++) box(4.18+i*.16,2.31,-4.68,.08,.16+.41*Math.abs(Math.sin(i*.61)),.025,i%3?cyan:'#99f0bc');
 });
 
-function Cable({ shift }) {
+function Cable({ shift, day }) {
   const path = useMemo(() => new CatmullRomCurve3([
     new Vector3(shift,1.51,-4.53), new Vector3(shift+.18,1.3,-4.38),
     new Vector3(shift+.42,1.28,-3.89), new Vector3(shift+.1,1.3,-3.67),
   ]),[shift]);
-  return <mesh><tubeGeometry args={[path,18,.032,6,false]} /><meshStandardMaterial roughness={.96} color="#081422" /></mesh>;
+  return <mesh><tubeGeometry args={[path,18,.032,6,false]} /><meshStandardMaterial roughness={.96} color={day ? '#3b5168' : '#081422'} /></mesh>;
 }
 
 function SafetyStripes() {
@@ -108,15 +108,17 @@ function SafetyStripes() {
   </instancedMesh>;
 }
 
-export default function IndustrialDetails() {
+export default function IndustrialDetails({ day }) {
   return <>
-    <mesh geometry={structure}><meshStandardMaterial vertexColors roughness={.43} metalness={.46} /></mesh>
+    <mesh geometry={day ? daylight(structure,.5) : structure}>
+      <meshStandardMaterial vertexColors roughness={day ? .62 : .43} metalness={day ? .2 : .46} />
+    </mesh>
     <mesh geometry={accents}><meshBasicMaterial vertexColors /></mesh>
     <mesh position={[-5.4,1.57,-3.436]}>
       <boxGeometry args={[3,2.66,.032]} />
       <meshPhysicalMaterial transparent opacity={.24} color="#70def4" roughness={.14} clearcoat={.8} depthWrite={false} />
     </mesh>
-    <Cable shift={1.47} /><Cable shift={-1.9} />
+    <Cable shift={1.47} day={day} /><Cable shift={-1.9} day={day} />
     <SafetyStripes />
   </>;
 }

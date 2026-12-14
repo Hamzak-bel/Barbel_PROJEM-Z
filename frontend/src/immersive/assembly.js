@@ -20,3 +20,17 @@ export function assembly(draw) {
   draw(box);
   return mergeGeometries(parts);
 }
+
+// Daylight variant of a baked geometry: the dark night palette is mixed toward a pale
+// workshop grey so the room reads as lit by daylight, not just brighter navy.
+const day = new WeakMap();
+export function daylight(geometry, amount = .58, toward = '#eef3f7') {
+  if (day.has(geometry)) return day.get(geometry);
+  const copy = geometry.clone();
+  const colors = copy.attributes.color.array;
+  const target = new Color(toward), c = new Color();
+  for (let i = 0; i < colors.length; i += 3) c.fromArray(colors, i).lerp(target, amount).toArray(colors, i);
+  copy.attributes.color.needsUpdate = true;
+  day.set(geometry, copy);
+  return copy;
+}

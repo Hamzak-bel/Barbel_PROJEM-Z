@@ -2,7 +2,7 @@ import IndustrialDetails from './IndustrialDetails.jsx';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { assembly } from './assembly.js';
+import { assembly, daylight } from './assembly.js';
 import { furniture, stations } from './world.js';
 
 const ink = '#101c2d', steel = '#47647c', shell = '#a7bdcc', blue = '#233953';
@@ -63,20 +63,40 @@ const lighting = assembly(box => {
   }
 });
 
-function Sign({ text, position, width, color = cyan }) {
+function Sign({ text, position, width, color = cyan, logo = false }) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
     canvas.height = 192;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 134px Arial';
-    ctx.fillText(text,512,144,970);
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
+    function draw(mark) {
+      ctx.clearRect(0,0,1024,192);
+      ctx.fillStyle = color;
+      ctx.font = 'bold 134px Arial';
+      if (!mark) {
+        ctx.textAlign = 'center';
+        ctx.fillText(text,512,144,970);
+      } else {
+        // Brand sign: logo mark in front of the word, centred as one group.
+        const size = 172, gap = 30, room = 970-size-gap;
+        const word = Math.min(room, ctx.measureText(text).width);
+        const left = (1024-size-gap-word)/2;
+        ctx.drawImage(mark,left,10,size,size);
+        ctx.textAlign = 'left';
+        ctx.fillText(text,left+size+gap,144,room);
+      }
+      map.needsUpdate = true;
+    }
+    draw(null);
+    if (logo) {
+      const image = new Image();
+      image.onload = () => draw(image);
+      image.src = '/images/logo-mark.png';
+    }
     return map;
-  }, [text,color]);
+  }, [text,color,logo]);
   useEffect(() => () => texture.dispose(), [texture]);
   return <mesh position={position}>
     <planeGeometry args={[width,width*192/1024]} />
@@ -84,7 +104,17 @@ function Sign({ text, position, width, color = cyan }) {
   </mesh>;
 }
 
-export default function WorkshopEnvironment({ reduced }) {
+// Night keeps the premium dark look; day lifts the palette and lighting and swaps the
+// neon sign colours for darker tones that stay readable on pale walls.
+const moods = {
+  night: { sky:'#e8f7ff', ground:'#586e9c', hemi:1.65, sun:2.1, sunColor:'#ffffff', glow:12, shadow:.45,
+    sign:cyan, accent:mint },
+  day: { sky:'#ffffff', ground:'#b9c7d4', hemi:2.2, sun:2.8, sunColor:'#fff4e2', glow:4, shadow:.16,
+    sign:'#0a6f86', accent:'#3d7d2a' },
+};
+
+export default function WorkshopEnvironment({ reduced, day = false }) {
+  const mood = moods[day ? 'day' : 'night'];
   const pulses = useRef();
   const lights = useRef();
   const screens = useRef();
@@ -97,20 +127,22 @@ export default function WorkshopEnvironment({ reduced }) {
     lights.current.position.x = reduced ? 0 : .28*Math.sin(t*1.6);
   });
   return <>
-    <hemisphereLight args={['#e8f7ff','#586e9c',1.65]} />
-    <directionalLight position={[4,9,5]} intensity={2.1} />
-    <pointLight position={[-2,3,-2]} color={cyan} intensity={12} distance={6} />
-    <IndustrialDetails />
-    <mesh geometry={room}><meshStandardMaterial vertexColors roughness={.68} metalness={.17} /></mesh>
+    <hemisphereLight args={[mood.sky,mood.ground,mood.hemi]} />
+    <directionalLight position={[4,9,5]} intensity={mood.sun} color={mood.sunColor} />
+    <pointLight position={[-2,3,-2]} color={cyan} intensity={mood.glow} distance={6} />
+    <IndustrialDetails day={day} />
+    <mesh geometry={day ? daylight(room,.5) : room}>
+      <meshStandardMaterial vertexColors roughness={day ? .82 : .68} metalness={day ? .06 : .17} />
+    </mesh>
     <mesh geometry={lighting}><meshBasicMaterial vertexColors toneMapped={false} /></mesh>
-    <Sign text="SERVİS MASASI" position={[0,3.24,-5.19]} width={4.9} />
-    <Sign text="GİRİŞ" position={[-7, .14, 5.32]} width={1.5} />
-    <Sign text="ONARIM" position={[0,.79,-3.26]} width={1.84} />
+    <Sign text="BARBEL" logo position={[0,3.24,-5.19]} width={4.9} color={day ? '#123a5c' : cyan} />
+    <Sign text="GİRİŞ" position={[-7, .14, 5.32]} width={1.5} color={mood.sign} />
+    <Sign text="ONARIM" position={[0,.79,-3.26]} width={1.84} color={mood.sign} />
     {furniture.map(({x,z,w,d}) => <mesh key={x} position={[x,.008,z]} rotation={[-Math.PI/2,0,0]} scale={[w*.66,d*.75,1]}>
-      <circleGeometry args={[1,32]} /><meshBasicMaterial color="#030d1c" transparent opacity={.45} />
+      <circleGeometry args={[1,32]} /><meshBasicMaterial color="#030d1c" transparent opacity={mood.shadow} />
     </mesh>)}
     {stations.filter(s => s.id !== 'bench').map(({id,x,z,w,name}) =>
-      <Sign key={id} text={name.toLocaleUpperCase('tr-TR')} position={id==='devices' ? [x,3.18,-3.51] : [x,1.62,z+.13]} width={w*.94} color={x<0 ? mint : cyan} />)}
+      <Sign key={id} text={name.toLocaleUpperCase('tr-TR')} position={id==='devices' ? [x,3.18,-3.51] : [x,1.62,z+.13]} width={w*.94} color={x<0 ? mood.accent : mood.sign} />)}
     <group ref={pulses}>
       {stations.map(({id,x,z,d}) => <mesh key={id} position={[x,.025,z+(z>2?-1:1)*(d/2+.83)]} rotation={[-Math.PI/2,0,0]}>
         <ringGeometry args={[.63,.67,48]} /><meshBasicMaterial color={id==='login'?mint:cyan} transparent />

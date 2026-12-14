@@ -2,6 +2,7 @@ import { LabDialog } from '../hardware/LabDialog.jsx';
 import StationMap from './StationMap.jsx';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 import { stations, canOpen } from './stations.js';
 
 const WorkshopScene = lazy(() => import('./WorkshopScene.jsx'));
@@ -71,14 +72,15 @@ export default function ServiceCenter({ devices, requests, statuses, user, login
       <div className="scene-canvas" style={{cursor:hover && canOpen(hover,user) ? 'pointer' : 'default'}}>
       <SceneBoundary fail={login || exit}>
         <Suspense fallback={<p className="scene-load" role="status">Atölye hazırlanıyor…</p>}>
-          <WorkshopScene marker={marker} paused={lab || Boolean(panel)} panel={panel} reduced={reduced} interact={interact}
+          <WorkshopScene marker={marker} paused={lab || Boolean(panel)} panel={panel} reduced={reduced} interact={interact} day={theme === 'light'}
             onHint={setNear} onHover={setHover} activeId={active?.id} user={user} fail={login || exit} />
         </Suspense>
       </SceneBoundary>
       </div>
       <StationMap marker={marker} user={user} active={active} interact={interact} onHover={setHover} />
       <header className="scene-bar">
-        <strong>{user ? user.name : 'Servis Masası'}<small>{user ? user.role === 'USER' ? 'Müşteri' : 'Teknisyen' : 'Ziyaretçi'}</small></strong>
+        <span className="scene-brand"><BrandLogo size={30} />BARBEL</span>
+        <strong>{user ? user.name : 'Atölye'}<small>{user ? user.role === 'USER' ? 'Müşteri' : 'Teknisyen' : 'Ziyaretçi'}</small></strong>
         {user?.role==='TECHNICIAN' && <button className="button exit queue" onClick={()=>onPanel(stations.find(s=>s.id==='bench'))}>Servis kuyruğu</button>}
         <ThemeToggle theme={theme} onToggle={toggle} />
         <button className="button exit" disabled={busy} onClick={exit}>{user ? 'Klasik Görünüme Dön' : 'Keşiften Çık'}</button>

@@ -8,7 +8,7 @@ import { advance, nearby } from './movement.js';
 
 const directions = new Set(['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
 
-function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker, panel }) {
+function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker, panel, day }) {
   const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
   const keys = useRef(new Set());
   const current = useRef(null);
@@ -97,8 +97,8 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
   }, -1);
 
   return <>
-    <color attach="background" args={['#080f1c']} />
-    <WorkshopEnvironment reduced={reduced} />
+    <color attach="background" args={[day ? '#dbe6ee' : '#080f1c']} />
+    <WorkshopEnvironment reduced={reduced} day={day} />
     {stations.map(station => {
       const {id,x,z,w,d} = station;
       const allowed = canOpen(station,user);

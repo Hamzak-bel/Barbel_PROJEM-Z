@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import LoginPage from '../pages/LoginPage.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import RobotPortrait from './RobotPortrait.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 import ServiceCenter, { supportsWorkshop, useMedia } from './ServiceCenter.jsx';
 import '../styles/immersive-login.css';
 
@@ -28,7 +29,7 @@ export default function ImmersiveLogin(props) {
     <section>
       <div className="workshop-copy">
         <p className="workshop-eyebrow">ETKİLEŞİMLİ ATÖLYE</p>
-        <h1>Servis <span>Masası</span></h1>
+        <h1 className="intro-brand"><BrandLogo size={112} />BARBEL</h1>
         <p>Servis robotunun kontrolünü al, onarım masasını keşfet veya doğrudan hesabına giriş yap.</p>
         <div className="workshop-actions">
           <button className="button primary explore" onClick={explore}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" /></svg>Atölyeyi Keşfet</button>
