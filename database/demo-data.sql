@@ -1,4 +1,4 @@
--- Servis Masası presentation demo records.
+-- BARBEL presentation demo records.
 -- Safe to re-run: device serials are unique and request inserts are checked against
 -- the matching demo device, technician and complete issue description.
 -- Does not create accounts, delete rows, change the schema or include credentials.
@@ -157,3 +157,105 @@ SELECT d.id, t.id, 'Cihaz açıldıktan kısa süre sonra kapanıyor; fan sesi n
 FROM devices d JOIN users t ON t.email = 'teknisyen@servis.local' AND t.role = 'TECHNICIAN'
 WHERE d.serial_number = 'DEMO-SM-2026-002'
   AND NOT EXISTS (SELECT 1 FROM service_requests r WHERE r.device_id=d.id AND r.technician_id=t.id AND r.issue_description='Cihaz açıldıktan kısa süre sonra kapanıyor; fan sesi normalden yüksek geliyor.');
+
+-- ---------------------------------------------------------------------------------------
+-- Hardware Lab demo: 4 laptops, each with one open request and 2-3 component diagnoses.
+-- Serials use the separate DEMO-LAB-2026- prefix so the 10 DEMO-SM devices / 12 requests
+-- checked by backend/scripts/api-regression.mjs stay unchanged.
+-- Re-runnable: devices by serial, requests by device + issue text, diagnoses by the
+-- (request, component) unique key are only inserted when missing. Nothing is updated.
+-- ---------------------------------------------------------------------------------------
+INSERT INTO devices (owner_user_id, device_type, brand, model, serial_number)
+SELECT u.id, 'Dizüstü bilgisayar', 'Dell', 'Latitude 5420', 'DEMO-LAB-2026-001'
+FROM users u
+WHERE u.email = 'kullanici@servis.local' AND u.role = 'USER'
+  AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.serial_number = 'DEMO-LAB-2026-001');
+
+INSERT INTO devices (owner_user_id, device_type, brand, model, serial_number)
+SELECT u.id, 'Dizüstü bilgisayar', 'HP', 'EliteBook 840 G8', 'DEMO-LAB-2026-002'
+FROM users u
+WHERE u.email = 'kullanici@servis.local' AND u.role = 'USER'
+  AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.serial_number = 'DEMO-LAB-2026-002');
+
+INSERT INTO devices (owner_user_id, device_type, brand, model, serial_number)
+SELECT u.id, 'Dizüstü bilgisayar', 'MSI', 'Modern 15', 'DEMO-LAB-2026-003'
+FROM users u
+WHERE u.email = 'kullanici@servis.local' AND u.role = 'USER'
+  AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.serial_number = 'DEMO-LAB-2026-003');
+
+INSERT INTO devices (owner_user_id, device_type, brand, model, serial_number)
+SELECT u.id, 'Dizüstü bilgisayar', 'Lenovo', 'IdeaPad 5 15', 'DEMO-LAB-2026-004'
+FROM users u
+WHERE u.email = 'kullanici@servis.local' AND u.role = 'USER'
+  AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.serial_number = 'DEMO-LAB-2026-004');
+
+INSERT INTO service_requests (device_id, technician_id, issue_description, status, diagnosis, estimated_cost)
+SELECT d.id, t.id, 'Ekran açılıp kapanırken menteşe tarafından çıtırtı geliyor ve ekran açısını tutmuyor; klavyede bazı tuşlar zor basıyor.', 'İNCELEMEDE',
+       'Sol menteşede gevşeme ve klavyede tuş aşınması tespit edildi; touchpad tıklaması kontrol ediliyor.', 2750.00
+FROM devices d JOIN users t ON t.email = 'teknisyen@servis.local' AND t.role = 'TECHNICIAN'
+WHERE d.serial_number = 'DEMO-LAB-2026-001'
+  AND NOT EXISTS (SELECT 1 FROM service_requests r WHERE r.device_id=d.id AND r.technician_id=t.id AND r.issue_description='Ekran açılıp kapanırken menteşe tarafından çıtırtı geliyor ve ekran açısını tutmuyor; klavyede bazı tuşlar zor basıyor.');
+
+INSERT INTO service_requests (device_id, technician_id, issue_description, status, diagnosis, repair_notes, estimated_cost)
+SELECT d.id, t.id, 'Fan sürekli yüksek sesle çalışıyor; bataryası eskiden yarım gün giderken artık iki saat dayanıyor.', 'ONARIMDA',
+       'Fan yatağında ses ve soğutucuda toz birikimi görüldü; batarya kapasitesi düşük ölçüldü.',
+       'Soğutma bakımı sürüyor; yeni batarya temin edildi, takılması bekleniyor.', 3400.00
+FROM devices d JOIN users t ON t.email = 'teknisyen@servis.local' AND t.role = 'TECHNICIAN'
+WHERE d.serial_number = 'DEMO-LAB-2026-002'
+  AND NOT EXISTS (SELECT 1 FROM service_requests r WHERE r.device_id=d.id AND r.technician_id=t.id AND r.issue_description='Fan sürekli yüksek sesle çalışıyor; bataryası eskiden yarım gün giderken artık iki saat dayanıyor.');
+
+INSERT INTO service_requests (device_id, technician_id, issue_description, status, diagnosis, estimated_cost)
+SELECT d.id, t.id, 'Rastgele mavi ekran hatası alınıyor, büyük dosya kopyalarken cihaz donuyor; Wi-Fi bağlantısı zaman zaman kopuyor.', 'İNCELEMEDE',
+       'Bellek testinde hata ve SSD sağlık uyarısı bulundu; Wi-Fi anten bağlantısı kontrol ediliyor.', 4100.00
+FROM devices d JOIN users t ON t.email = 'teknisyen@servis.local' AND t.role = 'TECHNICIAN'
+WHERE d.serial_number = 'DEMO-LAB-2026-003'
+  AND NOT EXISTS (SELECT 1 FROM service_requests r WHERE r.device_id=d.id AND r.technician_id=t.id AND r.issue_description='Rastgele mavi ekran hatası alınıyor, büyük dosya kopyalarken cihaz donuyor; Wi-Fi bağlantısı zaman zaman kopuyor.');
+
+INSERT INTO service_requests (device_id, technician_id, issue_description, status, diagnosis, estimated_cost)
+SELECT d.id, t.id, 'Şarj kablosu hareket edince şarj kesiliyor; ekranda kalıcı dikey bir çizgi oluştu.', 'İNCELEMEDE',
+       'Güç soketinde gevşeme ve ekran panelinde kalıcı çizgi tespit edildi.', 5200.00
+FROM devices d JOIN users t ON t.email = 'teknisyen@servis.local' AND t.role = 'TECHNICIAN'
+WHERE d.serial_number = 'DEMO-LAB-2026-004'
+  AND NOT EXISTS (SELECT 1 FROM service_requests r WHERE r.device_id=d.id AND r.technician_id=t.id AND r.issue_description='Şarj kablosu hareket edince şarj kesiliyor; ekranda kalıcı dikey bir çizgi oluştu.');
+
+-- Component diagnoses shown by the Hardware Lab (fault focus / single-part view).
+SET @demo_tech = (SELECT id FROM users WHERE email = 'teknisyen@servis.local' AND role = 'TECHNICIAN');
+SET @lab1 = (SELECT r.id FROM service_requests r JOIN devices d ON d.id = r.device_id
+  WHERE d.serial_number = 'DEMO-LAB-2026-001' AND r.technician_id = @demo_tech
+    AND r.issue_description = 'Ekran açılıp kapanırken menteşe tarafından çıtırtı geliyor ve ekran açısını tutmuyor; klavyede bazı tuşlar zor basıyor.' ORDER BY r.id LIMIT 1);
+SET @lab2 = (SELECT r.id FROM service_requests r JOIN devices d ON d.id = r.device_id
+  WHERE d.serial_number = 'DEMO-LAB-2026-002' AND r.technician_id = @demo_tech
+    AND r.issue_description = 'Fan sürekli yüksek sesle çalışıyor; bataryası eskiden yarım gün giderken artık iki saat dayanıyor.' ORDER BY r.id LIMIT 1);
+SET @lab3 = (SELECT r.id FROM service_requests r JOIN devices d ON d.id = r.device_id
+  WHERE d.serial_number = 'DEMO-LAB-2026-003' AND r.technician_id = @demo_tech
+    AND r.issue_description = 'Rastgele mavi ekran hatası alınıyor, büyük dosya kopyalarken cihaz donuyor; Wi-Fi bağlantısı zaman zaman kopuyor.' ORDER BY r.id LIMIT 1);
+SET @lab4 = (SELECT r.id FROM service_requests r JOIN devices d ON d.id = r.device_id
+  WHERE d.serial_number = 'DEMO-LAB-2026-004' AND r.technician_id = @demo_tech
+    AND r.issue_description = 'Şarj kablosu hareket edince şarj kesiliyor; ekranda kalıcı dikey bir çizgi oluştu.' ORDER BY r.id LIMIT 1);
+
+INSERT INTO component_diagnoses (service_request_id, component, severity, diagnosis_note, repair_action, diagnosed_by)
+SELECT v.request_id, v.component, v.severity, v.note, v.action, @demo_tech
+FROM (
+  SELECT @lab1 AS request_id, 'HINGES' AS component, 'HIGH' AS severity, 'REPAIR' AS action,
+         'Sol menteşe gevşemiş, yuvasında boşluk var; ekran 100 dereceden sonra kendiliğinden geriye düşüyor. Menteşe vidaları ve gövde yuvası onarılacak.' AS note
+  UNION ALL SELECT @lab1, 'KEYBOARD', 'MEDIUM', 'REPLACEMENT',
+         'Klavyede A, S ve boşluk tuşlarında belirgin aşınma; tuş kapakları parlamış, makas mekanizmaları geç geri dönüyor. Klavye modülü değiştirilecek.'
+  UNION ALL SELECT @lab1, 'TOUCHPAD', 'LOW', 'INSPECTION',
+         'Touchpad fiziksel tıklaması zaman zaman algılanmıyor; bağlantı flex kablosu kontrol edilecek.'
+  UNION ALL SELECT @lab2, 'COOLING_SYSTEM', 'HIGH', 'MAINTENANCE',
+         'Fan yatağı düşük devirde bile uğultu yapıyor; soğutucu kanatlarında yoğun toz birikimi var. Temizlik ve termal macun yenileme yapılacak.'
+  UNION ALL SELECT @lab2, 'BATTERY', 'MEDIUM', 'REPLACEMENT',
+         'Batarya sağlığı %58; döngü sayısı 900''ü aşmış ve kapasite tasarım değerinin altında. Batarya değişimi önerildi.'
+  UNION ALL SELECT @lab3, 'RAM', 'HIGH', 'REPAIR',
+         'Bellek testinde ikinci modülde hata; modül yuvasında temassızlık var. Kontaklar temizlenip modül yeniden takılacak, hata sürerse değiştirilecek.'
+  UNION ALL SELECT @lab3, 'SSD', 'MEDIUM', 'REPLACEMENT',
+         'SSD SMART raporunda yeniden atanan blok sayısı artıyor ve yazma hızı düşük. Veri yedeği alınıp SSD değiştirilecek.'
+  UNION ALL SELECT @lab3, 'WIFI_MODULE', 'LOW', 'INSPECTION',
+         'Wi-Fi modülünün anten bağlantısında gevşeklik şüphesi var; sinyal testleri sürüyor.'
+  UNION ALL SELECT @lab4, 'POWER_CONNECTOR', 'HIGH', 'REPAIR',
+         'DC güç soketi gevşek, lehim noktalarında çatlak var; kablo hareketinde şarj kesiliyor. Soket yeniden lehimlenecek.'
+  UNION ALL SELECT @lab4, 'DISPLAY', 'MEDIUM', 'REPLACEMENT',
+         'Ekran panelinde kalıcı dikey çizgi var; harici monitörde görüntü normal, panel kablosu sağlam. Panel değişimi gerekiyor.'
+) v
+WHERE v.request_id IS NOT NULL AND @demo_tech IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM component_diagnoses c WHERE c.service_request_id = v.request_id AND c.component = v.component);

@@ -64,9 +64,69 @@ Ekran görüntüleriyle 360/768/1366 koyu ve 390 açık tema görsel olarak kont
 ## 7. Bilinen eksikler / test edilmeyenler
 - Gerçek veritabanında **arızalı** kayıtla uçtan uca test yapılamadı (DB'de kayıt yok; demo verisini bozmamak için yazılmadı). Arızalı senaryoların tamamı simüle veriyle doğrulandı.
 - Fiziksel mobil cihaz, dokunmatik orbit, gerçek GPU'da FPS.
-- Headless ortamda soğuk başlangıçta (ilk Vite derlemesi + CPU render) kamera yerleşmesi 8 sn'yi aşabildi; uygulama hatası değil, tekrar ölçümde tüm durumlar yerleşti.
+- Headless ortamda soğuk başlangıçta (ilk Vite derlemesi + CPU render) kamera yerleşmesi 8 sn'yi aşabildi. **Düzeltme (son rötuş turu):** bunun bir kısmı gerçek bir hataydı — uzun karelerde kamera hedefe varmadan durabiliyordu; bkz. bölüm 9.2.
 - Etiket yerleşimi metin genişliğini karakter sayısından tahmin eder (DOM ölçümü yok); çok uzun etiketlerde birkaç piksel pay farkı olabilir.
 - Masaüstü giriş öncesi tanıtım ekranı ve robotlu atölye bu düzeltme kapsamında değiştirilmedi.
 
 ## 8. Manuel doğrulama önerisi
 Teknisyen olarak bir laptop talebinde RAM + SSD tespiti kaydedin → müşteri olarak açın → Arıza odağı'nın RAM'e, `›` ile SSD'ye gittiğini; tespiti olmayan başka bir laptop talebinde mesajın göründüğünü kontrol edin.
+
+---
+
+# Son rötuşlar — BARBEL marka, giriş görseli, atölye gündüz modu, demo arıza verisi
+
+Tarih: 2026-12-14 · Dal: `feature/hardware-lab-v2` · Backend kodu, şema, migration'lar, API ve `package.json` değişmedi. Push/merge yapılmadı.
+
+## 9. Kök nedenler ve düzeltmeler
+
+### 9.1 Görsel / marka
+| Sorun | Kök neden | Düzeltme |
+|---|---|---|
+| Giriş görselinin arkasında beyaz panel | `technician-repair.jpeg` beyaz zeminli; arkasındaki aura degradesi açık renkli (`#e6f7ff` merkez) ve görsel `multiply` ile bu açık zemine basılıyordu | `technician-repair-cutout.png`: yalnız kenara bağlı beyaz zemin şeffaflaştırıldı (camgöbeği hologram pusu yarı saydam parıltı olarak kaldı, figür/masa opak). Aura koyu camgöbeği ışık havuzu; görselde rim-light + temas gölgesi. Açık temada da kutu kalmaması için %7 altı alfa sıfırlandı. |
+| Logoların arkasında beyaz kutu | `logo.png` aslında beyaz zeminli JPEG (alfa yok); beyaz karo üstünde gösteriliyordu | `logo-mark.png`: logo kırpıldı, beyaz → alfa dönüşümü (oran korunur). Ortak `BrandLogo` bileşeni; B çevresinde ölçülü `drop-shadow` parıltısı (açık temada yumuşak gölge + hafif mavi hale). `logo.png` orijinal haliyle duruyor (favicon). |
+| "Servis Masası" kalıntıları | Sidebar, giriş öncesi tanıtım başlığı ve 3D atölye tabelası eski adı taşıyordu | Görünen tüm marka alanları **logo + BARBEL**: giriş ekranı, tanıtım ekranı, sidebar (müşteri/teknisyen), üst bar breadcrumb, 3D atölye üst barı, atölye duvar tabelası (logo canvas dokusuna çizilir), makbuz başlığı. Teknik tanımlayıcılar (`servis-masasi-theme` localStorage anahtarı, paket/sınıf adları, endpoint'ler) bilinçli olarak değiştirilmedi. |
+
+### 9.2 Atölye gündüz modu ve Hardware Lab
+| Sorun | Kök neden | Düzeltme |
+|---|---|---|
+| Atölyede gündüz modu çalışmıyor | Tema yalnız HTML arayüzüne uygulanıyordu; `ServiceCenter` temayı 3D sahneye hiç iletmiyordu, sahne renkleri/ışıkları sabit kodluydu, atölye üst bar/harita/ipucu stilleri de sabit koyuydu | `day` bilgisi `WorkshopScene → WorkshopEnvironment / IndustrialDetails`'e iletilir: açık arka plan, güçlü hemisfer + sıcak güneş ışığı, pişmiş vertex renklerinin açık atölye tonuna karıştırılmış kopyası (`daylight()`), koyu tonlu tabela yazıları, hafif zemin gölgeleri. Üst bar, istasyon haritası ve ipuçları için açık tema stilleri. Gece görünümü değişmedi. |
+| Müşteri tek parça sinematiği sürerken "Arıza odağı"na basınca kamera bazen yarı yolda kalıyordu | Uzun bir karede (`dt ≥ 0.32 s`: yavaş GPU, kısılmış sekme) geçiş süresi parçalar hâlâ hareket ederken tükeniyordu; sonraki karede ne hareket ne süre kalmadığı için hedefe tam oturtan son kare hiç çalışmıyordu | Parçalar hareket ettiği sürece geçiş süresi en az 0.32 sn tutulur; son kare her zaman hedefe oturur. 8× CPU yavaşlatmasıyla önce yeniden üretildi (r38 fan: hedef `[-3.85,1.99,-1.14]`, merkez `[-4.28,2.03,-1.27]`), düzeltme sonrası 12/12 doğru. |
+| Teknisyen panelinde "Tespitleri kaydet" butonu form alanıyla üst üste görünüyordu | Yapışkan (sticky) buton devre dışıyken genel `opacity:.5` ile yarı saydam oluyor, altından kayan alanlar içinden görünüyordu; ayrıca genel "meşgul" halkası boş durumda da gösteriliyordu | Buton her durumda opak, altında panel renginde şerit; meşgul halkası yalnız kayıt sürerken (`aria-busy`). |
+
+## 10. Eklenen demo veri (`database/demo-data.sql`)
+Ayrı `DEMO-LAB-2026-` seri öneki: API regresyonunun kontrol ettiği 10 `DEMO-SM` cihaz / 12 talep yapısı aynen korunur. Tekrar çalıştırılabilir: cihaz seri no, talep cihaz+açıklama, tespit (talep, bileşen) ile kontrol edilir; hiçbir kayıt silinmez/güncellenmez.
+
+| Cihaz | Talep durumu | Bileşen tespitleri (seviye · işlem) |
+|---|---|---|
+| Dell Latitude 5420 | İncelemede | Menteşeler (Yüksek · Onarım), Klavye aşınması (Orta · Değişim), Touchpad (Düşük · İnceleme) |
+| HP EliteBook 840 G8 | Onarımda | Soğutma fanı gürültü/toz (Yüksek · Bakım), Batarya %58 (Orta · Değişim) |
+| MSI Modern 15 | İncelemede | RAM temassızlığı (Yüksek · Onarım), SSD sağlık (Orta · Değişim), Wi-Fi modülü (Düşük · İnceleme) |
+| Lenovo IdeaPad 5 15 | İncelemede | Güç soketi gevşek (Yüksek · Onarım), Ekran paneli çizgi (Orta · Değişim) |
+
+Yerel veritabanına uygulandı (2 kez çalıştırıldı): 4 cihaz, 4 talep, 10 tespit eklendi; ikinci çalıştırmada sayılar değişmedi. Veritabanında önceden bulunan 2 tespit kaydına dokunulmadı.
+Aşınma 3D modelde fiziksel çizik olarak çizilmez; doğru bileşen seçilir/odaklanır ve teknisyen açıklaması başlık kutusunda ve inspector'da gösterilir.
+
+## 11. Test sonuçları (gerçek veritabanı, mock yok)
+Headless Edge + CDP, SwiftShader WebGL.
+
+| Kontrol | Sonuç |
+|---|---|
+| Giriş ekranı 390/768/1024/1366/1920 × koyu/açık: logo yüklü, şeffaf, karo yok, marka metni BARBEL, çakışma 0, yatay kaydırma yok, illüstrasyon cut-out (blend: normal) | 10/10 ✅ |
+| Tanıtım ekranı koyu/açık: logo + BARBEL | 2/2 ✅ |
+| Müşteri ve teknisyen paneli 5 genişlik × 2 tema: sidebar logo + BARBEL, breadcrumb (≥1051 px), çakışma 0, "Servis Masası" metni 0 | 20/20 ✅ |
+| Atölye (ziyaretçi + müşteri) gece → gündüz → gece: ortalama parlaklık 39 → 210 → 39, sahne anında değişiyor; üst bar logo + BARBEL | ✅ |
+| Hardware Lab yeni 4 laptop, teknisyen: Arıza odağı + `›` ile 10 bileşen; hedef = geometrik merkez, parça tamamen kadrajda; Menteşe ve Klavye kendi bölgelerine odaklanıyor | 10/10 ✅ |
+| Aynı akış müşteri (başlangıç: tek parça sinematiği) | 10/10 ✅ (düzeltme öncesi 7/10) |
+| Tek parça görünümü yerleşmesi (8 durum) | 8/8 ✅ |
+| Lab düzeni (3 arızalı talep) 390/768/1024/1366/1920 × koyu/açık: değen buton 0, taşan kontrol 0, etiket çakışması 0, yatay kaydırma yok | 10/10 ✅ |
+| Önceki simüle çoklu arıza regresyonu (müşteri + teknisyen, 6 bileşen) | 12/12 ✅ |
+| `node backend/scripts/api-regression.mjs` | ✅ 10 demo cihaz, 12 demo talep, 3/3/2/3/1 |
+| `npm --prefix frontend run build` | ✅ |
+| Konsol | Son çalıştırmalarda hata yok (beklenen `/api/auth/me` 401 hariç) |
+
+## 12. Bilinen eksikler
+- `Cannot read properties of undefined (reading 'id')` istisnası ilk marka testinde 3 kez görüldü (önceki turun başlangıç ölçümünde de 1 kez). Yığın izi kaydı açıkken yapılan sonraki 4 tam test turunda tekrar oluşmadı; kaynağı belirlenemedi. Çok sayıda dosya değişikliğinden hemen sonraki ilk çalıştırmada görüldüğü için Vite modül yenilemesiyle ilgili olabilir, ancak bu doğrulanmadı.
+- Maven testleri çalıştırılmadı: backend kodu bu turda değişmedi; API regresyonu çalıştırıldı.
+- Fiziksel mobil/tablet cihaz ve gerçek GPU'da test yapılmadı; atölye mobilde zaten kapalı (klasik görünüm).
+- Hardware Lab penceresinin kendi başlığında logo yok (başlık "Donanım Laboratuvarı"; marka metni içermediği için eklenmedi).
+- Aşınma/çizik gibi yüzey kusurları 3D modelde görselleştirilmez (bkz. bölüm 10).
