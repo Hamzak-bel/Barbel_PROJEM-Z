@@ -8,6 +8,7 @@
   border: 1px solid var(--color-border);
   background: var(--color-page);
   color: var(--color-text);
+  overflow-x: hidden;
 }
 .hardware-dialog::backdrop { background: #020916cc; }
 .lab-surface { padding: 18px; background: var(--color-page); color: var(--color-text); }
@@ -15,13 +16,20 @@
 .lab-surface > header, .lab-tools, .lab-slider, .lab-selector {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
-.lab-surface > header { margin-bottom: 14px; }
-.lab-surface > header strong { margin-right: auto; font-size: 21px; letter-spacing: -.04em; }
+/* Title shrinks with an ellipsis; Tam ekran / Kapat never wrap or get cut. */
+.lab-surface > header { margin-bottom: 14px; flex-wrap: nowrap; position: sticky; top: 0; background: var(--color-page); z-index: 6; padding-block: 6px; }
+.lab-surface > header strong {
+  margin-right: auto; min-width: 0; font-size: 21px; letter-spacing: -.04em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lab-surface > header button { flex: none; }
 .lab-surface button:not(.primary,.part-pin) {
   color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border);
-  padding: 9px 12px; min-height: 38px; border-radius: 10px; font-size: 13px;
+  padding: 9px 12px; min-height: 38px; border-radius: 10px; font-size: 13px; white-space: nowrap;
 }
-.lab-surface button:not(:disabled):hover, .lab-surface .part-list button[aria-pressed=true] {
+.lab-surface button:disabled { opacity: .5; cursor: not-allowed; }
+.lab-surface button:not(:disabled):hover, .lab-surface .part-list button[aria-pressed=true],
+.lab-surface .lab-flat button[aria-pressed=true] {
   border-color: var(--color-cyan); color: var(--color-cyan);
 }
 .lab-grid { display: grid; grid-template-columns: minmax(190px,17%) minmax(0,1fr) minmax(270px,23%); gap: 14px; }
@@ -37,56 +45,59 @@
 .lab-grid dl { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
 .lab-grid small { display: block; }
 .part-list, .lab-flat, .lab-inspector label { display: grid; gap: 5px; }
-.lab-grid .part-list button { text-align: left; }
+.lab-grid .part-list button, .lab-grid .lab-flat button { text-align: left; white-space: normal; }
 .lab-grid .lab-parts h3 { margin-top: 16px; }
+.lab-main { background: linear-gradient(150deg,var(--color-surface-raised),var(--color-surface) 60%); }
+.lab-main > p { margin: 12px 0 0; }
+
+/* Controls: grouped rows with consistent spacing; groups wrap as whole rows on narrow screens. */
+.viewer { display: flex; flex-direction: column; gap: 10px; }
+.lab-view-switch { margin-bottom: 10px; }
+.lab-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.lab-toolbar .lab-tools { gap: 8px; }
+.lab-scope { padding: 4px; border-radius: 13px; border: 1px solid var(--color-border); background: var(--color-surface); }
+.lab-scope button { font-weight: 700; }
+.lab-tools button[aria-pressed=true] { outline: 1px solid var(--color-cyan); border-color: var(--color-cyan); color: var(--color-cyan); }
+.lab-fault-empty {
+  margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px;
+  border: 1px dashed var(--color-border); color: var(--color-muted); background: var(--color-surface);
+}
+.lab-grid .lab-fault-empty { color: var(--color-muted); }
+
 .lab-canvas {
   position: relative; min-height: 350px; height: clamp(350px,51vh,770px);
-  margin-block: 12px; overflow: hidden; border-radius: 12px; background: var(--color-page);
+  overflow: hidden; border-radius: 12px; background: var(--color-page); border: 1px solid var(--color-border);
 }
-.lab-slider { margin: 14px 0; font-size: 13px; }
+.lab-canvas canvas { touch-action: none; }
+.lab-slider { font-size: 13px; flex-wrap: nowrap; }
 .lab-slider input { flex: 1; min-width: 0; width: auto; accent-color: var(--color-cyan); }
-.lab-main > p { margin: 12px 0 0; }
+
+/* 3D labels: placed in px by HardwareScene/Labels; --lift raises a label (with a longer stem) to avoid overlaps. */
 .lab-surface .part-pin {
-  position: absolute; transform: translate(-50%,calc(-100% - 26px)); border: 1px solid #679bac;
-  background: #0a1d2eef; color: #ebf8ff; font: 600 11px system-ui; border-radius: 7px; padding: 5px 8px;
+  position: absolute; transform: translate(-50%,calc(-100% - 26px - var(--lift,0px))); border: 1px solid #679bac;
+  background: #0a1d2eef; color: #ebf8ff; font: 600 11px system-ui; border-radius: 7px; padding: 5px 8px; white-space: nowrap;
 }
-.part-pin::after { content: ''; position: absolute; height: 26px; width: 1px; top: 100%; left: 50%; background: currentColor; }
+.part-pin::after { content: ''; position: absolute; height: calc(26px + var(--lift,0px)); width: 1px; top: 100%; left: 50%; background: currentColor; }
 .lab-surface .part-pin.fault { border-color: #ffad55; color: #ffc684; z-index: 2; }
 .lab-surface .part-pin.HIGH { border-color: #ff7168; color: #ffaaa5; }
 .lab-surface .part-pin.picked { outline: 2px solid #41d5ed; z-index: 3; }
+
 .lab-inspector fieldset { border: 0; margin: 16px 0; padding: 0; min-width: 0; }
-.lab-inspector label, .lab-selector { margin-bottom: 12px; font-size: 13px; }
+.lab-inspector label { margin-bottom: 12px; font-size: 13px; }
+.lab-selector { margin-bottom: 12px; font-size: 13px; flex-wrap: nowrap; }
 .lab-surface :is(select,textarea) {
   border: 1px solid var(--color-border); max-width: 100%; min-width: 0; padding: 10px;
   background: var(--color-field); color: var(--color-text); border-radius: 9px;
 }
+.lab-surface .lab-selector select { flex: 1 1 auto; width: 100%; min-width: 0; text-overflow: ellipsis; }
 .diagnosis-record p { color: var(--color-text); white-space: pre-wrap; }
 .lab-grid :is(.LOW,.MEDIUM) { color: var(--color-warning,#dd982e); }
 .lab-grid .HIGH { color: var(--color-danger); }
-@media(max-width:1050px) {
-  .lab-grid { grid-template-columns: minmax(0,1fr) 285px; }
-  .lab-parts { grid-column: 1/-1; }
-  .part-list { display: flex; overflow-x: auto; }
-  .part-list button { flex: none; }
-}
-@media(max-width:760px) {
-  .lab-grid { display: flex; flex-direction: column; }
-  .lab-grid aside { max-height: none; }
-  .lab-surface { padding: 10px; }
-  .lab-canvas { height: 350px; }
-}
-.lab-tools button[aria-pressed=true] { outline: 1px solid var(--color-cyan); }
 .lab-surface button.primary:enabled:hover { color: var(--primary-text); }
 .lab-surface .save-diagnoses { position: sticky; bottom: 0; width: 100%; }
-.lab-surface > header { position: sticky; top: 0; background: var(--color-page); z-index: 6; padding-block: 6px; }
-.lab-main { background: linear-gradient(150deg,var(--color-surface-raised),var(--color-surface) 60%); }
-.lab-canvas { border: 1px solid var(--color-border); }
-.lab-canvas canvas { touch-action: none; }
 .lab-parts, .lab-inspector { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
-.lab-surface .part-pin { white-space: nowrap; }
-.lab-surface .lab-selector select { flex: 1; }
-/* Hardware Lab V2: single-part (isolate) view */
-.lab-scope button { font-weight: 700; }
+
+/* Hardware Lab V2: focus / single-part views */
 .lab-surface .lab-canvas.fault-LOW, .lab-surface .lab-canvas.fault-MEDIUM { border: 2px solid var(--color-warning,#dd982e); }
 .lab-surface .lab-canvas.fault-HIGH { border: 2px solid var(--color-danger); }
 .lab-canvas.isolated { background: radial-gradient(circle at 50% 45%, var(--color-surface-raised), var(--color-page) 72%); }
@@ -94,28 +105,48 @@
   position: absolute; right: 12px; top: 12px; z-index: 4;
   background: #0a1d2eef; color: #ebf8ff; border-color: #679bac;
 }
-.iso-caption {
+.lab-caption {
   position: absolute; left: 12px; top: 12px; z-index: 4; max-width: min(340px, calc(100% - 170px));
-  display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px;
+  display: grid; gap: 3px; padding: 10px 12px; border-radius: 12px;
   background: color-mix(in srgb, var(--color-surface) 90%, transparent);
-  border: 1px solid var(--color-border); box-shadow: 0 8px 24px #0003; pointer-events: auto;
+  border: 1px solid var(--color-border); box-shadow: 0 8px 24px #0003;
 }
-.iso-caption strong { font-size: 15px; color: var(--color-text); }
-.iso-caption span { font-size: 12px; font-weight: 700; }
-.lab-grid .iso-caption p {
+.lab-grid .lab-caption small { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--color-cyan); }
+.lab-caption strong { font-size: 15px; color: var(--color-text); }
+.lab-caption span { font-size: 12px; font-weight: 700; }
+.lab-grid .lab-caption p {
   margin: 0; color: var(--color-text); white-space: pre-wrap;
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.iso-caption nav { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-muted); }
-.lab-surface .iso-caption nav button { min-height: 32px; padding: 4px 12px; font-size: 16px; }
-@media(max-width:760px) {
-  .iso-caption { left: 8px; right: 8px; top: auto; bottom: 8px; max-width: none; padding: 7px 10px; }
-  .lab-grid .iso-caption p { -webkit-line-clamp: 1; line-clamp: 1; }
-  .lab-canvas.isolated { height: 420px; }
+.lab-caption nav { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-muted); }
+.lab-surface .lab-caption nav button { min-height: 32px; padding: 4px 12px; font-size: 16px; }
+
+@media(max-width:1050px) {
+  .lab-grid { grid-template-columns: minmax(0,1fr) 285px; }
+  .lab-parts { grid-column: 1/-1; }
+  /* Horizontal strip: room below the buttons for the scrollbar so it never touches them. */
+  .part-list { display: flex; overflow-x: auto; padding-bottom: 10px; scrollbar-gutter: stable; scroll-snap-type: x proximity; }
+  .lab-grid .part-list button { flex: none; white-space: nowrap; scroll-snap-align: start; }
+  .lab-grid aside.lab-parts { max-height: none; overflow: visible; }
+}
+@media(max-width:900px) {
+  .lab-grid { grid-template-columns: minmax(0,1fr); }
+  .lab-grid aside { max-height: none; }
 }
 @media(max-width:760px) {
+  .lab-grid { display: flex; flex-direction: column; gap: 10px; }
+  .lab-grid > * { padding: 12px; }
+  .lab-surface { padding: 10px; }
+  .lab-canvas { height: 360px; }
+  .lab-canvas.isolated { height: 420px; }
+  .lab-toolbar { gap: 8px; }
+  .lab-toolbar .lab-tools { gap: 6px; }
   .lab-surface > header strong { font-size: 15px; }
-  .lab-surface > header { gap: 5px; }
-  .lab-surface button:not(.primary,.part-pin) { padding: 7px 9px; min-height: 44px; }
+  .lab-surface > header { gap: 6px; }
+  .lab-surface button:not(.primary,.part-pin) { padding: 7px 10px; min-height: 44px; }
+  .lab-surface .lab-caption nav button { min-height: 36px; }
   .hardware-dialog { width: 100%; max-height: 100dvh; border-radius: 0; }
+  .lab-caption { left: 8px; right: 8px; top: auto; bottom: 8px; max-width: none; padding: 7px 10px; }
+  .lab-grid .lab-caption p { -webkit-line-clamp: 1; line-clamp: 1; }
+  .lab-surface .part-pin { font-size: 10px; padding: 4px 6px; }
 }

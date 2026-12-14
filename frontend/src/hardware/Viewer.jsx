@@ -12,7 +12,8 @@ class Boundary extends Component {
 
 const cameras = {iso:'İzometrik',front:'Ön',top:'Üst',back:'Arka'};
 
-export default function Viewer({ selected, choose, records, controller, light, request, step }) {
+// faults: the request's real diagnoses that have a model (OTHER excluded), in API order.
+export default function Viewer({ selected, choose, records, faults, controller, light, request, step, showFault }) {
   const [failed,setFailed] = useState(()=>!supportsWorkshop());
   const [hover,setHover] = useState(null);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
@@ -20,36 +21,46 @@ export default function Viewer({ selected, choose, records, controller, light, r
   const { mode, motion, cameraAction, view, change } = controller;
   const isolate = mode==='isolate';
   const current = records.find(row=>row.component===selected);
-  const modelled = records.filter(row=>row.component!=='OTHER');
-  const index = modelled.indexOf(current);
+  const index = faults.indexOf(current);
+  // Fault focus = focus on a real diagnosis; focus on any other part is a manual inspection.
+  const faultFocus = mode==='focus' && index>=0;
+  const modelled = selected && selected!=='OTHER';
+  const caption = isolate || mode==='focus';
   if (failed) return <p role="status">3D açılamadı. Bileşen listesi ve tespitler kullanılabilir.</p>;
   return <section className="viewer">
-    <div className="lab-tools lab-scope" role="group" aria-label="Görünüm kapsamı">
-      <button aria-pressed={!isolate && mode!=='focus'} onClick={()=>change('normal',0)}>Tam cihaz</button>
-      <button aria-pressed={mode==='focus'} disabled={selected==='OTHER'} onClick={()=>change('focus')}>Arıza odağı</button>
-      <button aria-pressed={isolate} disabled={selected==='OTHER'} onClick={()=>change('isolate',1)}>Tek parça</button>
+    <div className="lab-toolbar">
+      <div className="lab-tools lab-scope" role="group" aria-label="Görünüm">
+        <button aria-pressed={!caption} onClick={()=>change('normal',0)}>Tam cihaz</button>
+        <button aria-pressed={faultFocus} disabled={!faults.length} onClick={showFault}
+          title={faults.length ? 'Kayıtlı arızalı bileşene odaklan' : 'Arızalı bileşen henüz belirlenmedi'}>Arıza odağı</button>
+        <button aria-pressed={isolate} disabled={!modelled} onClick={()=>change('isolate',1)}>Tek parça</button>
+      </div>
+      <div className="lab-tools lab-camera" role="group" aria-label="Kamera">
+        {Object.entries(cameras).map(([id,text])=>
+          <button key={id} onClick={()=>view(id)}>{text}</button>)}
+        <button aria-pressed={mode==='focus' && !faultFocus} disabled={!modelled} onClick={()=>change('focus')}>Seçili parçaya yaklaş</button>
+        <button onClick={()=>view('iso')}>Kamerayı sıfırla</button>
+        {isolate && !reduced && <button onClick={()=>Object.assign(motion.current,{restart:true,snap:false,target:1})}>Animasyonu oynat</button>}
+      </div>
     </div>
-    <div className="lab-tools">
-      {Object.entries(cameras).map(([id,text])=>
-        <button key={id} onClick={()=>view(id)}>{text}</button>)}
-      <button onClick={()=>view('iso')}>Kamerayı sıfırla</button>
-      {isolate && !reduced && <button onClick={()=>Object.assign(motion.current,{restart:true,snap:false,target:1})}>Animasyonu oynat</button>}
-    </div>
-    <div className={'lab-canvas'+(isolate?' isolated'+(current?' fault-'+current.severity:''):'')} style={{cursor:hover?'pointer':'grab'}}>
+    {!faults.length && <p className="lab-fault-empty" role="status">
+      {request ? 'Arızalı bileşen henüz belirlenmedi. Teknisyen tespiti kaydedildiğinde burada gösterilir.' : 'Genel inceleme · arıza kaydı yok.'}</p>}
+    <div className={'lab-canvas'+(isolate?' isolated':'')+(caption && current?' fault-'+current.severity:'')} style={{cursor:hover?'pointer':'grab'}}>
       <Boundary fail={fail}><Suspense fallback={<p role="status">Model hazırlanıyor…</p>}>
         <Scene {...{mode,selected,records,choose,motion,cameraAction,reduced,fail,light,hover,setHover}} />
       </Suspense></Boundary>
       <button type="button" className="iso-skip" hidden ref={el=>{motion.current.skip=el;}}
         onClick={()=>{motion.current.snap=true;}}>Animasyonu geç</button>
-      {isolate && <div className="iso-caption" aria-live="polite">
+      {caption && modelled && <div className="lab-caption" aria-live="polite">
+        <small>{faultFocus ? 'Arıza odağı' : isolate ? 'Tek parça' : 'Bileşen incelemesi'}</small>
         <strong>{labels[selected]}</strong>
         {current ? <>
           <span className={current.severity}>⚠ {severity[current.severity]} · {actions[current.repairAction]}</span>
           <p title={current.diagnosisNote}>{current.diagnosisNote}</p>
         </> : <p>{request ? 'Bu parça için kayıtlı teknisyen tespiti yok.' : 'Genel inceleme · temsili model.'}</p>}
-        {modelled.length>1 && index>=0 && <nav aria-label="Arızalar arasında geçiş">
+        {faults.length>1 && index>=0 && <nav aria-label="Arızalar arasında geçiş">
           <button type="button" onClick={()=>step(-1)} aria-label="Önceki arıza">‹</button>
-          <span>{index+1} / {modelled.length}</span>
+          <span>{index+1} / {faults.length}</span>
           <button type="button" onClick={()=>step(1)} aria-label="Sonraki arıza">›</button>
         </nav>}
       </div>}

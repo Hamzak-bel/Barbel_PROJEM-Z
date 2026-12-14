@@ -47,10 +47,12 @@ function Workspace({ item, device, status, technician, data, setData, onSaved, s
   const records = data.diagnoses;
   const editable = technician && data.editable;
   const supported = !device || isLaptop(device.deviceType);
+  // Real diagnoses that have a 3D model. The fault focus only ever uses these:
+  // without a diagnosis nothing is selected and no part is shown as faulty.
+  const faults = records.filter(row=>row.component!=='OTHER');
   // Customers opening a real diagnosis see the first modelled faulty part on its own.
-  const shown = records.find(row=>row.component!=='OTHER');
-  const isolateFirst = !technician && supported && !!shown;
-  const [selected,setSelected] = useState((isolateFirst ? shown : records[0])?.component || 'DISPLAY');
+  const isolateFirst = !technician && supported && faults.length>0;
+  const [selected,setSelected] = useState((faults[0] || records[0])?.component || null);
   const [drafts,setDrafts] = useState({});
   const [notice,setNotice] = useState('');
   const [error,setError] = useState('');
@@ -59,25 +61,26 @@ function Workspace({ item, device, status, technician, data, setData, onSaved, s
   const controller = useViewer(isolateFirst ? 'isolate' : records.length>0 ? 'fault' : 'normal');
   const current = records.find(row=>row.component===selected);
   const light = document.documentElement.dataset.theme === 'light';
+  // Manual inspection: any part can be picked; the view mode is left as it is.
   function choose(id) {
     setSelected(id);
     if (id==='OTHER' && ['focus','isolate'].includes(controller.mode)) controller.change('normal',0);
   }
-  function focus(record, keep) {
-    if (!record) return;
-    choose(record.component);
-    if (supported && record.component!=='OTHER') {
-      setFlat(false);
-      if (!keep) controller.change('focus');
-    }
+  // Fault focus: the selected part if it is a real diagnosis, otherwise the first one.
+  function showFault() {
+    const target = faults.find(row=>row.component===selected) || faults[0];
+    if (!target) return;
+    setSelected(target.component);
+    setFlat(false);
+    controller.change('focus');
   }
+  // Moves between real diagnoses; single-part view stays single-part, anything else becomes fault focus.
   function step(direction) {
-    // Stepping inside the single-part view keeps it (modelled parts only); the camera re-frames the next part.
-    const keep = controller.mode==='isolate';
-    const list = keep ? records.filter(row=>row.component!=='OTHER') : records;
-    if (!list.length) return;
-    const index = list.indexOf(current);
-    focus(list[(Math.max(index,0)+direction+list.length)%list.length], keep);
+    if (!faults.length) return;
+    const index = faults.indexOf(current);
+    const next = index<0 ? (direction>0 ? 0 : faults.length-1) : (index+direction+faults.length)%faults.length;
+    setSelected(faults[next].component);
+    if (controller.mode!=='isolate' && controller.mode!=='focus') controller.change('focus');
   }
   function edit(change) {
     const next={...drafts};
@@ -123,21 +126,16 @@ function Workspace({ item, device, status, technician, data, setData, onSaved, s
       })}</div>
     </aside>
     <main className="lab-main">
-      <div className="lab-tools">
-        {supported && <button onClick={()=>setFlat(!flat)}>{flat?'3D modeli aç':'2D liste'}</button>}
-        {records.length>0 && <>
-          {records.length>1 && <button onClick={()=>step(-1)}>Önceki arıza</button>}
-          {supported && <button onClick={()=>focus(current || records[0])}>Arızaya Odaklan</button>}
-          {records.length>1 && <button onClick={()=>step(1)}>Sonraki arıza</button>}
-        </>}
-      </div>
-      {!flat && supported ? <Viewer {...{selected,choose,records,controller,light,step}} request={!!item} /> :
+      {supported && <div className="lab-tools lab-view-switch">
+        <button onClick={()=>setFlat(!flat)}>{flat?'3D modeli aç':'2D liste'}</button>
+      </div>}
+      {!flat && supported ? <Viewer {...{selected,choose,records,faults,controller,light,step,showFault}} request={!!item} /> :
         <div className="lab-flat">
           <h2>{supported?'Bileşen listesi':'Bu cihaz türü için 3D model bulunmuyor.'}</h2>
-          {records.map(row=><button key={row.id} onClick={()=>choose(row.component)}>
+          {records.map(row=><button key={row.id} aria-pressed={selected===row.component} onClick={()=>choose(row.component)}>
             ⚠ {labels[row.component]} · {severity[row.severity]} · {actions[row.repairAction]}
           </button>)}
-          {!records.length && <p>İncelemek için listeden bir bileşen seçin.</p>}
+          {!records.length && <p className="lab-fault-empty">{item ? 'Arızalı bileşen henüz belirlenmedi.' : 'İncelemek için listeden bir bileşen seçin.'}</p>}
         </div>}
       <p>{supported && 'Temsili model · Ayrılma bir söküm talimatı değildir. '}Otomatik teşhis yapılmaz. Kayıt olmayan parçaların test edildiği varsayılmaz.</p>
       {selected==='OTHER' && <p>Diğer bileşenin model üzerinde sabit bir konumu yoktur.</p>}

@@ -58,7 +58,7 @@ function frameDistance(camera, part, direction) {
   return Math.max(distance*1.18, part.radius*1.2);
 }
 
-function Part({ id, progress, iso, refs, bounds, selected, mode, fault, reduced, choose, hover, setHover, label }) {
+function Part({ id, progress, iso, refs, bounds, selected, mode, fault, reduced, choose, hover, setHover, want }) {
   const group = useRef();
   const anchor = useMemo(()=>new Vector3(),[]);
   const showcase = useMemo(()=>new Vector3(),[]);
@@ -107,10 +107,12 @@ function Part({ id, progress, iso, refs, bounds, selected, mode, fault, reduced,
     tint.set(fault ? fault.severity==='HIGH' ? '#ff3b29' : '#ff880c' :
       picked || hover===id ? '#00c7e6' : '#000000');
     // Close-up keeps the real material colour: no glow in isolate, the fault is shown by the caption and frame.
-    tint.multiplyScalar(isolate ? 0 : fault ? .85+pulse : picked ? .58 : .29);
+    // In focus only the focused part glows; the faded context stays neutral.
+    tint.multiplyScalar(isolate || faded ? 0 : fault ? .85+pulse : picked ? .58 : .29);
     for(const material of materials.current){
       if (!material.emissive) continue;
-      const opacity = (faded ? .052 : ghost ? .14 : 1)*fade;
+      // Focus keeps the rest of the device faintly visible so the part is seen in place.
+      const opacity = (faded ? .14 : ghost ? .14 : 1)*fade;
       if(material.transparent !== (opacity<1)){
         material.transparent = opacity<1;
         material.depthWrite = opacity===1;
@@ -119,17 +121,13 @@ function Part({ id, progress, iso, refs, bounds, selected, mode, fault, reduced,
       material.opacity = opacity;
       material.emissive.lerp(tint,reduced?1:1-Math.exp(-16*dt));
     }
-    const tag = label.current[id];
-    if(tag){
-      const show = !isolate && s===0 && ((fault && mode!=='focus') || picked || hover===id ||
-        (p>.86 && featured.includes(id) && mode!=='focus'));
-      anchor.set(...pin).applyEuler(node.rotation).add(node.position).project(camera);
-      tag.hidden = !show || Math.abs(anchor.x)>.99 || Math.abs(anchor.y)>.98 || Math.abs(anchor.z)>1;
-      if(!tag.hidden){
-        tag.style.left = (50+anchor.x*50)+'%';
-        tag.style.top = (50-anchor.y*50)+'%';
-      }
-    }
+    const show = !isolate && s===0 && ((fault && mode!=='focus') || picked || hover===id ||
+      (p>.86 && featured.includes(id) && mode!=='focus'));
+    anchor.set(...pin).applyEuler(node.rotation).add(node.position).project(camera);
+    const onScreen = Math.abs(anchor.x)<=.99 && Math.abs(anchor.y)<=.98 && Math.abs(anchor.z)<=1;
+    // Only a request: Labels decides the final placement so that labels never overlap.
+    want.current[id] = show && onScreen ? { x:anchor.x, y:anchor.y,
+      rank: picked ? 4 : hover===id ? 3 : fault ? (fault.severity==='HIGH' ? 2.5 : 2) : 1 } : null;
   });
   function select(e) {
     if(blocked || e.delta>5) return;
@@ -143,15 +141,33 @@ function Part({ id, progress, iso, refs, bounds, selected, mode, fault, reduced,
   </group>;
 }
 
+// After each settled camera move the canvas records what it is looking at
+// (data-view: part, mode, whether the whole part box is inside the frame). Used by QA checks.
+function report(gl, camera, node, box, selected, mode, target) {
+  const view = { part:selected || null, mode, target:target.toArray().map(v=>+v.toFixed(2)) };
+  if(node && box){
+    const middle = node.position.clone().add(box.offset);
+    view.center = middle.toArray().map(v=>+v.toFixed(2));
+    view.inView = box.corners.every(c=>{
+      const p = c.clone().add(middle).project(camera);
+      return Math.abs(p.x)<=1.001 && Math.abs(p.y)<=1.001 && p.z<1;
+    });
+  }
+  gl.domElement.dataset.view = JSON.stringify(view);
+}
+
 function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode, reduced, fail }) {
   const { camera, gl, size } = useThree();
   const controls = useRef();
   const goal = useRef();
   const manual = useRef(false);
+  const reported = useRef(false);
   const center = useMemo(()=>new Vector3(),[]);
   const direction = useMemo(()=>new Vector3(),[]);
   const close = useMemo(()=>new Vector3(),[]);
   const transition = useRef(0);
+  // Picking another part only moves the camera when the view follows the selection.
+  const follow = mode==='focus' || mode==='isolate' ? selected : '';
   useEffect(()=>{
     const orbit = new OrbitControls(camera,gl.domElement);
     orbit.enablePan = false;
@@ -175,7 +191,8 @@ function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode
     goal.current = cameraAction.view;
     transition.current = .62;
     manual.current = false;
-  },[cameraAction,size.width,size.height,mode,selected]);
+    reported.current = false;
+  },[cameraAction,size.width,size.height,mode,follow]);
 
   useFrame((_,dt)=>{
     const orbit = controls.current;
@@ -188,11 +205,11 @@ function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode
       iso.current = 0;
       transition.current = .62;
       manual.current = false;
+      reported.current = false;
     }
     const remaining = m.target-progress.current;
     const step = dt/(remaining>0?1.45:1.12);
     if(remaining){
-      if (Math.abs(remaining)<=step) transition.current=Math.max(transition.current,.32);
       progress.current = reduced || m.snap ? m.target : progress.current+Math.sign(remaining)*Math.min(Math.abs(remaining),step);
       if(m.slider) m.slider.value = String(Math.round(progress.current*100));
       if(m.output) m.output.textContent = Math.round(progress.current*100)+'%';
@@ -204,13 +221,16 @@ function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode
       // The part starts leaving once the device has opened enough (stages overlap).
       else if(isoGoal) { if(progress.current>=.35 || m.target<.35) iso.current = Math.min(1,iso.current+dt/1.1); }
       else iso.current = Math.max(0,iso.current-dt/.55);
-      if(iso.current===isoGoal) transition.current = Math.max(transition.current,.32);
     }
+    // While parts move (also when a move is skipped and jumps to its end) the camera keeps
+    // following for a short time, so it always finishes exactly on the final target.
+    if((remaining || isoMoving) && !manual.current) transition.current = Math.max(transition.current,.32);
     const playing = mode==='isolate' && (!!remaining || isoMoving);
     if(m.skip && m.skip.hidden===playing) m.skip.hidden = !playing;
 
     const box = bounds.current[selected];
-    const focus = mode==='focus' && refs.current[selected];
+    const node = refs.current[selected];
+    const focus = mode==='focus' && node && box;
     const s = box ? iso.current : 0;
     if(!manual.current && (transition.current>0 || remaining || isoMoving)){
       const blend = reduced || transition.current<=dt && !remaining && !isoMoving ? 1 : 1-Math.exp(-8*dt);
@@ -218,11 +238,17 @@ function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode
       const fit = Math.max(1,1.16*size.height/size.width);
       const p = progress.current;
       center.set(4.3*p,1.62+p*.14,-.38+p*1.21);
-      if(focus) center.copy(focus.position);
-      const distance = focus ? (['TOP_CASE','BOTTOM_CASE','DISPLAY','MOTHERBOARD','KEYBOARD','LID','BEZEL','SPEAKERS'].includes(selected)?12:5.6) : 13.3+10.8*p;
       direction.fromArray(axes[goal.current] || axes.iso);
-      if (!focus && goal.current === 'iso') direction.set(5-3*p,7+6*p,12);
-      direction.setLength(distance*fit).add(center);
+      let distance;
+      if(focus){
+        // Aim at the part's real geometric centre; frame it with some device context around it.
+        center.copy(node.position).add(box.offset);
+        distance = Math.min(40,Math.max(2.6,frameDistance(camera,box,direction)*1.6));
+      } else {
+        if (goal.current === 'iso') direction.set(5-3*p,7+6*p,12);
+        distance = (13.3+10.8*p)*fit;
+      }
+      direction.setLength(distance).add(center);
       if(s>0){
         const e = ease(s);
         close.fromArray(axes[goal.current] || axes.iso);
@@ -239,7 +265,51 @@ function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode
     orbit.maxDistance = settled ? box.radius*9 : 52;
     orbit.autoRotate = settled && !reduced && !manual.current;
     orbit.update(dt);
+    if(!reported.current && transition.current<=0 && !remaining && !isoMoving){
+      reported.current = true;
+      report(gl,camera,(focus || mode==='isolate') && node,box,selected,mode,orbit.target);
+    }
   }, -1);
+  return null;
+}
+
+const LIFTS = [0,30,60];
+// Runs after every Part (mounted later, same priority): places the requested labels by
+// rank, lifts a label up to two steps when it would overlap, hides it if it still does.
+function Labels({ want, label }) {
+  const { size } = useThree();
+  const last = useRef({});
+  useFrame(()=>{
+    const placed = [];
+    const order = Object.entries(want.current).filter(([,w])=>w).sort((a,b)=>b[1].rank-a[1].rank);
+    const shown = new Set();
+    for(const [id,w] of order){
+      const tag = label.current[id];
+      if(!tag) continue;
+      const x = (w.x+1)/2*size.width, y = (1-w.y)/2*size.height;
+      const width = tag.textContent.length*6.4+20, height = 24;
+      const lift = LIFTS.find(l=>{
+        const r = { l:x-width/2-3, r:x+width/2+3, t:y-26-l-height-3, b:y-26-l+3 };
+        if(r.l<0 || r.r>size.width || r.t<0) return false;
+        return !placed.some(p=>r.l<p.r && p.l<r.r && r.t<p.b && p.t<r.b);
+      });
+      if(lift==null) continue;
+      placed.push({ l:x-width/2-3, r:x+width/2+3, t:y-26-lift-height-3, b:y-26-lift+3 });
+      shown.add(id);
+      const key = Math.round(x)+','+Math.round(y)+','+lift;
+      if(last.current[id]!==key){
+        last.current[id] = key;
+        tag.style.left = x+'px';
+        tag.style.top = y+'px';
+        tag.style.setProperty('--lift',lift+'px');
+      }
+      if(tag.hidden) tag.hidden = false;
+    }
+    for(const id in label.current){
+      const tag = label.current[id];
+      if(tag && !shown.has(id) && !tag.hidden){ tag.hidden = true; last.current[id] = null; }
+    }
+  });
   return null;
 }
 
@@ -247,6 +317,7 @@ export default function HardwareScene({ mode, selected, records, choose, motion,
   const refs = useRef({});
   const bounds = useRef({});
   const label = useRef({});
+  const want = useRef({});
   const progress = useRef(motion.current.target);
   const iso = useRef(mode==='isolate' ? 1 : 0);
   const faults = Object.fromEntries(records.map(r=>[r.component,r]));
@@ -260,7 +331,8 @@ export default function HardwareScene({ mode, selected, records, choose, motion,
       <directionalLight position={[5,-5,2]} intensity={1.05} />
       <Rig {...{refs,bounds,progress,iso,motion,cameraAction,selected,mode,reduced,fail}} />
       {Object.keys(layout).map(id=><Part key={id} fault={faults[id]}
-        {...{id,progress,iso,refs,bounds,selected,mode,reduced,choose,hover,setHover,label}} />)}
+        {...{id,progress,iso,refs,bounds,selected,mode,reduced,choose,hover,setHover,want}} />)}
+      <Labels want={want} label={label} />
     </Canvas>
     {Object.keys(layout).map(id=><button key={id} type="button" hidden ref={el=>{label.current[id]=el;}}
       className={'part-pin '+(faults[id]?'fault '+faults[id].severity:'')+(selected===id?' picked':'')}

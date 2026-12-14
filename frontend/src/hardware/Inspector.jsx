@@ -5,6 +5,14 @@ function money(value) {
 }
 
 export default function Inspector({ selected, current, draft, editable, item, edit, saving }) {
+  // Nothing is preselected when there is no diagnosis: a part is never assumed to be faulty.
+  if (!selected) return <>
+    <h2>Bileşen seçilmedi</h2>
+    {item && <p className="lab-fault-empty">Arızalı bileşen henüz belirlenmedi.</p>}
+    <p>{editable ? 'Tespit eklemek için listeden veya modelden bir bileşen seçin.' : 'Bilgi için listeden veya modelden bir bileşen seçin.'}</p>
+    {item && <dl><dt>Tahmini tutar</dt><dd>{money(item.estimatedCost)}</dd>
+      <dt>Nihai tutar</dt><dd>{money(item.finalCost)}</dd></dl>}
+  </>;
   const [name, description, symptoms] = parts[selected];
   const fields = draft || { component:selected, severity:current?.severity || '',
     diagnosisNote:current?.diagnosisNote || '', repairAction:current?.repairAction || '' };
