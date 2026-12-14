@@ -11,3 +11,12 @@ export const stations = [
 export function canOpen(station, user) {
   return Boolean(station?.roles.includes(user ? user.role : 'GUEST'));
 }
+
+/* Why a station is closed for the current visitor, in words the scene and map can show. */
+export function lockReason(station, user) {
+  if (!station || canOpen(station, user)) return '';
+  const forUser = !station.roles.includes('TECHNICIAN');
+  if (!user) return forUser ? 'Bu alan müşteri girişi gerektirir' : 'Bu alan giriş gerektirir';
+  if (user.role === 'TECHNICIAN') return 'Bu alan müşteri hesabına özeldir';
+  return 'Bu alan teknisyen erişimi gerektirir';
+}

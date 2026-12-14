@@ -10,6 +10,7 @@ import { apiRequest } from './api/apiClient.js';
 import ImmersiveLogin from './immersive/ImmersiveLogin.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
+import BarbelRobot from './components/BarbelRobot.jsx';
 
 const THEME_KEY = 'servis-masasi-theme';
 const STATUS_LABELS = {
@@ -59,6 +60,7 @@ export default function App() {
   }, []);
   useEffect(() => { if (mobile && workshop) leaveWorkshop(); }, [mobile,workshop,leaveWorkshop]);
   const [view, setView] = useState('devices');
+  const [requestFilter, setRequestFilter] = useState('ALL');
   const [devices, setDevices] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -152,6 +154,12 @@ export default function App() {
   if (!user) return <ImmersiveLogin onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} />;
 
   const technician = user.role === 'TECHNICIAN';
+  const openWorkshop = () => {
+    if (!supportsWorkshop()) return setError('WebGL 2 kullanılamıyor. Klasik görünüm açık.');
+    setError(''); setWorkshop(true);
+  };
+  const navigate = (nextView, filter = 'ALL') => { setView(nextView); setRequestFilter(filter); setSelected(null); };
+  const openRequest = (request) => { setView('requests'); setSelected(request); };
   const deviceProps = { onAdd:addDevice, onRequest:addRequest, busy, pendingForm };
   const detail = selected && <RequestDetail notify={setNotice} item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />;
   if (workshop && !mobile) return <ServiceCenter user={user} requests={requests} devices={devices} statuses={STATUS_LABELS} logout={logout} exit={leaveWorkshop}
@@ -178,9 +186,9 @@ export default function App() {
         <a className="brand" href="#top"><BrandLogo size={38} className="sidebar-logo" /><span className="brand-word">BARBEL</span></a>
         <nav className="side-nav" aria-label="Ana gezinme">
           {user.role === 'USER' ? <>
-            <button aria-current={view === 'devices' ? 'page' : undefined} onClick={() => { setView('devices'); setSelected(null); }}><Icon name="laptop" /> <span>Cihazlarım</span><small>{devices.length}</small></button>
-            <button aria-current={view === 'requests' ? 'page' : undefined} onClick={() => { setView('requests'); setSelected(null); }}><Icon name="list" /> <span>Servis taleplerim</span><small>{requests.length}</small></button>
-          </> : <button aria-current="page" onClick={() => { setView('requests'); setSelected(null); }}><Icon name="list" /> <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
+            <button aria-current={view === 'devices' ? 'page' : undefined} onClick={() => navigate('devices')}><Icon name="laptop" /> <span>Cihazlarım</span><small>{devices.length}</small></button>
+            <button aria-current={view === 'requests' ? 'page' : undefined} onClick={() => navigate('requests')}><Icon name="list" /> <span>Servis taleplerim</span><small>{requests.length}</small></button>
+          </> : <button aria-current="page" onClick={() => navigate('requests')}><Icon name="list" /> <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
           <LabButton className="lab-nav" devices={devices} requests={requests} statuses={STATUS_LABELS} technician={technician}>
             <Icon name="tool" /><span>Donanım Laboratuvarı</span>
           </LabButton>
@@ -189,19 +197,17 @@ export default function App() {
       </aside>
       <main className="main-panel" id="top">
         <header className="topbar"><div><span className="breadcrumb"><BrandLogo size={20} />BARBEL</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions">
-          {!mobile && !selected && <button className="button workshop-start" disabled={busy || !ready}
-            onClick={() => {
-              if (!supportsWorkshop()) return setError('WebGL 2 kullanılamıyor. Klasik görünüm açık.');
-              setError(''); setWorkshop(true);
-            }}>3D Atölye Modu</button>}
+          {!mobile && !selected && <button className="button workshop-start" disabled={busy || !ready} onClick={openWorkshop}>3D Atölye Modu</button>}
           <ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" disabled={busy} aria-busy={busy} onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
         <div className="content" key={selected?.id ?? view}>
           <div className="page-heading"><div><h1>{page.title}</h1><p className="muted">{page.description}</p></div></div>
           <Feedback error={error} notice={notice} dismiss={setNotice} />
           {!ready && !error && <Skeleton devices={view === 'devices'} />}
           {ready && <>
+          {!selected && <RoleAssistant user={user} devices={devices} requests={requests} view={view} filter={requestFilter}
+            workshop={!mobile && !busy ? openWorkshop : null} onNavigate={navigate} onOpen={openRequest} />}
           {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} {...deviceProps} />}
-          {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} />}
+          {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} filter={requestFilter} onFilter={setRequestFilter} />}
           {detail}
           </>}
         </div>
@@ -229,6 +235,47 @@ function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm })
     </section>
     <section className="panel quick-panel"><p className="eyebrow">SERVİS SÜRECİ</p><h2>Talebinizin her adımı takipte.</h2><p className="muted">Servis aşamaları güncel durum bilgisine göre görüntülenir. Onarılamadı, sürecin alternatif sonuç durumudur.</p><StatusFlow status="ATANDI" compact /><p className="alternate-outcome">Alternatif sonuç: Onarılamadı</p></section>
   </div>;
+}
+
+function latest(requests, field) {
+  return requests.reduce((best, item) => !best || dateNumber(item[field]) > dateNumber(best[field]) ? item : best, null);
+}
+
+function RoleAssistant({ user, devices, requests, view, filter, workshop, onNavigate, onOpen }) {
+  const technician = user.role === 'TECHNICIAN';
+  const open = requests.filter((item) => OPEN_STATUSES.includes(item.status));
+  const workshopAction = { key: 'workshop', label: '3D atölye', onClick: workshop, disabled: !workshop,
+    title: workshop ? 'İsteğe bağlı 3D atölye görünümü' : '3D atölye masaüstü tarayıcıda açılır.' };
+  const lab = (props, label, key = 'lab') => ({ key, element: <LabButton className="robot-action" statuses={STATUS_LABELS} technician={technician} {...props}>{label}</LabButton> });
+
+  if (technician) {
+    const fresh = open.filter((item) => item.status === 'ATANDI').length;
+    const recent = latest(requests, 'updatedAt');
+    return <BarbelRobot role="TECHNICIAN" collapsible
+      message="Hoş geldiniz teknisyen. Bugünkü servis işlerinize buradan hızlıca ulaşabilirsiniz."
+      detail={open.length ? `Kuyrukta ${open.length} açık iş var${fresh ? `; ${fresh} tanesi yeni atandı` : ''}.` : 'Kuyrukta açık iş yok.'}
+      actions={[
+        { key: 'queue', label: 'İş kuyruğu', current: filter === 'ALL', onClick: () => onNavigate('requests') },
+        { key: 'open', label: `Açık talepler (${open.length})`, current: filter === 'OPEN', onClick: () => onNavigate('requests', 'OPEN') },
+        lab({ devices: [], requests }, 'Donanım laboratuvarı'),
+        recent ? lab({ item: recent, status: STATUS_LABELS[recent.status] }, 'Son teşhis ekranı', 'last')
+          : { key: 'last', label: 'Son teşhis ekranı', disabled: true, title: 'Henüz servis talebi yok.' },
+        workshopAction,
+      ]} />;
+  }
+
+  const newest = latest(requests, 'createdAt');
+  const firstName = user.name?.split(' ')[0];
+  return <BarbelRobot role="USER" collapsible
+    message={`Hoş geldiniz${firstName ? `, ${firstName}` : ''}. Cihazlarınızı ve servis taleplerinizi buradan takip edebilirsiniz.`}
+    detail={open.length ? `${open.length} aktif servis talebiniz var.` : devices.length ? 'Aktif servis talebiniz yok.' : 'Başlamak için ilk cihazınızı kaydedin.'}
+    actions={[
+      { key: 'devices', label: 'Cihazlarım', current: view === 'devices', onClick: () => onNavigate('devices') },
+      { key: 'requests', label: 'Servis taleplerim', current: view === 'requests', onClick: () => onNavigate('requests') },
+      { key: 'last', label: 'Son talebimi aç', disabled: !newest, title: newest ? formatRequestId(newest.id) : 'Henüz servis talebiniz yok.', onClick: () => onOpen(newest) },
+      lab({ devices, requests }, 'Donanım laboratuvarı'),
+      workshopAction,
+    ]} />;
 }
 
 function DeviceIcon({ type }) {
@@ -277,13 +324,17 @@ function StationContent({ station, devices, requests, technician, onSelect, devi
     title={payment ? 'Nihai tutarı belirlenmiş tamamlanan servisler' : station === 'history' ? 'Geçmişini görmek için bir talep seçin' : undefined} />;
 }
 
-function RequestList({ requests, technician = false, onSelect, compact = false, title }) {
+const OPEN_STATUSES = ['ATANDI', 'İNCELEMEDE', 'INCELEMEDE', 'ONARIMDA'];
+
+function RequestList({ requests, technician = false, onSelect, compact = false, title, filter, onFilter }) {
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [ownFilter, setOwnFilter] = useState('ALL');
+  const statusFilter = filter ?? ownFilter;
+  const setStatusFilter = onFilter ?? setOwnFilter;
   const visibleRequests = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('tr-TR');
     return requests.filter((request) => {
-      const matchesStatus = statusFilter === 'ALL' || request.status === statusFilter;
+      const matchesStatus = statusFilter === 'ALL' || request.status === statusFilter || statusFilter === 'OPEN' && OPEN_STATUSES.includes(request.status);
       const haystack = [formatRequestId(request.id), request.customerName, request.brand, request.model]
         .filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
       return matchesStatus && (!query || haystack.includes(query));
@@ -296,7 +347,7 @@ function RequestList({ requests, technician = false, onSelect, compact = false, 
     {!compact && <RequestOverview requests={requests} technician={technician} />}
     <section className="panel table-panel">
       <div className="panel-heading"><div><h2>{title || (technician ? 'Atanmış talepler' : 'Tüm talepleriniz')}</h2><p>{requests.length ? `${visibleRequests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
-      <div className="table-tools"><label className="search-field"><span className="search-icon" aria-hidden="true"><Icon name="search" /></span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={technician ? 'Talep, müşteri, marka veya model ara' : 'Talep numarası, marka veya model ara'} aria-label="Servis taleplerinde ara" /></label><label className="filter-field"><span>Durum</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Duruma göre filtrele"><option value="ALL">Tüm durumlar</option>{STATUS_FILTERS.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label></div>
+      <div className="table-tools"><label className="search-field"><span className="search-icon" aria-hidden="true"><Icon name="search" /></span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={technician ? 'Talep, müşteri, marka veya model ara' : 'Talep numarası, marka veya model ara'} aria-label="Servis taleplerinde ara" /></label><label className="filter-field"><span>Durum</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Duruma göre filtrele"><option value="ALL">Tüm durumlar</option><option value="OPEN">Açık talepler</option>{STATUS_FILTERS.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label></div>
       <div className="results" key={statusFilter + ':' + search}>
       {!requests.length ? <Empty title={compact ? 'Uygun kayıt bulunmuyor' : 'Bekleyen talep yok'} text={compact ? 'Bu bölümde gösterilecek servis talebi yok.' : technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} />
         : !visibleRequests.length ? <Empty title="Eşleşen talep bulunamadı" text="Arama sözcüğünü veya durum filtresini değiştirip tekrar deneyin." />

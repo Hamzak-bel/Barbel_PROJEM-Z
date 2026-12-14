@@ -3,7 +3,7 @@ import StationMap from './StationMap.jsx';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
-import { stations, canOpen } from './stations.js';
+import { stations, canOpen, lockReason } from './stations.js';
 
 const WorkshopScene = lazy(() => import('./WorkshopScene.jsx'));
 
@@ -44,7 +44,8 @@ export default function ServiceCenter({ devices, requests, statuses, user, login
   const marker = useRef(null);
   const interact = useCallback(id => {
     const station = stations.find(s => s.id === id);
-    if (busy || lab || panel || !canOpen(station,user)) return;
+    if (busy || lab || panel) return;
+    if (!canOpen(station,user)) { if (!user) login(); return; }
     if (id === 'bench') { setHover(null); setLab(true); return; }
     if (!user) login();
     else onPanel(station);
@@ -90,7 +91,7 @@ export default function ServiceCenter({ devices, requests, statuses, user, login
       <footer className="scene-tips">
         {error && <span role="alert" className="scene-hint">{error}</span>}
         <div aria-live="polite">{active && <span className="scene-hint" key={active.id}>
-          {active.name} · {!canOpen(active,user) ? 'Kilitli' :
+          {active.name} · {!canOpen(active,user) ? lockReason(active,user)+(user ? '' : ' — tıklayınca giriş açılır') :
             (hover && hover !== near ? 'Tıkla' : 'E')+' — '+(user || active.id==='bench' ? active.action : 'Giriş panelini aç')}
         </span>}</div>
         <div className="key-guide"><kbd>WASD</kbd> veya <kbd>↑ ← ↓ →</kbd> Hareket <kbd>E</kbd> Etkileşim <kbd>Fare tekeri</kbd> Yakınlaştır <kbd>Esc</kbd> Çıkış</div>

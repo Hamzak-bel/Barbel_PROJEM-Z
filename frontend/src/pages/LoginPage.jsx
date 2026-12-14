@@ -1,12 +1,28 @@
 import { Form } from '../components/Feedback.jsx';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import TechnicianArtwork from '../components/TechnicianArtwork.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
+import BarbelRobot from '../components/BarbelRobot.jsx';
 import '../styles/login.css';
 
-export default function LoginPage({ onSubmit, busy, error, notice, theme, onToggleTheme }) {
+const GUEST_GREETING = 'Merhaba, ben Barbel Robot. Servis takibi için giriş yapabilir veya atölyeyi keşfedebilirsiniz.';
+const ACCOUNTS = {
+  USER: { email: 'kullanici@servis.local', message: 'Müşteri hesabıyla devam ediyoruz. Şifrenizi girip cihazlarınıza ulaşın.' },
+  TECHNICIAN: { email: 'teknisyen@servis.local', message: 'Teknisyen hesabıyla devam ediyoruz. Şifrenizi girip iş kuyruğunuzu açın.' },
+};
+
+export default function LoginPage({ onSubmit, busy, error, notice, theme, onToggleTheme, onExplore, exploreNote }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [account, setAccount] = useState(null);
+  const form = useRef(null);
+  function choose(role) {
+    const fields = form.current?.elements;
+    if (!fields) return;
+    fields.email.value = ACCOUNTS[role].email;
+    setAccount(role);
+    fields.password.focus();
+  }
 
   return (
     <main className="login-screen">
@@ -37,7 +53,16 @@ export default function LoginPage({ onSubmit, busy, error, notice, theme, onTogg
             <p>Servis hesabınıza erişim sağlayın.</p>
           </div>
 
-          <Form aria-busy={busy} onSubmit={onSubmit} className="login-form">
+          <BarbelRobot className="login-robot" message={account ? ACCOUNTS[account].message : GUEST_GREETING}
+            detail={account ? null : exploreNote}
+            actions={[
+              { key: 'user', label: 'Kullanıcı girişi', current: account === 'USER', onClick: () => choose('USER') },
+              { key: 'tech', label: 'Teknisyen girişi', current: account === 'TECHNICIAN', onClick: () => choose('TECHNICIAN') },
+              { key: 'explore', label: 'Atölyeyi keşfet', onClick: onExplore, disabled: !onExplore || busy,
+                title: onExplore ? 'Giriş yapmadan 3D atölyeyi gezin' : exploreNote },
+            ]} />
+
+          <Form ref={form} aria-busy={busy} onSubmit={onSubmit} className="login-form">
             <label className="login-field">
               <span>E-posta adresi</span>
               <span className="login-input-shell"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m3.5 5 6.5 5 6.5-5"/></svg><input name="email" type="email" autoComplete="username" placeholder="ornek@servis.local" required /></span>
