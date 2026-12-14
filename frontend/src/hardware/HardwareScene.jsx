@@ -234,7 +234,9 @@ function Rig({ refs, bounds, progress, iso, motion, cameraAction, selected, mode
     const s = box ? iso.current : 0;
     if(!manual.current && (transition.current>0 || remaining || isoMoving)){
       const blend = reduced || transition.current<=dt && !remaining && !isoMoving ? 1 : 1-Math.exp(-8*dt);
-      transition.current = Math.max(0,transition.current-dt);
+      // While parts still move, keep time for at least one more frame: a long frame (slow GPU,
+      // throttled tab) must not use up the transition before the final snap-to-target frame runs.
+      transition.current = Math.max(remaining || isoMoving ? .32 : 0, transition.current-dt);
       const fit = Math.max(1,1.16*size.height/size.width);
       const p = progress.current;
       center.set(4.3*p,1.62+p*.14,-.38+p*1.21);

@@ -94,7 +94,17 @@
 .lab-grid :is(.LOW,.MEDIUM) { color: var(--color-warning,#dd982e); }
 .lab-grid .HIGH { color: var(--color-danger); }
 .lab-surface button.primary:enabled:hover { color: var(--primary-text); }
-.lab-surface .save-diagnoses { position: sticky; bottom: 0; width: 100%; }
+/* Sticky save bar stays opaque (also when disabled) and sits on a strip of panel colour,
+   so form fields scrolling underneath never show through it. */
+.lab-surface .save-diagnoses {
+  position: sticky; bottom: 0; z-index: 2; width: 100%; margin-top: 6px;
+  box-shadow: 0 -10px 0 var(--color-surface), 0 14px 0 var(--color-surface);
+}
+.lab-surface .save-diagnoses:disabled {
+  opacity: 1; background: var(--color-surface-raised); color: var(--color-muted); border: 1px solid var(--color-border);
+}
+/* The global busy ring is only right while saving, not when there is simply nothing to save. */
+.lab-surface .save-diagnoses:disabled:not([aria-busy='true'])::after { content: none; }
 .lab-parts, .lab-inspector { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
 
 /* Hardware Lab V2: focus / single-part views */

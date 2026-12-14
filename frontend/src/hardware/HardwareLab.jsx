@@ -142,7 +142,7 @@ function Workspace({ item, device, status, technician, data, setData, onSaved, s
     </main>
     <aside className="lab-inspector">
       <Inspector {...{selected,current,item,editable,edit,saving}} draft={drafts[selected]} />
-      {editable && <button className="button primary save-diagnoses" disabled={saving || !Object.keys(drafts).length}
+      {editable && <button className="button primary save-diagnoses" disabled={saving || !Object.keys(drafts).length} aria-busy={saving}
         onClick={save}>{saving?'Kaydediliyor…':'Tespitleri kaydet ('+Object.keys(drafts).length+')'}</button>}
       {technician && item && !editable && <p>Bu talebin tespitleri salt okunur.</p>}
       <Feedback error={error} notice={notice} dismiss={setNotice} />
