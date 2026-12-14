@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-const ARTWORK_PATH = '/images/technician-repair.jpeg';
+// Transparent cut of technician-repair.jpeg: the white backdrop is removed and its cyan
+// haze kept as translucent glow, so no light panel shows behind the illustration.
+const ARTWORK_PATH = '/images/technician-repair-cutout.png';
 
 export default function TechnicianArtwork() {
   const [missing, setMissing] = useState(false);
