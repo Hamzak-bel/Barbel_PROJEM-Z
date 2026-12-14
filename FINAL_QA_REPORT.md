@@ -130,3 +130,27 @@ Headless Edge + CDP, SwiftShader WebGL.
 - Fiziksel mobil/tablet cihaz ve gerçek GPU'da test yapılmadı; atölye mobilde zaten kapalı (klasik görünüm).
 - Hardware Lab penceresinin kendi başlığında logo yok (başlık "Donanım Laboratuvarı"; marka metni içermediği için eklenmedi).
 - Aşınma/çizik gibi yüzey kusurları 3D modelde görselleştirilmez (bkz. bölüm 10).
+## 13. Eski demo taleplere bileşen tespitleri
+`database/demo-data.sql` sonuna eklendi; yerel veritabanına uygulanmadan önce yedek alındı: `database/backups/servis_db-before-demo-diagnoses-20261214.sql` (git'e girmez, `.gitignore`).
+Talepler seri no + tam şikâyet metniyle eşleşir (id'ye bağlı değil); yalnız eksik (talep, bileşen) kayıtları eklenir. Durum mantığı: ATANDI → ön kontrol (İnceleme), TAMAMLANDI → yapılmış işlem, ONARILAMADI → onarılmayan bulgular (İşlem yok).
+
+| Talep | Cihaz · durum | Tespitler |
+|---|---|---|
+| SR-8 | Huawei MateBook D16 · Atandı | RAM (Orta), Grafik yongası (Yüksek), Anakart (Düşük) |
+| SR-18 | Huawei MateBook D16 · Tamamlandı | SSD (Yüksek · Değişim), Soğutma fanı (Düşük · Bakım) |
+| SR-9 | Lenovo ThinkPad E14 · Atandı | Klavye, Menteşeler (uygulamada girilmiş mevcut kayıtlar korundu), + Batarya eskimesi (Düşük) |
+| SR-19 | Lenovo ThinkPad E14 · Onarılamadı | Anakart (Yüksek), İşlemci (Orta), Soğutma fanı (Orta) — İşlem yok |
+| SR-10 | ASUS TUF Gaming A15 · Atandı | Wi-Fi modülü (Orta), Kablolar/anten (Düşük), USB portu (Düşük) |
+| SR-11 | Acer Aspire 5 · İncelemede | Soğutma fanı (Yüksek · Bakım), Soğutucu/termal macun (Orta · Bakım), Isı boruları (Düşük) |
+| SR-12 | Apple MacBook Air M2 · İncelemede | Batarya (Yüksek), Güç bağlantısı (Orta), Anakart şarj devresi (Düşük) |
+| SR-13 | Apple iPhone 13 · İncelemede | Ekran paneli (Yüksek · Değişim), Ekran flex kablosu (Orta) |
+| SR-14 | HP LaserJet M404dn · Onarımda | Diğer: besleme silindirleri (Yüksek · Değişim), Sensör kablosu (Düşük) |
+| SR-15 | LG UltraGear 27GN800 · Onarımda | Bağlantı kablosu (Yüksek · Onarım), DisplayPort (Orta), Panel (Düşük) |
+| SR-16 | Samsung Galaxy A55 · Tamamlandı | Batarya (Yüksek · Değişim), Şarj portu (Düşük · Bakım) |
+| SR-17 | Samsung Galaxy Tab S9 · Tamamlandı | Depolama (Düşük · İnceleme), Batarya kalibrasyonu (Düşük · Bakım) |
+
+Veritabanı: tespit 12 → 41 (+29); ikinci çalıştırmada değişmedi. Cihaz (17), talep (19), ödeme (1), talep durumları ve demo dışı talepler (SR-4/5/7) değişmedi.
+Toplam demo: **14 cihaz, 16 servis talebi, 41 donanım tespiti** (yalnız uygulamada girilmiş 2 kayıt seed'den farklı metinlidir).
+
+Test (gerçek veritabanı, müşteri + teknisyen): 7 laptop talebinde başlangıç seçimi, Arıza odağı + `›` ile her tespit (geometrik merkez, tamamen kadrajda) ve Tek parça yerleşmesi; 5 laptop dışı talepte 2D liste ("3D model bulunmuyor") ve doğru kayıt sayısı → **78/78 ✅**. `api-regression.mjs` ✅ (10/12, 3/3/2/3/1).
+`reading 'id'` istisnası bu turun ilk test çalıştırmasında 2 kez daha görüldü (yığın izi boş); tekrar ve sıfır profilli 2 çalıştırmada oluşmadı. Kaynağı hâlâ belirlenemedi.

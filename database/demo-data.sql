@@ -259,3 +259,127 @@ FROM (
 ) v
 WHERE v.request_id IS NOT NULL AND @demo_tech IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM component_diagnoses c WHERE c.service_request_id = v.request_id AND c.component = v.component);
+
+-- ---------------------------------------------------------------------------------------
+-- Component diagnoses for the original 12 DEMO-SM requests (2-3 per request), chosen from
+-- each complaint, the technician's request notes and the request status:
+-- ATANDI = first check only (INSPECTION), TAMAMLANDI = work that was done,
+-- ONARILAMADI = findings that were not repaired (NO_ACTION).
+-- Requests are matched by device serial + full issue text, so request ids do not matter.
+-- Insert-only and re-runnable: an existing (request, component) diagnosis is never
+-- overwritten or duplicated (e.g. diagnoses already entered in the app are kept).
+-- Phones, tablets, printers and monitors have no 3D model; the Hardware Lab lists them.
+-- ---------------------------------------------------------------------------------------
+INSERT INTO component_diagnoses (service_request_id, component, severity, diagnosis_note, repair_action, diagnosed_by)
+SELECT r.id, v.component, v.severity, v.note, v.action, t.id
+FROM (
+  -- Huawei MateBook D16 · ATANDI · no picture, external monitor dark as well.
+  SELECT 'DEMO-SM-2026-001' AS serial, 'Cihaz açılıyor ancak ekrana görüntü gelmiyor. Harici monitörde de görüntü alınamıyor.' AS issue,
+         'RAM' AS component, 'MEDIUM' AS severity, 'INSPECTION' AS action,
+         'Açılışta bellek eğitimi tamamlanmıyor olabilir; modül çıkarılıp kontaklar temizlenecek ve tek modülle test edilecek.' AS note
+  UNION ALL SELECT 'DEMO-SM-2026-001', 'Cihaz açılıyor ancak ekrana görüntü gelmiyor. Harici monitörde de görüntü alınamıyor.',
+         'GPU', 'HIGH', 'INSPECTION',
+         'Dahili ve harici ekranda görüntü olmaması grafik çıkışını işaret ediyor; grafik yongası besleme hattı ölçülecek.'
+  UNION ALL SELECT 'DEMO-SM-2026-001', 'Cihaz açılıyor ancak ekrana görüntü gelmiyor. Harici monitörde de görüntü alınamıyor.',
+         'MOTHERBOARD', 'LOW', 'INSPECTION',
+         'Anakart üzerinde gözle görülür hasar yok; görüntü devresi çevresinde termal kamera kontrolü yapılacak.'
+  -- Huawei MateBook D16 · TAMAMLANDI · slow system, SSD replaced.
+  UNION ALL SELECT 'DEMO-SM-2026-001', 'Bilgisayar normalden yavaş çalışıyor; uygulamalar açılırken uzun süre bekliyor.',
+         'SSD', 'HIGH', 'REPLACEMENT',
+         'SSD SMART raporunda sağlık uyarısı ve çok düşük okuma hızı ölçüldü. SSD yenilendi, sistem taşındı.'
+  UNION ALL SELECT 'DEMO-SM-2026-001', 'Bilgisayar normalden yavaş çalışıyor; uygulamalar açılırken uzun süre bekliyor.',
+         'COOLING_SYSTEM', 'LOW', 'MAINTENANCE',
+         'Fan kanatlarında toz birikimi yük altında hız düşüşüne katkı veriyordu; fan ve hava kanalı temizlendi.'
+  -- Lenovo ThinkPad E14 · ATANDI · keys not registering.
+  UNION ALL SELECT 'DEMO-SM-2026-002', 'Klavyenin bazı tuşları basmıyor; özellikle E, R ve boşluk tuşu aralıklı çalışıyor.',
+         'KEYBOARD', 'MEDIUM', 'REPLACEMENT',
+         'E, R ve boşluk tuşlarında aşınma; tuş altı kontakları aralıklı temas ediyor. Klavye modülü değişimi önerilir.'
+  UNION ALL SELECT 'DEMO-SM-2026-002', 'Klavyenin bazı tuşları basmıyor; özellikle E, R ve boşluk tuşu aralıklı çalışıyor.',
+         'HINGES', 'MEDIUM', 'REPAIR',
+         'Menteşelerde dengesiz sıkılık var; sağ menteşe vidası gevşemiş. Sıkılık ayarı ve vida sabitleme yapılacak.'
+  UNION ALL SELECT 'DEMO-SM-2026-002', 'Klavyenin bazı tuşları basmıyor; özellikle E, R ve boşluk tuşu aralıklı çalışıyor.',
+         'BATTERY', 'LOW', 'INSPECTION',
+         'Batarya döngü sayısı yüksek, kapasite tasarım değerinin %74 seviyesinde; müşteriye eskime bilgisi verilecek.'
+  -- Lenovo ThinkPad E14 · ONARILAMADI · shuts down, loud fan, corrosion.
+  UNION ALL SELECT 'DEMO-SM-2026-002', 'Cihaz açıldıktan kısa süre sonra kapanıyor; fan sesi normalden yüksek geliyor.',
+         'MOTHERBOARD', 'HIGH', 'NO_ACTION',
+         'Güç devresinde çok katmanlı hasar ve sıvı teması korozyonu; yedek anakart temin edilemediği için onarım yapılmadı.'
+  UNION ALL SELECT 'DEMO-SM-2026-002', 'Cihaz açıldıktan kısa süre sonra kapanıyor; fan sesi normalden yüksek geliyor.',
+         'CPU', 'MEDIUM', 'NO_ACTION',
+         'İşlemci soketi çevresinde korozyon izleri; anakart onarılamadığından ayrıca işlem yapılmadı.'
+  UNION ALL SELECT 'DEMO-SM-2026-002', 'Cihaz açıldıktan kısa süre sonra kapanıyor; fan sesi normalden yüksek geliyor.',
+         'COOLING_SYSTEM', 'MEDIUM', 'NO_ACTION',
+         'Fan yatağı aşınmış, yüksek ses buradan geliyor; ana arıza giderilemediği için fan değiştirilmedi.'
+  -- ASUS TUF Gaming A15 · ATANDI · Wi-Fi drops.
+  UNION ALL SELECT 'DEMO-SM-2026-003', 'Wi-Fi bağlantısı birkaç dakikada bir kesiliyor ve yeniden bağlanması gerekiyor.',
+         'WIFI_MODULE', 'MEDIUM', 'INSPECTION',
+         'Kablosuz modül sürücü değişse de bağlantı düşüyor; modül yerine oturtulup yedek modülle karşılaştırılacak.'
+  UNION ALL SELECT 'DEMO-SM-2026-003', 'Wi-Fi bağlantısı birkaç dakikada bir kesiliyor ve yeniden bağlanması gerekiyor.',
+         'CABLES', 'LOW', 'INSPECTION',
+         'Anten kabloları menteşe geçişinde sıkışmış görünüyor; kablo yalıtımı ve konnektörler kontrol edilecek.'
+  UNION ALL SELECT 'DEMO-SM-2026-003', 'Wi-Fi bağlantısı birkaç dakikada bir kesiliyor ve yeniden bağlanması gerekiyor.',
+         'PORTS', 'LOW', 'INSPECTION',
+         'Ön kontrolde sol USB-A portunda gevşeklik ve hafif ezilme görüldü; müşteriye bildirilecek.'
+  -- Acer Aspire 5 · İNCELEMEDE · overheating and shutdowns.
+  UNION ALL SELECT 'DEMO-SM-2026-004', 'Cihaz yoğun kullanımda aşırı ısınıyor ve bazen kendiliğinden kapanıyor.',
+         'COOLING_SYSTEM', 'HIGH', 'MAINTENANCE',
+         'Fan yüksek devirde gürültülü, hava çıkışı zayıf; fan ve kanatlar temizlenip yatak durumu tekrar ölçülecek.'
+  UNION ALL SELECT 'DEMO-SM-2026-004', 'Cihaz yoğun kullanımda aşırı ısınıyor ve bazen kendiliğinden kapanıyor.',
+         'HEATSINK', 'MEDIUM', 'MAINTENANCE',
+         'Soğutucu bloktaki termal macun kurumuş ve çatlamış; macun yenilenecek.'
+  UNION ALL SELECT 'DEMO-SM-2026-004', 'Cihaz yoğun kullanımda aşırı ısınıyor ve bazen kendiliğinden kapanıyor.',
+         'HEAT_PIPES', 'LOW', 'INSPECTION',
+         'Isı borusu uçları arasında sıcaklık farkı yüksek; bakım sonrası yük testiyle performansı doğrulanacak.'
+  -- Apple MacBook Air M2 · İNCELEMEDE · battery not charging.
+  UNION ALL SELECT 'DEMO-SM-2026-005', 'Batarya adaptör takılıyken dolmuyor; cihaz yalnızca adaptör bağlıyken çalışıyor.',
+         'BATTERY', 'HIGH', 'INSPECTION',
+         'Batarya hücre gerilimleri dengesiz ve şarj kabul etmiyor; batarya yönetim testi sürüyor, değişim ihtimali yüksek.'
+  UNION ALL SELECT 'DEMO-SM-2026-005', 'Batarya adaptör takılıyken dolmuyor; cihaz yalnızca adaptör bağlıyken çalışıyor.',
+         'POWER_CONNECTOR', 'MEDIUM', 'INSPECTION',
+         'USB-C şarj portunda hafif oksitlenme var; adaptör çıkışı normal, port temizlenip tekrar ölçülecek.'
+  UNION ALL SELECT 'DEMO-SM-2026-005', 'Batarya adaptör takılıyken dolmuyor; cihaz yalnızca adaptör bağlıyken çalışıyor.',
+         'MOTHERBOARD', 'LOW', 'INSPECTION',
+         'Şarj devresi bileşenlerinde görünür hasar yok; batarya değişimi sonrası şarj akımı tekrar ölçülecek.'
+  -- Apple iPhone 13 · İNCELEMEDE · touch fails at the bottom edge.
+  UNION ALL SELECT 'DEMO-SM-2026-006', 'Telefonun dokunmatik ekranı özellikle alt kenarda dokunuşları algılamıyor.',
+         'DISPLAY', 'HIGH', 'REPLACEMENT',
+         'Ekran panelinin alt bölgesinde dokunmatik katman tepki vermiyor; panel değişimi gerekiyor.'
+  UNION ALL SELECT 'DEMO-SM-2026-006', 'Telefonun dokunmatik ekranı özellikle alt kenarda dokunuşları algılamıyor.',
+         'CABLES', 'MEDIUM', 'INSPECTION',
+         'Ekran bağlantı flex kablosunda kıvrım izi var; panel değişiminde kablo ve konnektör de kontrol edilecek.'
+  -- HP LaserJet M404dn · ONARIMDA · paper jams at the input.
+  UNION ALL SELECT 'DEMO-SM-2026-009', 'Yazıcı birkaç sayfa bastıktan sonra kâğıdı giriş bölümünde sıkıştırıyor.',
+         'OTHER', 'HIGH', 'REPLACEMENT',
+         'Kâğıt besleme silindirleri aşınmış ve kaygan; silindir seti değiştiriliyor.'
+  UNION ALL SELECT 'DEMO-SM-2026-009', 'Yazıcı birkaç sayfa bastıktan sonra kâğıdı giriş bölümünde sıkıştırıyor.',
+         'CABLES', 'LOW', 'INSPECTION',
+         'Kâğıt algılama sensörü kablosunda toz birikimi; temizlik sonrası test baskılarıyla kontrol edilecek.'
+  -- LG UltraGear 27GN800 · ONARIMDA · flicker at high refresh rate.
+  UNION ALL SELECT 'DEMO-SM-2026-010', 'Monitörde özellikle yüksek yenileme hızında kısa süreli görüntü titremesi oluyor.',
+         'CABLES', 'HIGH', 'REPAIR',
+         'Güç kartı ile ana kart arasındaki bağlantı kablosunun soketinde kararsız temas; soket ve kablo yenileniyor.'
+  UNION ALL SELECT 'DEMO-SM-2026-010', 'Monitörde özellikle yüksek yenileme hızında kısa süreli görüntü titremesi oluyor.',
+         'PORTS', 'MEDIUM', 'INSPECTION',
+         'DisplayPort girişinde kablo oynatınca kısa kesinti oluyor; port lehimleri kontrol edilecek.'
+  UNION ALL SELECT 'DEMO-SM-2026-010', 'Monitörde özellikle yüksek yenileme hızında kısa süreli görüntü titremesi oluyor.',
+         'DISPLAY', 'LOW', 'INSPECTION',
+         'Panelde ölü piksel veya çizgi yok; bağlantı onarımı sonrası uzun süreli görüntü testi yapılacak.'
+  -- Samsung Galaxy A55 · TAMAMLANDI · battery drains quickly.
+  UNION ALL SELECT 'DEMO-SM-2026-007', 'Telefonun bataryası kısa sürede tükeniyor ve bekleme sırasında olağandışı güç kaybı yaşanıyor.',
+         'BATTERY', 'HIGH', 'REPLACEMENT',
+         'Batarya kapasitesi üretici sınırının altına düşmüş; batarya yenilendi, şarj döngüsü testi tamamlandı.'
+  UNION ALL SELECT 'DEMO-SM-2026-007', 'Telefonun bataryası kısa sürede tükeniyor ve bekleme sırasında olağandışı güç kaybı yaşanıyor.',
+         'PORTS', 'LOW', 'MAINTENANCE',
+         'USB-C şarj portunda toz ve lif birikimi bağlantıyı zayıflatıyordu; port temizlendi.'
+  -- Samsung Galaxy Tab S9 · TAMAMLANDI · boot loop after interrupted update.
+  UNION ALL SELECT 'DEMO-SM-2026-008', 'Tablet açılış sırasında hata veriyor ve başlangıç ekranında uzun süre takılı kalıyor.',
+         'SSD', 'LOW', 'INSPECTION',
+         'Dahili depolama testi normal; açılış bölümü yazılımsal olarak bozulmuştu, donanım değişimi gerekmedi.'
+  UNION ALL SELECT 'DEMO-SM-2026-008', 'Tablet açılış sırasında hata veriyor ve başlangıç ekranında uzun süre takılı kalıyor.',
+         'BATTERY', 'LOW', 'MAINTENANCE',
+         'Güncelleme sırasında batarya kritik seviyeye düşmüş; tam şarj-deşarj kalibrasyonu yapıldı.'
+) v
+JOIN devices d ON d.serial_number = v.serial
+JOIN users t ON t.email = 'teknisyen@servis.local' AND t.role = 'TECHNICIAN'
+JOIN service_requests r ON r.device_id = d.id AND r.technician_id = t.id AND r.issue_description = v.issue
+WHERE NOT EXISTS (SELECT 1 FROM component_diagnoses c WHERE c.service_request_id = r.id AND c.component = v.component);
