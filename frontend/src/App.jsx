@@ -11,6 +11,7 @@ import ImmersiveLogin from './immersive/ImmersiveLogin.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
 import BarbelRobot from './components/BarbelRobot.jsx';
+import SupportAssistant from './components/SupportAssistant.jsx';
 
 const THEME_KEY = 'servis-masasi-theme';
 const STATUS_LABELS = {
@@ -121,7 +122,8 @@ export default function App() {
   };
 
   const logout = () => run(async () => {
-    await apiRequest('/auth/logout', { method: 'POST' }); leaveWorkshop(); setReady(false); setUser(null); setRequests([]); setDevices([]); setSelected(null);
+    // Signing out inside the workshop keeps the tour open: the robot turns back into the visitor form.
+    await apiRequest('/auth/logout', { method: 'POST' }); setPanel(null); setSelected(null); setReady(false); setUser(null); setRequests([]); setDevices([]); setSelected(null);
   });
 
   const addDevice = (event) => {
@@ -151,26 +153,30 @@ export default function App() {
   };
 
   const refresh = () => user && run(() => loadData(user.role), 'Bilgiler yenilendi.');
-  if (!user) return <ImmersiveLogin onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} />;
-
-  const technician = user.role === 'TECHNICIAN';
+  const technician = user?.role === 'TECHNICIAN';
   const openWorkshop = () => {
     if (!supportsWorkshop()) return setError('WebGL 2 kullanılamıyor. Klasik görünüm açık.');
-    setError(''); setWorkshop(true);
+    setError(''); setNotice(''); setWorkshop(true);
   };
   const navigate = (nextView, filter = 'ALL') => { setView(nextView); setRequestFilter(filter); setSelected(null); };
   const openRequest = (request) => { setView('requests'); setSelected(request); };
   const deviceProps = { onAdd:addDevice, onRequest:addRequest, busy, pendingForm };
   const detail = selected && <RequestDetail notify={setNotice} item={selected} technician={technician} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} pendingForm={pendingForm} />;
-  if (workshop && !mobile) return <ServiceCenter user={user} requests={requests} devices={devices} statuses={STATUS_LABELS} logout={logout} exit={leaveWorkshop}
-    theme={theme} toggle={toggleTheme} panel={panel} onPanel={changePanel} busy={busy} error={error}>
+  // The workshop is the same element for visitors and signed-in users, so signing in there keeps
+  // the scene, the robot's position and the camera; only the robot's role form changes.
+  let screen;
+  if (workshop && !mobile) screen = <ServiceCenter user={user} requests={requests} devices={devices} statuses={STATUS_LABELS} logout={logout} exit={leaveWorkshop}
+    theme={theme} toggle={toggleTheme} panel={panel} onPanel={changePanel} busy={busy} error={user ? error : ''}
+    signIn={{ onSubmit: login, busy, error, notice }} onRequest={setSelected}>
     <Feedback error={error} notice={notice} dismiss={setNotice} />
     {panel && <div hidden={Boolean(selected)}>
-      <StationContent key={panel.id} station={panel.id} devices={devices} requests={requests}
+      <StationContent key={panel.id} station={panel.id} devices={devices} requests={requests} filter={panel.filter}
         technician={technician} onSelect={setSelected} deviceProps={deviceProps} />
     </div>}
     {detail}
   </ServiceCenter>;
+  else if (!user) screen = <ImmersiveLogin onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} onExplore={openWorkshop} />;
+  if (screen) return <>{screen}<SupportAssistant role={user?.role || 'GUEST'} /></>;
 
   const page = selected
     ? { title: technician ? 'Servis talebini güncelle' : 'Servis talebi detayı', description: technician ? 'Arıza tespitini, yapılan işlemi ve güncel servis durumunu kaydedin.' : 'Servis sürecini, teknisyen notlarını ve maliyet bilgilerini inceleyin.' }
@@ -180,7 +186,7 @@ export default function App() {
         ? { title: 'Cihazlarım', description: 'Cihazlarınızı kaydedin ve ihtiyaç duyduğunuzda servis talebi oluşturun.' }
         : { title: 'Servis taleplerim', description: 'Açtığınız servis taleplerinin durumunu ve maliyet bilgilerini takip edin.' };
 
-  return (
+  return <>
     <div className="app-frame">
       <aside className="sidebar">
         <a className="brand" href="#top"><BrandLogo size={38} className="sidebar-logo" /><span className="brand-word">BARBEL</span></a>
@@ -213,7 +219,8 @@ export default function App() {
         </div>
       </main>
     </div>
-  );
+    <SupportAssistant role={user.role} />
+  </>;
 }
 
 function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm }) {
@@ -298,7 +305,7 @@ function RequestOverview({ requests, technician }) {
   );
 }
 
-function StationContent({ station, devices, requests, technician, onSelect, deviceProps }) {
+function StationContent({ station, devices, requests, technician, onSelect, deviceProps, filter }) {
   const [deviceId, setDeviceId] = useState('');
   if (station === 'login') return <UserDevices devices={devices} requests={requests} {...deviceProps} />;
   if (station === 'control') return <RequestOverview requests={requests} technician={technician} />;
@@ -320,7 +327,7 @@ function StationContent({ station, devices, requests, technician, onSelect, devi
   }
   const payment = station === 'payment';
   const rows = payment ? requests.filter(item => item.status === 'TAMAMLANDI' && item.finalCost != null) : requests;
-  return <RequestList compact={station !== 'bench'} technician={technician} requests={rows} onSelect={onSelect}
+  return <RequestList compact={station !== 'bench'} technician={technician} requests={rows} onSelect={onSelect} filter={filter}
     title={payment ? 'Nihai tutarı belirlenmiş tamamlanan servisler' : station === 'history' ? 'Geçmişini görmek için bir talep seçin' : undefined} />;
 }
 
@@ -328,8 +335,9 @@ const OPEN_STATUSES = ['ATANDI', 'İNCELEMEDE', 'INCELEMEDE', 'ONARIMDA'];
 
 function RequestList({ requests, technician = false, onSelect, compact = false, title, filter, onFilter }) {
   const [search, setSearch] = useState('');
-  const [ownFilter, setOwnFilter] = useState('ALL');
-  const statusFilter = filter ?? ownFilter;
+  // Controlled when onFilter is given; otherwise filter only sets the starting value.
+  const [ownFilter, setOwnFilter] = useState(onFilter ? 'ALL' : filter ?? 'ALL');
+  const statusFilter = onFilter ? filter : ownFilter;
   const setStatusFilter = onFilter ?? setOwnFilter;
   const visibleRequests = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('tr-TR');

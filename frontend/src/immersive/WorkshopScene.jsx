@@ -7,8 +7,12 @@ import { stations, canOpen } from './stations.js';
 import { advance, nearby } from './movement.js';
 
 const directions = new Set(['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
+const ENTER = new Set(['Enter','NumpadEnter']);
+// Enter belongs to the focused control when one is focused (form fields, buttons, links, open dialogs).
+const OWN_ENTER = 'input, textarea, select, button, a[href], summary, [contenteditable="true"], [role="dialog"], dialog';
+const head = new Vector3();
 
-function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker, panel, day }) {
+function Simulation({ active, reduced, onHint, interact, fail, user, onHover, activeId, marker, panel, day, balloon, summary, onRobotHover, onRobotSelect }) {
   const robot = useRef({ x:0, z:.7, vx:0, vz:0, angle:0, roll:0 });
   const keys = useRef(new Set());
   const current = useRef(null);
@@ -43,17 +47,22 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
   useEffect(() => {
     if (!active) return;
     const held = keys.current;
-    const clear = () => held.clear();
+    let enterDown = false;
+    const clear = () => { held.clear(); enterDown = false; };
     function down(event) {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (directions.has(event.code)) {
+        if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
         event.preventDefault();
         held.add(event.code);
-      } else if (event.code === 'KeyE' && !event.repeat && current.current) {
-        interact(current.current.id);
+      } else if (ENTER.has(event.code)) {
+        // One press opens one station: held-down repeats are ignored until the key is released.
+        if (event.repeat || enterDown || event.target.closest?.(OWN_ENTER) || document.querySelector('dialog[open]')) return;
+        enterDown = true;
+        if (current.current) { event.preventDefault(); interact(current.current.id); }
       }
     }
-    const up = event => held.delete(event.code);
+    const up = event => { held.delete(event.code); if (ENTER.has(event.code)) enterDown = false; };
     window.addEventListener('keydown',down);
     window.addEventListener('keyup',up);
     window.addEventListener('blur',clear);
@@ -94,6 +103,19 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
     camera.position.y += (y-camera.position.y)*blend;
     camera.position.z = 14+target.z;
     camera.lookAt(target);
+    // Keep the speech balloon over the robot's head (screen space, only when it moved).
+    if (balloon.current) {
+      head.set(r.x, 2.15, r.z).project(camera);
+      // Clamped so the balloon never slides under the top bar or past the canvas edges.
+      const card = balloon.current.firstElementChild, half = (card?.offsetWidth || 300)/2;
+      const x = Math.round(Math.min(size.width-half-12, Math.max(half+12, (head.x+1)/2*size.width)));
+      const y = Math.round(Math.max((card?.offsetHeight || 170)+84, (1-head.y)/2*size.height));
+      const place = x+','+y;
+      if (balloon.current.dataset.at !== place) {
+        balloon.current.dataset.at = place;
+        balloon.current.style.transform = `translate(`+x+`px,`+y+`px)`;
+      }
+    }
   }, -1);
 
   return <>
@@ -113,7 +135,8 @@ function Simulation({ active, reduced, onHint, interact, fail, user, onHover, ac
         </mesh>
       </group>;
     })}
-    <ServiceRobot robot={robot} reduced={reduced} />
+    <ServiceRobot robot={robot} reduced={reduced} role={user ? user.role : 'GUEST'} near={current} summary={summary}
+      onHover={onRobotHover} onSelect={onRobotSelect} />
   </>;
 }
 

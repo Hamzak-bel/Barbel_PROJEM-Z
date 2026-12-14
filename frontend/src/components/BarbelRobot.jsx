@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { hoverSound } from './robotSound.js';
 import '../styles/robot.css';
 
 const COLLAPSE_KEY = 'barbel-robot-collapsed';
@@ -44,7 +45,7 @@ export default function BarbelRobot({ role = 'GUEST', message, detail, actions =
   </section>;
 
   return <section className={`barbel-robot robot-${tone} ${className}`} aria-label="Barbel Robot">
-    <div className="robot-avatar"><RobotFace /><span className="robot-status" aria-hidden="true" /></div>
+    <div className="robot-avatar" onPointerEnter={hoverSound}><RobotFace /><span className="robot-status" aria-hidden="true" /></div>
     <div className="robot-body">
       <header className="robot-header">
         <strong>Barbel Robot</strong><span className="robot-role">{ROLE_LABELS[role] || ROLE_LABELS.GUEST}</span>

@@ -625,3 +625,36 @@
   }
   .technician-artwork[data-tracking] .artwork-spotlight { opacity: .12; transition-duration: 180ms, 85ms; }
 }
+
+/* Clickable login logo and its lightbox. */
+.login-logo-zoom { display: grid; padding: 0; border: 0; border-radius: 14px; background: none; cursor: zoom-in; transition: transform 200ms var(--ease), filter 200ms; }
+.login-logo-zoom:hover { transform: scale(1.06); filter: drop-shadow(0 0 10px #36d9f566); }
+.login-logo-zoom:focus-visible { outline: 2px solid var(--login-cyan, #36d9f5); outline-offset: 4px; }
+.logo-lightbox { padding: 0; border: 0; background: transparent; color: #f2f8fb; overflow: visible; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+.logo-lightbox::backdrop { background: #030a14b3; backdrop-filter: blur(8px); animation: lightbox-fade 220ms ease both; }
+.logo-lightbox figure { position: relative; display: grid; justify-items: center; gap: 14px; margin: 0; padding: 28px 28px 22px; animation: lightbox-in 260ms var(--ease) both; }
+.logo-lightbox img { display: block; width: min(64vmin, 480px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 18px #2fb8ff55) drop-shadow(0 0 42px #36d9f533); }
+.logo-lightbox figcaption { font-size: 20px; font-weight: 800; letter-spacing: .2em; text-align: center; }
+.logo-lightbox figcaption small { display: block; margin-top: 6px; color: #9fd8df; font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; }
+.logo-lightbox-close { position: absolute; top: 0; right: 0; display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 1px solid #ffffff2e; border-radius: 12px; background: #0e1724cc; color: #e8f0f6; cursor: pointer; }
+.logo-lightbox-close:hover { border-color: #36d9f5; }
+.logo-lightbox-close:focus-visible { outline: 2px solid #36d9f5; outline-offset: 2px; }
+.logo-lightbox-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.logo-lightbox[data-closing] figure { animation: lightbox-out 180ms ease both; }
+.logo-lightbox[data-closing]::backdrop { animation: lightbox-fade-out 180ms ease both; }
+:root[data-theme='light'] .logo-lightbox { color: #10233a; }
+:root[data-theme='light'] .logo-lightbox::backdrop { background: #dfe9f0b8; }
+:root[data-theme='light'] .logo-lightbox figcaption small { color: #087f8c; }
+:root[data-theme='light'] .logo-lightbox-close { border-color: #10233a26; background: #ffffffd9; color: #10233a; }
+@keyframes lightbox-in { from { opacity: 0; transform: scale(.86); } }
+@keyframes lightbox-out { to { opacity: 0; transform: scale(.9); } }
+@keyframes lightbox-fade { from { opacity: 0; } }
+@keyframes lightbox-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-lightbox figure, .logo-lightbox::backdrop, .login-logo-zoom { animation: none !important; transition: none; }
+}
+/* The sign-in column scrolls on its own when the card (with Barbel Robot) is taller than the screen;
+   'safe' keeps the top of the card reachable instead of centring it off screen. */
+@media (min-width: 761px) {
+  .login-panel-wrap { overflow-y: auto; align-items: safe center; }
+}

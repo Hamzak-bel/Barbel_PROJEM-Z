@@ -3,7 +3,7 @@
 
 [Uygulama ve test raporu](HARDWARE_LAB_REPORT.md) · [Kontrol noktaları](HARDWARE_LAB_CHECKPOINT.md)
 
-Menüden veya atölyede onarım masasına yaklaşıp E ile açın. Misafir genel modeli inceler. Atanmış teknisyen açık bir talepte parça, seviye, açıklama ve işlem seçerek kaydeder. Müşteri kendi talep detayından tespitleri görür. Boş liste cihazın test edildiğini göstermez. Model temsili olup otomatik teşhis yapmaz.
+Menüden veya atölyede onarım masasına yaklaşıp Enter ile açın. Misafir genel modeli inceler. Atanmış teknisyen açık bir talepte parça, seviye, açıklama ve işlem seçerek kaydeder. Müşteri kendi talep detayından tespitleri görür. Boş liste cihazın test edildiğini göstermez. Model temsili olup otomatik teşhis yapmaz.
 
 Mevcut final sprint kurulumunda yalnız 003 eksikse yedekten sonra sadece bu dosyayı uygulayın. Önceki sürümler için sıra aşağıdadır.
 

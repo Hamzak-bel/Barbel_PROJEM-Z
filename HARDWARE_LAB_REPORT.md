@@ -4,7 +4,7 @@ Dal feature/hardware-lab. Korunan taban 2f3a2ce, açıklamalı etiket v2.0-immer
 
 ## Sunum akışı
 
-1. Atölyede onarım masasında E ile genel modeli açın. Kaydırıcıyı hareket ettirin, RAM seçip odaklanın. Kapatınca robot aynı yerde kalır.
+1. Atölyede onarım masasında Enter ile genel modeli açın. Kaydırıcıyı hareket ettirin, RAM seçip odaklanın. Kapatınca robot aynı yerde kalır.
 2. Teknisyen kendisine atanmış açık talepte listeden veya modelden bir parça seçer. Seviye, açıklama ve işlem doldurulur. Birden çok tespit birlikte kaydedilebilir.
 3. Müşteri kendi talebini açar. Kayıtlı tespitler arasında gezinip ilgili parçaya odaklanır. Turuncu ve yüksek seviyede kırmızı etiketlerin yanında metin bulunur. Tahmini ve nihai maliyetler mevcut talebe aittir. Normal parça rengi test sonucu değildir.
 
