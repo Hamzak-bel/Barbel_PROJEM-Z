@@ -215,10 +215,13 @@ td strong { color: var(--color-text); font-size: 11px; }
 
 .status-flow { margin: 23px 0; padding: 18px 16px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); background: #0d1827; }
 .flow-track { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.flow-track::before { position: absolute; top: 15px; right: 8%; left: 8%; height: 2px; background: #334356; content: ''; }
-.flow-stage { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; color: var(--color-muted); text-align: center; }
-.flow-node { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #405064; border-radius: 50%; background: #172337; color: #9aabbc; font-size: 9px; transition: transform var(--transition-base), background var(--transition-base), color var(--transition-base), box-shadow var(--transition-base); }
-.flow-label { font-size: 10px; }
+/* Connectors run from each node's centre to the previous one, so the line never passes the end nodes. */
+.status-flow { --node: 31px; --flow-gap: 8px; }
+.flow-stage:not(:first-child)::before { position: absolute; z-index: 0; top: calc(var(--node) / 2 - 1px); right: 50%; width: calc(100% + var(--flow-gap)); height: 2px; border-radius: 2px; background: #334356; content: ''; }
+.flow-stage:is(.is-complete, .is-current):not(:first-child)::before { background: linear-gradient(90deg, #42ea9199, var(--color-cyan)); }
+.flow-stage { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; color: var(--color-muted); text-align: center; }
+.flow-node { position: relative; z-index: 1; display: grid; width: var(--node); height: var(--node); place-items: center; border: 1px solid #405064; border-radius: 50%; background: #172337; color: #9aabbc; font-size: 9px; transition: transform var(--transition-base), background var(--transition-base), color var(--transition-base), box-shadow var(--transition-base); }
+.flow-label { font-size: 10px; line-height: 1.25; overflow-wrap: anywhere; }
 .flow-stage.is-complete .flow-node { border-color: #42ea9166; background: #164432; color: #8cf0b6; }
 .flow-stage.is-complete .flow-label { color: var(--color-text-soft); }
 .flow-stage.is-current .flow-node { transform: scale(1.08); border-color: var(--color-cyan); background: #16404a; box-shadow: 0 0 0 4px #54e4e41c, 0 0 16px #54e4e433; color: #a6ffff;  }
@@ -227,9 +230,9 @@ td strong { color: var(--color-text); font-size: 11px; }
 .flow-outcome-success { color: var(--color-success); }
 .status-flow-failed { border-color: #ff9da744; }
 .status-flow-compact { margin: 18px 0 0; padding: 0; border: 0; background: transparent; }
-.status-flow-compact .flow-track { gap: 4px; }
-.status-flow-compact .flow-track::before { top: 12px; right: 7%; left: 7%; }
-.status-flow-compact .flow-node { width: 25px; height: 25px; font-size: 8px; }
+.status-flow-compact { --node: 25px; --flow-gap: 4px; }
+.status-flow-compact .flow-track { gap: var(--flow-gap); }
+.status-flow-compact .flow-node { font-size: 8px; }
 .status-flow-compact .flow-label { font-size: 8px; }
 .status-flow-compact .flow-stage.is-complete .flow-label, .status-flow-compact .flow-stage.is-current .flow-label { color: #e8f4f7; }
 .status-flow-compact .flow-stage.is-current .flow-node { background: #16404a; }
@@ -267,12 +270,15 @@ td strong { color: var(--color-text); font-size: 11px; }
 :root[data-theme='light'] .panel-icon, :root[data-theme='light'] .device-symbol, :root[data-theme='light'] .empty-icon { border-color: #0b87932a; background: #eaf6f7; color: #087f8c; }
 :root[data-theme='light'] .quick-panel { border-color: #1e5660; background: radial-gradient(ellipse at 100% 0%, #145264, transparent 58%), linear-gradient(145deg, #102335, #101a2a); color: #f5f7fb; }
 :root[data-theme='light'] .quick-panel .muted { color: #d5e1e8; }
-:root[data-theme='light'] .quick-panel .status-flow-compact .flow-track::before { background: #607d8b; }
+:root[data-theme='light'] .quick-panel .status-flow-compact { border: 0; background: transparent; }
+:root[data-theme='light'] .quick-panel .flow-stage:not(:first-child)::before { background: #607d8b; }
+:root[data-theme='light'] .quick-panel .flow-stage:is(.is-complete, .is-current):not(:first-child)::before { background: linear-gradient(90deg, #42ea9199, var(--color-cyan)); }
 :root[data-theme='light'] .quick-panel .flow-node { border-color: #678b91; background: #14313a; }
 :root[data-theme='light'] .form-grid :is(input, select), :root[data-theme='light'] .stack-form :is(input, select, textarea), :root[data-theme='light'] .work-form :is(input, select, textarea), :root[data-theme='light'] .search-field input, :root[data-theme='light'] .filter-field select { border-color: #cbd9e0; color: var(--color-field-text); }
 :root[data-theme='light'] .status-flow, :root[data-theme='light'] .detail-info-card { border-color: var(--color-border); background: #f7fafb; }
 :root[data-theme='light'] .flow-node { border-color: #c8d6df; background: #ffffff; color: #61768a; }
-:root[data-theme='light'] .flow-track::before { background: #ccd9e0; }
+:root[data-theme='light'] .flow-stage:not(:first-child)::before { background: #ccd9e0; }
+:root[data-theme='light'] .flow-stage:is(.is-complete, .is-current):not(:first-child)::before { background: linear-gradient(90deg, #80cba0, #0b8b98); }
 :root[data-theme='light'] .flow-stage.is-complete .flow-node { border-color: #80cba0; background: #e5f7ec; color: #187345; }
 :root[data-theme='light'] .flow-stage.is-current .flow-node { border-color: #0b8b98; background: #e0f5f5; color: #087f8c; }
 :root[data-theme='light'] .flow-stage.is-complete .flow-label { color: #34495f; }
@@ -307,9 +313,11 @@ td strong { color: var(--color-text); font-size: 11px; }
   .table-tools { align-items: stretch; flex-direction: column; padding: 0 14px 14px; }
   .filter-field { justify-content: space-between; }
   .filter-field select { flex: 1; }
-  .flow-track { gap: 3px; }
+  .status-flow { --node: 27px; --flow-gap: 3px; }
+  .flow-track { gap: var(--flow-gap); }
   .flow-label { font-size: 8px; }
-  .flow-node { width: 27px; height: 27px; }
+  .status-flow-compact { --node: 25px; }
+  .status-flow-compact .flow-label { font-size: 9px; }
   .detail-title { align-items: flex-start; }
   .summary-final strong { font-size: 15px; }
 }
@@ -383,9 +391,12 @@ td strong { color: var(--color-text); font-size: 11px; }
   .dashboard-grid { grid-template-columns: minmax(0,1fr); }
   .device-panel, .quick-panel { grid-column: 1; }
 }
+/* The process card keeps its own height instead of stretching beside the long device list. */
+.quick-panel { align-self: start; }
 @media(max-width: 560px) {
   .app-frame .status-flow:not(.status-flow-compact) .flow-track:not([hidden]) { grid-template-columns: 1fr; gap: 12px; }
-  .status-flow:not(.status-flow-compact) .flow-track::before { inset: 8px auto 8px 13px; width: 2px; height: auto; }
+  .status-flow:not(.status-flow-compact) .flow-stage:not(:first-child)::before { top: calc(-12px - var(--node) / 2); right: auto; left: calc(var(--node) / 2 - 1px); width: 2px; height: calc(var(--node) + 12px); }
+  .status-flow:not(.status-flow-compact) .flow-stage { gap: 12px; min-height: var(--node); }
   .status-flow:not(.status-flow-compact) .flow-stage { display: flex; align-items: center; }
   .app-frame .status-flow:not(.status-flow-compact) .flow-label { font-size: 13px; }
 }
