@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import BrandLogo from './BrandLogo.jsx';
 
 export function Receipt({ item, payment, technicianName, number, money }) {
   const dialog = useRef(null);
@@ -13,7 +14,7 @@ export function Receipt({ item, payment, technicianName, number, money }) {
   return <>
     <button className="button primary receipt-open" onClick={() => dialog.current.showModal()}>Makbuzu görüntüle</button>
     {createPortal(<dialog className="receipt" ref={dialog} aria-labelledby="receipt-title">
-      <header>Servis Masası</header>
+      <header><BrandLogo size={26} />BARBEL</header>
       <h2 id="receipt-title">Servis makbuzu</h2>
       <strong>DEMO — Mali Belge Değildir</strong>
       <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

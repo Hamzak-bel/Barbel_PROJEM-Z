@@ -248,6 +248,19 @@ td strong { color: var(--color-text); font-size: 11px; }
 
 :root[data-theme='light'] .app-frame { color: var(--color-text); }
 :root[data-theme='light'] .brand-mark { border-color: #0b879344; background: linear-gradient(145deg, #e9f7f7, #d9eeee); color: #087f8c; box-shadow: 0 4px 14px #087f8c18; }
+/* BARBEL logo mark (public/images/logo-mark.png): transparent cut of images/logo.png, no tile behind it.
+   A restrained glow follows the B's outline; light theme uses a soft shadow plus a faint blue halo. */
+.brand-logo {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 0 1px #8fe3ff8c) drop-shadow(0 0 7px #2fa8ff52);
+}
+:root[data-theme='light'] .brand-logo { filter: drop-shadow(0 2px 3px #0b31581f) drop-shadow(0 0 6px #1f8fe62e); }
+.brand .brand-word { font-size: 17px; font-weight: 850; letter-spacing: .14em; }
+.breadcrumb { display: inline-flex; align-items: center; gap: 7px; letter-spacing: .08em; font-weight: 700; }
+.breadcrumb .brand-logo { filter: none; }
 :root[data-theme='light'] .main-panel { color: var(--color-text); }
 :root[data-theme='light'] .today-chip { border-color: var(--color-border); background: #ffffffc9; color: var(--color-muted); }
 :root[data-theme='light'] .metric-card, :root[data-theme='light'] .panel { color: var(--color-text); }

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { apiRequest } from './api/apiClient.js';
 import ImmersiveLogin from './immersive/ImmersiveLogin.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
+import BrandLogo from './components/BrandLogo.jsx';
 
 const THEME_KEY = 'servis-masasi-theme';
 const STATUS_LABELS = {
@@ -174,7 +175,7 @@ export default function App() {
   return (
     <div className="app-frame">
       <aside className="sidebar">
-        <a className="brand" href="#top"><span className="brand-mark">S</span><span>Servis<span className="brand-light">Masası</span></span></a>
+        <a className="brand" href="#top"><BrandLogo size={38} className="sidebar-logo" /><span className="brand-word">BARBEL</span></a>
         <nav className="side-nav" aria-label="Ana gezinme">
           {user.role === 'USER' ? <>
             <button aria-current={view === 'devices' ? 'page' : undefined} onClick={() => { setView('devices'); setSelected(null); }}><Icon name="laptop" /> <span>Cihazlarım</span><small>{devices.length}</small></button>
@@ -187,7 +188,7 @@ export default function App() {
         <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" aria-label="Oturumu kapat" onClick={logout}><Icon name="logout" /> <span>Oturumu kapat</span></button></div>
       </aside>
       <main className="main-panel" id="top">
-        <header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions">
+        <header className="topbar"><div><span className="breadcrumb"><BrandLogo size={20} />BARBEL</span><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions">
           {!mobile && !selected && <button className="button workshop-start" disabled={busy || !ready}
             onClick={() => {
               if (!supportsWorkshop()) return setError('WebGL 2 kullanılamıyor. Klasik görünüm açık.');

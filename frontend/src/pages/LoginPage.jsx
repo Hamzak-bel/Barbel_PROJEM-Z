@@ -2,6 +2,7 @@ import { Form } from '../components/Feedback.jsx';
 import { useState } from 'react';
 import TechnicianArtwork from '../components/TechnicianArtwork.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 import '../styles/login.css';
 
 export default function LoginPage({ onSubmit, busy, error, notice, theme, onToggleTheme }) {
@@ -11,15 +12,12 @@ export default function LoginPage({ onSubmit, busy, error, notice, theme, onTogg
     <main className="login-screen">
       <ThemeToggle theme={theme} onToggle={onToggleTheme} className="login-theme-toggle" />
       <section className="login-story" aria-labelledby="login-headline">
-        <a className="login-brand" href="#login" aria-label="Servis Masası ana sayfa">
-          <span className="login-brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none"><path d="M17.8 4.5a8.3 8.3 0 0 0 9.7 10.8L16.1 26.7a4.5 4.5 0 0 1-6.4-6.4L21.1 8.9a8.3 8.3 0 0 0-3.3-4.4Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/><circle cx="10.8" cy="21.1" r="1.4" fill="currentColor"/></svg>
-          </span>
-          <span>SERVİS<span className="login-brand-light">MASASI</span><small>TEKNİK OPERASYON</small></span>
+        <a className="login-brand" href="#login" aria-label="BARBEL ana sayfa">
+          <BrandLogo size={46} className="login-brand-logo" />
+          <span>BARBEL<span className="login-brand-light"></span><small>TEKNİK SERVİS SİSTEMLERİ</small></span>
         </a>
 
         <div className="login-story-copy">
-          <p className="login-kicker"><span /> TEKNİK SERVİS YÖNETİM PLATFORMU</p>
           <h1 id="login-headline">Teknik servisiniz,<br /><span>kontrol altında.</span></h1>
           <p className="login-description">Cihaz kaydından onarımın tamamlanmasına kadar tüm süreç tek bir güvenli çalışma alanında.</p>
         </div>
@@ -28,7 +26,7 @@ export default function LoginPage({ onSubmit, busy, error, notice, theme, onTogg
 
         <div className="login-story-footer">
           <span>iletisim@barbel.com</span>
-          <span className="login-footer-mark">© 2026 BarBel Tech • v1.0</span>
+          <span className="login-footer-mark">© 2026 BarBel  • v1.0</span>
         </div>
       </section>
 
@@ -60,7 +58,6 @@ export default function LoginPage({ onSubmit, busy, error, notice, theme, onTogg
             <p>Teknisyen: <code>teknisyen@servis.local</code></p>
             <p>İlk giriş parolaları: <code>Kullanici123!</code> / <code>Teknisyen123!</code></p>
           </details>
-          <div className="login-card-bottom"><span>Kullanıcı ve teknisyen hesapları</span><span className="login-lock" aria-hidden="true">●</span></div>
         </div>
       </section>
     </main>
