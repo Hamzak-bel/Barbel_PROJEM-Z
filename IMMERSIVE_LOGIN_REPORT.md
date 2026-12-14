@@ -1,4 +1,4 @@
-# Servis Masası • Immersive Login V1
+# BARBEL • Immersive Login V1
 
 Dal `feature/immersive-login`, başlangıç `b68caf6`. Çalışan önceki uygulama `backup/pre-immersive-login` ve `v2.0-pre-immersive-login` ile 28cc465 üzerinde korunuyor. Main ile birleştirme yapılmadı.
 

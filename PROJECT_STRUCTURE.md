@@ -1,4 +1,4 @@
-# Servis Masası proje yapısı
+# BARBEL proje yapısı
 
 ## Backend
 

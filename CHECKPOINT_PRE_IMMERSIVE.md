@@ -1,4 +1,4 @@
-# Servis Masası • 3D giriş öncesi güvenli sürüm
+# BARBEL • 3D giriş öncesi güvenli sürüm
 
 13 Aralık 2026 · Geliştirme dalı `feature/final-development-sprint`
 

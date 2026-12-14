@@ -1,4 +1,4 @@
-# Servis Masası • Final geliştirme raporu
+# BARBEL • Final geliştirme raporu
 
 Dal `feature/final-development-sprint`. Taban `bdd0e08`. Önceki dallarla birleştirilmedi. Premium UI V2 ve mevcut HTTP sözleşmeleri korundu. Ek bağımlılık yok.
 

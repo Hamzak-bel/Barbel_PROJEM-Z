@@ -1,4 +1,4 @@
-# Servis Masası • Bir talebin yolculuğu
+# BARBEL • Bir talebin yolculuğu
 
 Biriniz kodu izlerken diğeriniz her adımda “Bu bilgi nereden geldi ve yanlış olursa kim reddeder?” sorusunu sorsun. Beş bölümde bir rolleri değişin. Kod satırları yer bulmaya yarayan alıntılardır.
 

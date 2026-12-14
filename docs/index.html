@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Servis Masası · Teknik rehber</title><link rel="stylesheet" href="assets/docs.css"><script src="assets/docs.js" defer></script></head>
-<body><aside><header>Servis Masası <button id="theme">Tema</button></header>
+<title>BARBEL · Teknik rehber</title><link rel="stylesheet" href="assets/docs.css"><script src="assets/docs.js" defer></script></head>
+<body><aside><header>
+  BARBEL <button id="theme">Tema</button></header>
 <input id="search" type="search" placeholder="Bölümlerde ara" aria-label="Bölümlerde ara">
 <nav><a href="#s0">Genel bakış</a>
 <a href="#s1">Teknolojiler</a>
@@ -18,7 +19,7 @@
 <a href="#s12">Testler</a>
 <a href="#s13">Git geçmişi</a>
 <a href="#s14">Diyagramlar</a></nav></aside>
-<main><p id="count" role="status"></p><section id="s0"><small>TEKNİK REHBER   /   01</small><h1>Servis Masası</h1><p class="lead">Cihaz kaydından servis makbuzuna kadar tek talebi takip edin.</p><p>Müşteri cihazını ve arızasını bildirir. Atanan teknisyen inceleme ve onarım bilgilerini kaydeder. İki taraf aynı servis durumunu görür. Ödeme yalnızca eğitim simülasyonudur.</p></section>
+<main><p id="count" role="status"></p><section id="s0"><small>TEKNİK REHBER   /   01</small><h1>BARBEL</h1><p class="lead">Cihaz kaydından servis makbuzuna kadar tek talebi takip edin.</p><p>Müşteri cihazını ve arızasını bildirir. Atanan teknisyen inceleme ve onarım bilgilerini kaydeder. İki taraf aynı servis durumunu görür. Ödeme yalnızca eğitim simülasyonudur.</p></section>
 <section id="s1"><small>TEKNİK REHBER   /   02</small><h2>Teknolojiler</h2><dl><div><dt>Java 17 ve Maven</dt><dd>Tipli modeli derler. Maven testleri çalıştırıp servis.war üretir.</dd></div><div><dt>Tomcat 10.1 ve Jakarta Servlet</dt><dd>HTTP isteklerini karşılar ve oturumu taşır. Filter korunan yolları denetler.</dd></div><div><dt>Gson</dt><dd>DTO ve JSON arasında dönüşüm yapar. Varsayılan olarak null alanları yazmaz.</dd></div><div><dt>MySQL ve JDBC</dt><dd>İlişkileri ve işlemleri InnoDB korur. JDBC parametreli SQL çalıştırır.</dd></div><div><dt>React 19.2 ve Vite 8</dt><dd>JSX bileşenleri durumu görünüme dönüştürür. Vite geliştirme proxy’sini ve üretim derlemesini sağlar.</dd></div><div><dt>CSS</dt><dd>Tema değişkenleri, grid ve hareket tercihlerini harici kütüphane olmadan uygular.</dd></div></dl></section>
 <section id="s2"><small>TEKNİK REHBER   /   03</small><h2>Mimari</h2><p>Geliştirmede Vite, /api yolunu localhost:8080/servis adresine iletir. Tomcat içinde ApiAuthFilter oturumu sınar. ApiServlet.dispatch uygun servis metodunu seçer. DAO sözleşmesinin JDBC uygulaması MySQL ile konuşur. Dönüşte Gson yanıtı yazar.</p><a href="#s14">Diyagramlara geç →</a></section>
 <section id="s3"><small>TEKNİK REHBER   /   04</small><h2>Dosya düzeni</h2><dl><div><dt>backend/src/main/java/com/ekip/servis</dt><dd>controller HTTP ve DTO, filter oturum, service iş akışı, model kurallar, dao sözleşmeler, dao/jdbc SQL, util altyapı.</dd></div><div><dt>backend/src/main/webapp/WEB-INF</dt><dd>Tomcat dağıtım tanımı.</dd></div><div><dt>backend/src/test/java ve backend/scripts</dt><dd>JUnit testleri ve Node API kontrolü.</dd></div><div><dt>frontend/src</dt><dd>App.jsx ekran durumunu tutar. pages giriş, components ortak parçalar, styles tema, api istekler içindir.</dd></div><div><dt>frontend/public/images</dt><dd>Yerel teknisyen görseli.</dd></div><div><dt>database ve database/migrations</dt><dd>Yeni kurulum şeması, demo SQL ve mevcut kurulum için ek tablolar.</dd></div><div><dt>docs/diagrams</dt><dd>Düzenlenebilir render.mjs ve sekiz yerel SVG.</dd></div></dl></section>

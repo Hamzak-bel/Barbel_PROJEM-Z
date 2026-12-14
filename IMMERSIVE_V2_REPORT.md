@@ -1,4 +1,4 @@
-# Servis Masası • Immersive Service Center V2
+# BARBEL • Immersive Service Center V2
 
 V1 dalı ve açıklamalı `v1.0-immersive-login` etiketi 0240495a6b80bc370c69a389769dd94963e65ea0 üzerindedir. Yerel ve uzak kimlikler doğrulandı. Çalışma dalı `feature/immersive-login-v2`. Main ve önceki yedekler değiştirilmedi.
 

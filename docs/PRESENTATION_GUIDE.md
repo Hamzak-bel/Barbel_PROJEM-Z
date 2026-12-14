@@ -1,6 +1,6 @@
 # İki kişilik sunum • 12 dakika
 
-> Servis Masası, bir cihazın hangi aşamada olduğunu ve işlemin hangi maliyetle tamamlandığını müşteriyle teknisyenin aynı kayıttan izlemesini sağlar. Bir talebin tarayıcıdan veritabanına gidişini, gerçek durum geçmişini ve eğitim amaçlı ödeme kaydını göstereceğiz.
+> BARBEL, bir cihazın hangi aşamada olduğunu ve işlemin hangi maliyetle tamamlandığını müşteriyle teknisyenin aynı kayıttan izlemesini sağlar. Bir talebin tarayıcıdan veritabanına gidişini, gerçek durum geçmişini ve eğitim amaçlı ödeme kaydını göstereceğiz.
 
 ## Prova akışı
 

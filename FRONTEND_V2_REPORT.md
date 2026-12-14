@@ -1,4 +1,4 @@
-# Servis Masası V2 sonuç raporu
+# BARBEL V2 sonuç raporu
 
 Çalışma 09a29cc üzerinden feature/premium-ui-v2 dalında yapıldı. Her aşamada Vite üretim derlemesi, ana sayfa HTTP 200 ve proxy üzerinden API health kontrolü geçti. Tarayıcı senaryoları son aşamada çalıştırıldı.
 

@@ -1,4 +1,4 @@
-# Servis Masası V2
+# BARBEL V2
 
 09a29cc tabanında yalnız frontend ve belgeler değişir. App.jsx oturum ve istekleri, apiClient.js çerezli fetch akışını korur. Mevcut tema anahtarı ve login görseli kullanılacak.
 

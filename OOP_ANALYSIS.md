@@ -1,4 +1,4 @@
-# Servis Masası — Java ve OOP rehberi
+# BARBEL — Java ve OOP rehberi
 
 Kaynak kökü `backend/src/main/java/com/ekip/servis/`. Konumlar final sprint kaynaklarına göre güncellendi. Önceki inceleme 2036a2d commit'inde korunuyor.
 
