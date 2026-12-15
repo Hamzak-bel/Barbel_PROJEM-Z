@@ -8,3 +8,7 @@ createRoot(document.getElementById('root')).render(
     <App />
   </React.StrictMode>,
 );
+
+import './styles/motion.css';
+import './styles/requests.css';
+import './styles/forms.css';

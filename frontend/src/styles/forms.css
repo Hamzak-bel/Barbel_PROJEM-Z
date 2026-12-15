@@ -1,0 +1,70 @@
+.app-frame form label { font-size: var(--small-size); gap: 8px; }
+.app-frame :is(input, select, textarea) {
+  min-width: 0; min-height: 46px; font-size: 14px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-base),color var(--transition-base);
+}
+.app-frame :is(input,select,textarea):focus, button:focus-visible, summary:focus-visible {
+  outline: var(--focus); outline-offset: 2px; box-shadow: none;
+}
+button:is(.button.primary, .login-submit) {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  border: 0;
+  box-shadow: 0 3px 8px #08120814;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), scale 100ms var(--ease);
+}
+.button.primary { min-height: 46px; font-size: 14px; }
+@media (hover: hover) {
+  button:is(.button.primary, .login-submit):enabled:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+  }
+}
+button:is(.button.primary, .login-submit):enabled:active {
+  background-color: var(--primary-active);
+  transform: none;
+  scale: .98;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:is(.button.primary, .login-submit):enabled:is(:hover, :active) {
+    transform: none;
+    scale: 1;
+  }
+}
+button:disabled { opacity: .64; cursor: wait; }
+.field-error, .app-frame .feedback.error { color: var(--color-danger); background: var(--color-surface); font-size: 13px; grid-column: 1/-1; }
+[aria-invalid=true] { border-color: var(--color-danger) !important; }
+/* One stack for every toast of the page, kept clear of the support robot: above its button, and to its
+   left while the support window is open. On narrow screens the stack moves to the top edge. */
+.toast-region {
+  position: fixed; z-index: var(--layer-toast); right: var(--support-edge);
+  bottom: calc(var(--support-edge) + var(--support-size) + 14px);
+  display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px;
+  width: min(420px, calc(100vw - 2 * var(--support-edge))); pointer-events: none;
+}
+:root[data-support-open] .toast-region { right: calc(var(--support-edge) * 2 + var(--support-panel-width)); bottom: var(--support-edge); }
+@media (max-width: 820px) {
+  :root[data-support-open] .toast-region, .toast-region { top: 12px; right: 12px; bottom: auto; left: 12px; width: auto; flex-direction: column; align-items: stretch; }
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 12px; max-width: 100%; overflow-wrap: anywhere;
+  border: 1px solid var(--color-success); border-radius: var(--radius-md);
+  background: var(--color-surface); color: var(--color-text); padding: 4px 4px 4px 16px;
+  box-shadow: var(--shadow-panel); animation: page-in 250ms var(--ease);
+}
+.toast button { flex: none; width: 44px; height: 44px; background: transparent; border: 0; color: inherit; font-size: 22px; }
+.toast[data-tone=error] { border-color: var(--color-danger); }
+.toast[data-tone=warning] { border-color: var(--color-warning, #f5b544); }
+.toast[data-tone=info] { border-color: var(--color-cyan); }
+.toast span { flex: 1; min-width: 0; padding: 8px 0; line-height: 1.45; }
+.skeleton i { display: block; position: relative; overflow: hidden; background: var(--color-surface); height: 130px; border-radius: var(--radius-lg); }
+.skeleton .dashboard-grid i, .skeleton > i { height: 310px; margin-bottom: 16px; }
+.skeleton i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg,transparent,var(--color-surface-raised),transparent); animation: shimmer 1500ms linear infinite; }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.icon-button[aria-busy=true] svg { animation: spin .9s linear infinite; }
+@media(max-width:760px) { .app-frame :is(input,select,textarea), .login-input-shell input { font-size: 16px; } }
+:root .app-frame .feedback.error { background: var(--color-surface); color: var(--color-danger); }
+@media (prefers-reduced-motion:reduce) {
+  .app-frame button:hover, .login-screen button:hover, .login-auth-card:hover { transform: none; }
+}

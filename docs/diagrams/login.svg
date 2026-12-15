@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 723" width="1500" height="723" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#ecf6ff">
+<title>Oturum açma  /  başarılı giriş</title>
+<defs>
+<marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
+<marker id="open" orient="auto" refX="10" refY="5" markerWidth="12" markerHeight="12"><path d="M0 0 L10 5 L0 10Z" fill="#101722" stroke="#52dded"/></marker>
+</defs><rect width="100%" height="100%" fill="#101722"/><text x="24" y="36" text-anchor="start" fill="#a3f75b" font-weight="700">Oturum açma  /  başarılı giriş</text>
+<rect x="12" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="120" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">React · LoginForm</text>
+<rect x="327" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="435" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">ApiServlet</text>
+<rect x="642" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="750" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">AccountService</text>
+<rect x="957" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="1065" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">JdbcUserDao</text>
+<rect x="1272" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="1380" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">MySQL</text>
+<polyline points="120,104 120,711" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="435,104 435,711" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="750,104 750,711" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="1065,104 1065,711" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="1380,104 1380,711" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="120,160 435,160" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="277.5" y="150" text-anchor="middle" fill="#ceebff" font-weight="400">POST /api/auth/login</text>
+<polyline points="435,226 750,226" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="592.5" y="216" text-anchor="middle" fill="#ceebff" font-weight="400">authenticate(identifier, password, client)</text>
+<polyline points="750,292 1065,292" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="907.5" y="282" text-anchor="middle" fill="#ceebff" font-weight="400">findCredentialsByEmail veya Username</text>
+<polyline points="1065,358 1380,358" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="1222.5" y="348" text-anchor="middle" fill="#ceebff" font-weight="400">SELECT users</text>
+<polyline points="1380,424 1065,424" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="1222.5" y="414" text-anchor="middle" fill="#ceebff" font-weight="400">Hesap ve parola özeti</text>
+<polyline points="1065,490 750,490" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="907.5" y="480" text-anchor="middle" fill="#ceebff" font-weight="400">Optional&lt;Credentials&gt;</text>
+<polyline points="750,556 435,556" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="592.5" y="546" text-anchor="middle" fill="#ceebff" font-weight="400">PasswordHasher.verify → SignedIn</text>
+<polyline points="435,622 120,622" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="277.5" y="612" text-anchor="middle" fill="#ceebff" font-weight="400">Yeni oturum · LoginResponse</text>
+</svg>

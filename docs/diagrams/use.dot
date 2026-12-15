@@ -1,0 +1,22 @@
+digraph barbel {
+graph [rankdir=LR,bgcolor="white",pad=0.25,nodesep=0.42,ranksep=0.7, fontname="Arial"];
+node [shape=plain,fontname="Arial",fontsize=15];
+edge [fontname="Arial",fontsize=12,color="#34718A",fontcolor="#164960",penwidth=1.5,arrowsize=0.9];
+
+node [shape=ellipse,style=filled,color="#15756F",fillcolor="#E6F7F4",margin=0.13];
+customer [shape=box,label="«actor» Müşteri"];
+tech [shape=box,label="«actor» Teknisyen"];
+admin [shape=box,label="«actor» Yönetici"];
+account [label="Oturum aç • profil ve parola yönet"];
+device [label="Cihaz kaydet • talep aç"];
+pay [label="Demo ödeme yap • makbuzu aç"];
+status [label="Yetkili olduğu talep ve geçmişi gör"];
+work [label="Atanmış işi ve ücreti güncelle"];
+lab [label="Açık işte bileşen teşhisi kaydet"];
+queue [label="Kendi iş kuyruğunu gör"];
+manage [label="Müşterileri yönet • teknisyen oluştur"];
+transfer [label="Görev ata • devret • hesabı pasifleştir"];
+report [label="İstatistik, cihaz, ödeme ve işlem kaydı gör"];
+edge [dir=none]; customer -> {device pay account status}; tech -> {account status work lab queue}; admin -> {account status manage transfer report};
+
+}

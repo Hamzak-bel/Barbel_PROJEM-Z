@@ -1,0 +1,27 @@
+digraph barbel {
+graph [rankdir=TB,bgcolor="white",pad=0.25,nodesep=0.42,ranksep=0.7, fontname="Arial"];
+node [shape=plain,fontname="Arial",fontsize=15];
+edge [fontname="Arial",fontsize=12,color="#34718A",fontcolor="#164960",penwidth=1.5,arrowsize=0.9];
+U [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«abstract» User</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− id : Long</TD></TR><TR><TD ALIGN="LEFT">− username, email : String</TD></TR><TR><TD ALIGN="LEFT">− active : boolean</TD></TR><TR><TD ALIGN="LEFT"># User(Long, String, String, boolean)</TD></TR><TR><TD ALIGN="LEFT">+ getRole() : UserRole {abstract}</TD></TR><TR><TD ALIGN="LEFT">+ getAccountLabel() : String {abstract}</TD></TR></TABLE>>];
+C [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>Customer</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ getRole() : UserRole</TD></TR></TABLE>>];
+T [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>Technician</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ getRole() : UserRole</TD></TR></TABLE>>];
+A [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>Admin</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ getRole() : UserRole</TD></TR></TABLE>>];
+R [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«enum» UserRole</B></FONT></TD></TR><TR><TD ALIGN="LEFT">USER · TECHNICIAN · ADMIN</TD></TR></TABLE>>];
+D [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>Device</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− owner : Customer</TD></TR><TR><TD ALIGN="LEFT">− serialNumber : String</TD></TR><TR><TD ALIGN="LEFT">+ getId() : Long</TD></TR></TABLE>>];
+S [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ServiceRequest</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− device : Device</TD></TR><TR><TD ALIGN="LEFT">− technician : Technician</TD></TR><TR><TD ALIGN="LEFT">− status : RequestStatus</TD></TR><TR><TD ALIGN="LEFT">− finalCost : BigDecimal</TD></TR><TR><TD ALIGN="LEFT">+ updateWork(RequestStatus, String,</TD></TR><TR><TD ALIGN="LEFT">  String, BigDecimal, BigDecimal) : void</TD></TR><TR><TD ALIGN="LEFT">+ getStatus() : RequestStatus</TD></TR></TABLE>>];
+F [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«enum» RequestStatus</B></FONT></TD></TR><TR><TD ALIGN="LEFT">ATANDI · İNCELEMEDE · ONARIMDA</TD></TR><TR><TD ALIGN="LEFT">TAMAMLANDI · ONARILAMADI</TD></TR><TR><TD ALIGN="LEFT">+ canTransitionTo(RequestStatus) : boolean</TD></TR></TABLE>>];
+H [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«record» ServiceRequestHistory</B></FONT></TD></TR><TR><TD ALIGN="LEFT">previousStatus : RequestStatus</TD></TR><TR><TD ALIGN="LEFT">newStatus : RequestStatus</TD></TR><TR><TD ALIGN="LEFT">actorName : String</TD></TR></TABLE>>];
+P [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«record» Payment</B></FONT></TD></TR><TR><TD ALIGN="LEFT">serviceRequestId : long</TD></TR><TR><TD ALIGN="LEFT">amount : BigDecimal</TD></TR><TR><TD ALIGN="LEFT">paymentStatus : PaymentStatus</TD></TR><TR><TD ALIGN="LEFT">+ unpaid(long) : Payment</TD></TR></TABLE>>];
+X [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«record» ComponentDiagnosis</B></FONT></TD></TR><TR><TD ALIGN="LEFT">serviceRequestId : long</TD></TR><TR><TD ALIGN="LEFT">component : HardwareComponent</TD></TR><TR><TD ALIGN="LEFT">severity : DiagnosisSeverity</TD></TR><TR><TD ALIGN="LEFT">repairAction : RepairAction</TD></TR><TR><TD ALIGN="LEFT">diagnosedBy : long</TD></TR></TABLE>>];
+
+{rank=same; U; R}
+U -> R [style=dashed,label="getRole()"];
+U -> {C T A} [dir=back,arrowtail=empty];
+C -> D [dir=none,taillabel="1",headlabel="0..*",label="owner"];
+D -> S [dir=none,taillabel="1",headlabel="0..*",label="device"];
+T -> S [dir=none,taillabel="1",headlabel="0..*",label="technician"];
+S -> F [style=dashed,label="status"];
+S -> X [dir=none,label="1  /  0..*    teşhis"];
+S -> P [dir=none,label="1  /  0..1    ödeme"];
+S -> H [dir=none,label="1  /  0..*    geçmiş"];
+}

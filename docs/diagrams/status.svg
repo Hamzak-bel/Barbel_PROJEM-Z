@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 350" width="1080" height="350" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#ecf6ff">
+<title>RequestStatus.canTransitionTo  /  aynı durumdaki düzenlemeler yeni geçiş sayılmaz</title>
+<defs>
+<marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
+<marker id="open" orient="auto" refX="10" refY="5" markerWidth="12" markerHeight="12"><path d="M0 0 L10 5 L0 10Z" fill="#101722" stroke="#52dded"/></marker>
+</defs><rect width="100%" height="100%" fill="#101722"/><text x="24" y="36" text-anchor="start" fill="#a3f75b" font-weight="700">RequestStatus.canTransitionTo  /  aynı durumdaki düzenlemeler yeni geçiş sayılmaz</text>
+<rect x="30" y="90" rx="8" width="200" height="44" fill="#192638" stroke="#43637e"/><text x="130" y="117" text-anchor="middle" fill="#60e8fc" font-weight="700">ATANDI</text>
+<rect x="295" y="90" rx="8" width="200" height="44" fill="#192638" stroke="#43637e"/><text x="395" y="117" text-anchor="middle" fill="#60e8fc" font-weight="700">İNCELEMEDE</text>
+<rect x="560" y="90" rx="8" width="200" height="44" fill="#192638" stroke="#43637e"/><text x="660" y="117" text-anchor="middle" fill="#60e8fc" font-weight="700">ONARIMDA</text>
+<rect x="825" y="90" rx="8" width="200" height="44" fill="#192638" stroke="#43637e"/><text x="925" y="117" text-anchor="middle" fill="#60e8fc" font-weight="700">TAMAMLANDI</text>
+<rect x="550" y="260" rx="8" width="200" height="44" fill="#192638" stroke="#43637e"/><text x="650" y="287" text-anchor="middle" fill="#60e8fc" font-weight="700">ONARILAMADI</text>
+<polyline points="230,112 295,112" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="495,112 560,112" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="760,112 825,112" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="395,134 395,282 550,282" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><polyline points="660,134 660,260" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/></svg>

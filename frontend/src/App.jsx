@@ -1,35 +1,74 @@
-import { useCallback, useEffect, useState } from 'react';
-import { apiRequest } from './api/apiClient.js';
+import { LabButton } from './hardware/LabDialog.jsx';
+import ServiceCenter, { supportsWorkshop, useMedia } from './immersive/ServiceCenter.jsx';
+import { Feedback, Form, Skeleton } from './components/Feedback.jsx';
+import Icon from './components/Icon.jsx';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { apiRequest, SESSION_ENDED_EVENT } from './api/apiClient.js';
+import AccountSettings from './components/AccountSettings.jsx';
+import ImmersiveLogin from './immersive/ImmersiveLogin.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
+import BrandLogo from './components/BrandLogo.jsx';
+import BarbelRobot from './components/BarbelRobot.jsx';
+import SupportAssistant from './components/SupportAssistant.jsx';
+import HomePage from './components/HomePage.jsx';
+import AdminPanel, { ADMIN_SECTIONS } from './components/AdminPanel.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
+import { forgetUnsavedChanges, hasUnsavedChanges, useUnsavedChanges } from './components/unsaved.js';
+import { dateNumber, DeviceIcon, Empty, formatRequestId, OPEN_STATUSES, RequestDetail, RequestList, RequestOverview,
+  STATUS_LABELS, StatusFlow } from './components/RequestViews.jsx';
 
-const STATUS_LABELS = {
-  ATANDI: 'Atandı', İNCELEMEDE: 'İncelemede', ONARIMDA: 'Onarımda',
-  TAMAMLANDI: 'Tamamlandı', ONARILAMADI: 'Onarılamadı',
-};
-const STATUS_CLASSES = {
-  ATANDI: 'atandi', İNCELEMEDE: 'incelemede', ONARIMDA: 'onarimda',
-  TAMAMLANDI: 'tamamlandi', ONARILAMADI: 'onarilamadi',
-};
-const NEXT_STATUSES = {
-  ATANDI: ['İNCELEMEDE'],
-  İNCELEMEDE: ['İNCELEMEDE', 'ONARIMDA', 'ONARILAMADI'],
-  ONARIMDA: ['ONARIMDA', 'TAMAMLANDI', 'ONARILAMADI'],
-  TAMAMLANDI: ['TAMAMLANDI'], ONARILAMADI: ['ONARILAMADI'],
-};
+const THEME_KEY = 'servis-masasi-theme';
+const DEVICE_TYPES = ['Dizüstü bilgisayar', 'Masaüstü bilgisayar', 'Akıllı telefon', 'Tablet', 'Monitör', 'Yazıcı', 'Diğer'];
+
+function storedTheme() {
+  return document.documentElement.dataset.theme || 'dark';
+}
 
 export default function App() {
+  const [theme, setTheme] = useState(storedTheme);
   const [user, setUser] = useState(null);
-  const [view, setView] = useState('requests');
+  const mobile = useMedia('(max-width: 760px), (pointer: coarse)');
+  const [workshop,setWorkshop] = useState(false);
+  const [panel,setPanel] = useState(null);
+  const changePanel = useCallback(station => {
+    setSelected(null);
+    setError('');
+    setNotice('');
+    setPanel(station);
+  }, []);
+  const leaveWorkshop = useCallback(() => {
+    setWorkshop(false);
+    setPanel(null);
+    setSelected(null);
+  }, []);
+  useEffect(() => { if (mobile && workshop) leaveWorkshop(); }, [mobile,workshop,leaveWorkshop]);
+  const [view, setView] = useState('home');
+  // A navigation that waits for the user to confirm leaving unsaved changes.
+  const [leaving, setLeaving] = useState(null);
+  const [requestFilter, setRequestFilter] = useState('ALL');
   const [devices, setDevices] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [pendingForm, setPendingForm] = useState('');
+  const actionPending = useRef(false);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* Theme remains active for this page session. */ }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
 
   const loadData = useCallback(async (role) => {
+    // Administrators read requests from /api/admin/*; their home page needs no list here.
     const [nextRequests, nextDevices] = await Promise.all([
-      apiRequest('/requests'), role === 'USER' ? apiRequest('/devices') : Promise.resolve([]),
+      role === 'ADMIN' ? Promise.resolve([]) : apiRequest('/requests'), role === 'USER' ? apiRequest('/devices') : Promise.resolve([]),
     ]);
+    setReady(true);
     setRequests(nextRequests);
     setDevices(nextDevices);
     if (selected) {
@@ -39,30 +78,52 @@ export default function App() {
   }, [selected]);
 
   useEffect(() => {
+    let active = true;
     apiRequest('/auth/me').then((session) => {
+      if (!active) return;
       setUser(session);
-      setView(session.role === 'USER' ? 'devices' : 'requests');
-      return loadData(session.role);
+      setView('home');
+      return loadData(session.role).catch(e => setError(e.message));
     }).catch(() => {});
+    return () => { active = false; };
   }, []);
 
-  const run = async (action, successMessage) => {
+  // The server ended the session (password changed on another device, account signed out elsewhere):
+  // leave the signed-in screens instead of showing errors on every request.
+  useEffect(() => {
+    function ended(event) {
+      forgetUnsavedChanges();
+      setUser(null); setReady(false); setRequests([]); setDevices([]); setSelected(null); setPanel(null); setView('home');
+      setNotice(''); setError(event.detail || 'Oturumunuz sona erdi. Lütfen yeniden giriş yapın.');
+    }
+    window.addEventListener(SESSION_ENDED_EVENT, ended);
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, ended);
+  }, []);
+  const clearMessages = useCallback(() => { setError(''); setNotice(''); }, []);
+
+  const run = async (action, successMessage, form = '') => {
+    if (actionPending.current) return;
+    actionPending.current = true;
+    setPendingForm(form);
     setError(''); setNotice(''); setBusy(true);
     try { await action(); if (successMessage) setNotice(successMessage); }
     catch (e) { setError(e.message); }
-    finally { setBusy(false); }
+    finally { actionPending.current = false; setBusy(false); setPendingForm(''); }
   };
 
   const login = async (event) => {
     event.preventDefault(); const form = new FormData(event.currentTarget);
     await run(async () => {
-      const account = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ email: form.get('email'), password: form.get('password') }) });
-      setUser(account); setView(account.role === 'USER' ? 'devices' : 'requests'); await loadData(account.role);
+      const account = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ identifier: form.get('identifier'), password: form.get('password') }) });
+      setUser({ id: account.id, name: account.name, username: account.username, role: account.role });
+      setView('home'); await loadData(account.role);
     });
   };
 
   const logout = () => run(async () => {
-    await apiRequest('/auth/logout', { method: 'POST' }); setUser(null); setRequests([]); setDevices([]); setSelected(null);
+    // Signing out inside the workshop keeps the tour open: the robot turns back into the visitor form.
+    forgetUnsavedChanges();
+    await apiRequest('/auth/logout', { method: 'POST' }); setView('home'); setPanel(null); setSelected(null); setReady(false); setUser(null); setRequests([]); setDevices([]); setSelected(null);
   });
 
   const addDevice = (event) => {
@@ -70,7 +131,7 @@ export default function App() {
     run(async () => {
       await apiRequest('/devices', { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
       element.reset(); await loadData('USER');
-    }, 'Cihaz listenize eklendi.');
+    }, 'Cihaz listenize eklendi.', 'device');
   };
 
   const addRequest = (event) => {
@@ -78,81 +139,240 @@ export default function App() {
     run(async () => {
       await apiRequest('/requests', { method: 'POST', body: JSON.stringify({ deviceId: Number(form.get('deviceId')), issueDescription: form.get('issueDescription') }) });
       element.reset(); await loadData('USER');
-    }, 'Servis talebiniz teknisyene iletildi.');
+    }, 'Servis talebiniz teknisyene iletildi.', 'request');
   };
 
-  const saveWork = (event) => {
-    event.preventDefault(); const form = new FormData(event.currentTarget);
+  const saveWork = (event, saved) => {
+    event.preventDefault();
+    if (actionPending.current || !selected) return;
+    const form = new FormData(event.currentTarget);
     run(async () => {
       const updated = await apiRequest(`/requests/${selected.id}/work`, { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
-      setSelected(updated); await loadData('TECHNICIAN');
-    }, 'Talep bilgileri güncellendi.');
+      saved?.(); setSelected(updated); await loadData('TECHNICIAN');
+    }, 'Talep bilgileri güncellendi.', 'work');
   };
 
-  const refresh = () => user && run(() => loadData(user.role));
+  const refresh = () => user && run(() => loadData(user.role), 'Bilgiler yenilendi.');
+  // A saved profile updates the name everywhere it is shown: sidebar, top bar, robots and the workshop.
+  const accountUpdated = useCallback(account => setUser(current => current && { ...current, name: account.fullName, username: account.username }), []);
+  const technician = user?.role === 'TECHNICIAN';
+  const openWorkshop = () => {
+    if (!supportsWorkshop()) return setError('WebGL 2 kullanılamıyor. Klasik görünüm açık.');
+    setError(''); setNotice(''); setWorkshop(true);
+  };
+  // Every in-app navigation goes through here, so leaving a form with unsaved changes asks first.
+  const guard = action => { if (hasUnsavedChanges()) setLeaving(() => action); else action(); };
+  const navigate = (nextView, filter = 'ALL') => guard(() => { setView(nextView); setRequestFilter(filter); setSelected(null); clearMessages(); });
+  const openSection = key => key === 'queue' ? navigate('requests', 'OPEN') : navigate(key);
+  const openRequest = (request) => { setView('requests'); setSelected(request); };
+  const deviceProps = { onAdd:addDevice, onRequest:addRequest, busy, pendingForm };
+  const detail = selected && <RequestDetail notify={setNotice} item={selected} role={user?.role} onBack={() => guard(() => setSelected(null))} onSave={saveWork} busy={busy} pendingForm={pendingForm} />;
+  // The workshop is the same element for visitors and signed-in users, so signing in there keeps
+  // the scene, the robot's position and the camera; only the robot's role form changes.
+  let screen;
+  if (workshop && !mobile) screen = <ServiceCenter user={user} requests={requests} devices={devices} statuses={STATUS_LABELS} logout={logout} exit={leaveWorkshop}
+    theme={theme} toggle={toggleTheme} panel={panel} onPanel={changePanel} busy={busy} error={user ? error : ''}
+    signIn={{ onSubmit: login, busy, error, notice, clearMessages }} onRequest={setSelected}>
+    <Feedback error={error} notice={notice} dismiss={setNotice} />
+    {panel && <div hidden={Boolean(selected)}>
+      <StationContent key={panel.id} station={panel.id} devices={devices} requests={requests} filter={panel.filter}
+        technician={technician} onSelect={setSelected} deviceProps={deviceProps} notify={setNotice} />
+    </div>}
+    {detail}
+  </ServiceCenter>;
+  else if (!user) screen = <ImmersiveLogin onSubmit={login} busy={busy} error={error} notice={notice} theme={theme} onToggleTheme={toggleTheme} onExplore={openWorkshop} clearMessages={clearMessages} />;
+  if (screen) return <>{screen}<SupportAssistant role={user?.role || 'GUEST'} /></>;
 
-  if (!user) return (
-    <main className="login-layout">
-      <section className="login-aside"><p className="eyebrow">SERVİS MASASI</p><h1>Onarım süreci artık daha görünür.</h1><p>Cihaz kaydından teslimata kadar her adım tek ekranda.</p><div className="aside-stat"><strong>01</strong><span>Talebini oluştur</span><strong>02</strong><span>Durumu takip et</span></div></section>
-      <section className="login-card"><div className="brand-mark">S</div><p className="eyebrow">HOŞ GELDİNİZ</p><h2>Hesabınıza giriş yapın</h2><p className="muted">Kullanıcı veya teknisyen hesabınızla devam edin.</p>
-        <form onSubmit={login} className="stack-form"><label>E-posta<input name="email" type="email" autoComplete="username" placeholder="ornek@servis.local" required /></label><label>Parola<input name="password" type="password" autoComplete="current-password" placeholder="Parolanız" required /></label><button className="button primary" disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button></form>
-        <div className="demo-hint"><strong>Demo hesapları</strong><span>Kullanıcı: kullanici@servis.local</span><span>Teknisyen: teknisyen@servis.local</span><span>İlk giriş parolası: Kullanici123! / Teknisyen123!</span></div>
-        <Feedback error={error} notice={notice} />
-      </section>
-    </main>
-  );
+  const admin = user.role === 'ADMIN';
+  const adminSection = admin && ADMIN_SECTIONS[view];
+  const page = view === 'home' ? { title: 'Ana sayfa', description: '' }
+    : view === 'account' ? { title: 'Hesabım', description: 'Profil bilgilerinizi ve şifrenizi yönetin. Hesap rolünüz değiştirilemez.' }
+    : adminSection ? adminSection
+    : selected
+    ? { title: technician ? 'Servis talebini güncelle' : 'Servis talebi detayı', description: technician ? 'Arıza tespitini, yapılan işlemi ve güncel servis durumunu kaydedin.' : 'Servis sürecini, teknisyen notlarını ve maliyet bilgilerini inceleyin.' }
+    : technician
+      ? requestFilter === 'OPEN' ? { title: 'İş kuyruğu', description: 'Açık servis talepleriniz; önce yeni atananlar.' }
+        : { title: 'Servis talepleri', description: 'Size atanmış tüm talepler; tamamlanan ve onarılamayanlar dahil.' }
+      : view === 'devices'
+        ? { title: 'Cihazlarım', description: 'Cihazlarınızı kaydedin ve ihtiyaç duyduğunuzda servis talebi oluşturun.' }
+        : { title: 'Servis taleplerim', description: 'Açtığınız servis taleplerinin durumunu ve maliyet bilgilerini takip edin.' };
+  const navButton = (key, icon, label, count, filter) => <button key={key + (filter || '')} aria-current={view === key && (!filter || requestFilter === filter) ? 'page' : undefined}
+    onClick={() => navigate(key, filter)}><Icon name={icon} /> <span>{label}</span>{count != null && <small>{count}</small>}</button>;
+  const openCount = requests.filter(item => OPEN_STATUSES.includes(item.status)).length;
+  const lab = (className, children) => <LabButton className={className} devices={devices} requests={requests} statuses={STATUS_LABELS} technician={technician}>{children}</LabButton>;
+  const workshopAllowed = !mobile;
 
-  return (
+  return <>
     <div className="app-frame">
-      <aside className="sidebar"><a className="brand" href="#top"><span className="brand-mark">S</span><span>Servis<span className="brand-light">Masası</span></span></a><div className="workspace-label">ÇALIŞMA ALANI</div>
-        <nav className="side-nav">
-          {user.role === 'USER' ? <>
-            <button className={view === 'devices' ? 'active' : ''} onClick={() => { setView('devices'); setSelected(null); }}>⌂ <span>Cihazlarım</span><small>{devices.length}</small></button>
-            <button className={view === 'requests' ? 'active' : ''} onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis taleplerim</span><small>{requests.length}</small></button>
-          </> : <button className="active" onClick={() => { setView('requests'); setSelected(null); }}>▤ <span>Servis kuyruğu</span><small>{requests.length}</small></button>}
+      <aside className="sidebar">
+        <button type="button" className="brand" onClick={() => navigate('home')} aria-label="BARBEL ana sayfa" title="Ana sayfa">
+          <BrandLogo size={38} className="sidebar-logo" /><span className="brand-word">BARBEL</span></button>
+        <nav className="side-nav" aria-label="Ana gezinme">
+          {navButton('home', 'home', 'Ana sayfa')}
+          {user.role === 'USER' && <>{navButton('devices', 'laptop', 'Cihazlarım', devices.length)}{navButton('requests', 'list', 'Servis taleplerim', requests.length)}</>}
+          {technician && <>{navButton('requests', 'clock', 'İş kuyruğu', openCount, 'OPEN')}{navButton('requests', 'list', 'Servis talepleri', requests.length, 'ALL')}</>}
+          {admin && <>{navButton('admin-customers', 'users', 'Müşteriler')}{navButton('admin-technicians', 'tool', 'Teknisyenler')}
+            {navButton('admin-services', 'list', 'Servisler')}{navButton('admin-stats', 'chart', 'İstatistikler')}
+            {navButton('admin-devices', 'laptop', 'Cihazlar')}{navButton('admin-payments', 'card', 'Ödemeler')}{navButton('admin-audit', 'audit', 'İşlem geçmişi')}</>}
+          {navButton('account', 'user', 'Hesabım')}
+          {!admin && lab('lab-nav', <><Icon name="cube" /><span>Donanım Laboratuvarı</span></>)}
         </nav>
-        <div className="sidebar-bottom"><div className="profile"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.role === 'USER' ? 'Müşteri hesabı' : 'Teknisyen hesabı'}</span></div></div><button className="logout-link" onClick={logout}>↪ <span>Oturumu kapat</span></button></div>
+        <div className="sidebar-bottom"><button type="button" className="profile" onClick={() => navigate('account')} title="Hesabım"><div className="avatar">{user.name?.slice(0, 1)}</div><div><strong>{user.name}</strong><span>{user.username ? `@${user.username} · ` : ''}{ROLE_ACCOUNTS[user.role]}</span></div></button><button className="logout-link" aria-label="Oturumu kapat" onClick={() => guard(logout)}><Icon name="logout" /> <span>Oturumu kapat</span></button></div>
       </aside>
-      <main className="main-panel" id="top"><header className="topbar"><div><span className="breadcrumb">Servis Masası</span><span className="breadcrumb-sep">/</span><strong>{user.role === 'TECHNICIAN' ? 'İş kuyruğu' : view === 'devices' ? 'Cihazlarım' : selected ? 'Talep detayı' : 'Servis taleplerim'}</strong></div><button className="icon-button" onClick={refresh} aria-label="Yenile">↻</button></header>
-        <div className="content"><div className="page-heading"><div><p className="eyebrow">{user.role === 'TECHNICIAN' ? 'TEKNİSYEN PANELİ' : 'MÜŞTERİ PANELİ'}</p><h1>{user.role === 'TECHNICIAN' ? 'Servis kuyruğu' : view === 'devices' ? 'Cihazlarım' : selected ? 'Talep detayı' : 'Servis taleplerim'}</h1><p className="muted">{user.role === 'TECHNICIAN' ? 'Atanmış talepleri inceleyin ve onarım sürecini güncelleyin.' : 'Cihazlarınızı kaydedin, servis sürecini adım adım takip edin.'}</p></div><div className="today-chip"><span className="live-dot" /> Sistem hazır</div></div>
-          <Feedback error={error} notice={notice} />
-          {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} onAdd={addDevice} onRequest={addRequest} busy={busy} />}
-          {view === 'requests' && !selected && <RequestList requests={requests} technician={user.role === 'TECHNICIAN'} onSelect={setSelected} />}
-          {selected && <RequestDetail item={selected} technician={user.role === 'TECHNICIAN'} onBack={() => setSelected(null)} onSave={saveWork} busy={busy} />}
+      <main className="main-panel" id="top">
+        <header className="topbar"><div><button type="button" className="breadcrumb" onClick={() => navigate('home')} title="Ana sayfa"><BrandLogo size={20} />BARBEL</button><span className="breadcrumb-sep">/</span><strong>{page.title}</strong></div><div className="topbar-actions">
+          {workshopAllowed && !selected && view !== 'home' && <button className="button workshop-start" disabled={busy || !ready} onClick={() => guard(openWorkshop)}>3D Atölye Modu</button>}
+          <ThemeToggle theme={theme} onToggle={toggleTheme} /><button className="icon-button" disabled={busy} aria-busy={busy} onClick={refresh} aria-label="Yenile" title="Yenile"><Icon name="refresh" /></button></div></header>
+        <div className="content" key={(selected?.id ?? view) + ':' + requestFilter}>
+          {view !== 'home' && <div className="page-heading"><div><h1>{page.title}</h1><p className="muted">{page.description}</p></div></div>}
+          <Feedback error={error} notice={notice} dismiss={setNotice} />
+          {view === 'home' && (ready ? <HomePage user={user} devices={devices} requests={requests} onOpen={openSection}
+            workshop={workshopAllowed && !busy ? openWorkshop : null}
+            renderCard={(card, body) => card.key === 'lab' ? <span key="lab" className="home-card-slot">{lab('home-card', body)}</span> : null} />
+            : !error && <Skeleton />)}
+          {view === 'account' && <AccountSettings onUpdated={accountUpdated} onLogout={() => guard(logout)} notify={setNotice} />}
+          {adminSection && <AdminPanel section={view} notify={setNotice} onSection={navigate} />}
+          {!admin && !['home', 'account'].includes(view) && <>
+          {!ready && !error && <Skeleton devices={view === 'devices'} />}
+          {ready && <>
+          {!selected && <RoleAssistant user={user} devices={devices} requests={requests} view={view} filter={requestFilter}
+            workshop={workshopAllowed && !busy ? openWorkshop : null} onNavigate={navigate} onOpen={openRequest} />}
+          {user.role === 'USER' && view === 'devices' && <UserDevices devices={devices} requests={requests} {...deviceProps} />}
+          {view === 'requests' && !selected && <RequestList requests={requests} technician={technician} onSelect={setSelected} filter={requestFilter} onFilter={setRequestFilter} />}
+          {detail}
+          </>}
+          </>}
         </div>
       </main>
     </div>
-  );
+    {leaving && <ConfirmDialog title="Kaydedilmemiş değişiklikler var" confirmLabel="Değişiklikleri bırak" cancelLabel="Sayfada kal" tone="danger"
+      onCancel={() => setLeaving(null)} onConfirm={() => { const action = leaving; setLeaving(null); forgetUnsavedChanges(); action(); }}>
+      <p>Bu sayfada kaydetmediğiniz değişiklikler var. Ayrılırsanız kaybolacaklar.</p>
+    </ConfirmDialog>}
+    <SupportAssistant role={user.role} />
+  </>;
 }
 
-function Feedback({ error, notice }) {
-  if (!error && !notice) return null;
-  return <div className={`feedback ${error ? 'error' : 'success'}`} role="status">{error || notice}</div>;
-}
+const ROLE_ACCOUNTS = { USER: 'Müşteri hesabı', TECHNICIAN: 'Teknisyen hesabı', ADMIN: 'Yönetici hesabı' };
 
-function UserDevices({ devices, requests, onAdd, onRequest, busy }) {
-  return <div className="dashboard-grid"><section className="panel"><div className="panel-heading"><div><h2>Cihaz kaydet</h2><p>Servis talebi açmak için önce cihazınızı ekleyin.</p></div><span className="panel-icon">＋</span></div>
-    <form className="form-grid" onSubmit={onAdd}><label>Cihaz türü<input name="deviceType" placeholder="Dizüstü bilgisayar" required /></label><label>Marka<input name="brand" placeholder="Lenovo" required /></label><label>Model<input name="model" placeholder="ThinkPad E14" required /></label><label>Seri numarası<input name="serialNumber" placeholder="Seri no" required /></label><button className="button primary" disabled={busy}>Cihazı kaydet <span>→</span></button></form></section>
-    <section className="panel request-create"><div className="panel-heading"><div><h2>Servis talebi oluştur</h2><p>Arızayı kısaca anlatın, teknisyenimize iletelim.</p></div><span className="panel-icon violet">↗</span></div>
-      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <form className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>Talebi gönder <span>→</span></button></form>}</section>
+function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm }) {
+  const [deviceDirty, setDeviceDirty] = useState(false);
+  const [requestDirty, setRequestDirty] = useState(false);
+  useUnsavedChanges('device', deviceDirty);
+  useUnsavedChanges('request', requestDirty);
+  const track = setDirty => event => setDirty([...new FormData(event.currentTarget).values()].some(Boolean));
+  const first = !devices.length && !requests.length;
+  const startHere = () => { const field = document.getElementById('device-form-type'); field?.scrollIntoView({ block: 'center' }); field?.focus(); };
+  return <div className="dashboard-grid">
+    {first && <section className="panel welcome-panel" aria-labelledby="welcome-title">
+      <div className="panel-heading"><div><p className="eyebrow">YENİ HESAP</p><h2 id="welcome-title">BARBEL'e hoş geldiniz!</h2>
+        <p>Hesabınız boş ve yalnızca size ait. Üç adımda ilk servis talebinizi oluşturabilirsiniz.</p></div></div>
+      <ol className="welcome-steps">
+        <li><strong>Cihazınızı ekleyin</strong><span>Tür, marka, model ve seri numarası yeterli.</span></li>
+        <li><strong>Servis talebi açın</strong><span>Arızayı kısaca anlatın; talep uygun teknisyene atanır.</span></li>
+        <li><strong>Süreci takip edin</strong><span>Durum, teşhis, maliyet ve geçmiş burada görünür.</span></li>
+      </ol>
+      <div><button type="button" className="button primary" onClick={startHere}>İlk cihazımı ekle</button></div>
+    </section>}
+    <section className="panel"><div className="panel-heading"><div><h2>Cihaz kaydet</h2><p>Servis talebi açmak için önce cihazınızı ekleyin.</p></div></div>
+      <Form aria-busy={busy} className="form-grid" onSubmit={onAdd} onChange={track(setDeviceDirty)} onReset={() => setDeviceDirty(false)}>
+        <label>Cihaz türü<select id="device-form-type" name="deviceType" defaultValue="" required><option value="" disabled>Cihaz türü seçin</option>{DEVICE_TYPES.map((type) => <option value={type} key={type}>{type}</option>)}</select></label>
+        <label>Marka<input name="brand" placeholder="Örn. Lenovo" required /></label>
+        <label>Model<input name="model" placeholder="Örn. ThinkPad E14" required /></label>
+        <label>Seri numarası<input name="serialNumber" placeholder="Cihazın seri numarası" required /></label>
+        <button className="button primary" disabled={busy}>{pendingForm === 'device' ? 'Kaydediliyor…' : 'Cihazı kaydet'}</button>
+      </Form>
+    </section>
+    <section className="panel request-create"><div className="panel-heading"><div><h2>Servis talebi oluştur</h2><p>Arızayı kısaca anlatın, teknisyenimize iletelim.</p></div></div>
+      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <Form aria-busy={busy} className="stack-form" onSubmit={onRequest} onChange={track(setRequestDirty)} onReset={() => setRequestDirty(false)}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{pendingForm === 'request' ? 'Gönderiliyor…' : 'Talebi gönder'}</button></Form>}
+    </section>
     <section className="panel device-panel"><div className="panel-heading"><div><h2>Kayıtlı cihazlar</h2><p>{devices.length} cihaz hesabınıza bağlı</p></div><span className="count-badge">{devices.length}</span></div>
-      {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><div className="device-symbol">▱</div><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}</section>
-    <section className="panel quick-panel"><p className="eyebrow">SERVİS DURUMU</p><h2>Her adımda<br />bilgilisiniz.</h2><p className="muted">Açtığınız talepler teknisyen kuyruğuna otomatik olarak atanır. Güncel durumu Servis taleplerim ekranından izleyebilirsiniz.</p><div className="status-steps"><span><i>1</i> Atandı</span><b>→</b><span><i>2</i> İncelemede</span><b>→</b><span><i>3</i> Onarım</span></div></section>
+      {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><DeviceIcon type={d.deviceType} /><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><LabButton initialDevice={d} devices={[d]} requests={requests.filter(r=>r.deviceId===d.id)} statuses={STATUS_LABELS}>Donanımı İncele</LabButton><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}
+    </section>
+    <section className="panel quick-panel"><p className="eyebrow">SERVİS SÜRECİ</p><h2>Talebinizin her adımı takipte.</h2><p className="muted">Servis aşamaları güncel durum bilgisine göre görüntülenir. Onarılamadı, sürecin alternatif sonuç durumudur.</p><StatusFlow status="ATANDI" compact /><p className="alternate-outcome">Alternatif sonuç: Onarılamadı</p></section>
   </div>;
 }
 
-function RequestList({ requests, technician, onSelect }) {
-  return <section className="panel table-panel"><div className="panel-heading"><div><h2>{technician ? 'Atanmış talepler' : 'Tüm talepleriniz'}</h2><p>{requests.length ? `${requests.length} kayıt listeleniyor` : 'Yeni gelişmeler burada görünecek.'}</p></div><span className="count-badge">{requests.length}</span></div>
-    {!requests.length ? <Empty title="Bekleyen talep yok" text={technician ? 'Yeni atanan servis talepleri burada listelenir.' : 'Cihazlarınızdan birini seçerek servis talebi oluşturabilirsiniz.'} /> : <div className="table-scroll"><table><thead><tr><th>TALEP</th>{technician && <th>MÜŞTERİ</th>}<th>CİHAZ</th><th>DURUM</th><th>MALİYET</th><th /></tr></thead><tbody>{requests.map((r) => <tr key={r.id} onClick={() => onSelect(r)}><td><strong className="request-id">SR-{String(r.id).padStart(4, '0')}</strong><span className="table-sub">{formatDate(r.createdAt)}</span></td>{technician && <td>{r.customerName}</td>}<td><strong>{r.brand} {r.model}</strong><span className="table-sub">{r.deviceType}</span></td><td><StatusBadge status={r.status} /></td><td>{formatMoney(r.finalCost ?? r.estimatedCost)}</td><td><button className="row-open" aria-label="Detayı aç">→</button></td></tr>)}</tbody></table></div>}</section>;
+function latest(requests, field) {
+  return requests.reduce((best, item) => !best || dateNumber(item[field]) > dateNumber(best[field]) ? item : best, null);
 }
 
-function RequestDetail({ item, technician, onBack, onSave, busy }) {
-  return <div className="detail-layout"><section className="panel detail-main"><button className="back-link" onClick={onBack}>← Taleplere dön</button><div className="detail-title"><div><p className="eyebrow">SR-{String(item.id).padStart(4, '0')}</p><h2>{item.brand} {item.model}</h2><p className="muted">{item.deviceType} · Seri no {item.serialNumber}</p></div><StatusBadge status={item.status} /></div><div className="issue-box"><span className="section-label">ARIZA AÇIKLAMASI</span><p>{item.issueDescription}</p></div>
-    {technician ? <form className="work-form" onSubmit={onSave}><span className="section-label">SERVİS GÜNCELLEMESİ</span><label>Durum<select name="status" defaultValue={item.status}>{(NEXT_STATUSES[item.status] || [item.status]).map((status) => <option value={status} key={status}>{STATUS_LABELS[status]}</option>)}</select></label><label>Arıza tespiti<textarea name="diagnosis" rows="3" defaultValue={item.diagnosis || ''} placeholder="Tespit edilen arıza…" /></label><label>Yapılan işlem<textarea name="repairNotes" rows="3" defaultValue={item.repairNotes || ''} placeholder="Yapılan onarım…" /></label><div className="form-grid two"><label>Tahmini maliyet (₺)<input name="estimatedCost" type="number" min="0" step="0.01" defaultValue={item.estimatedCost ?? ''} /></label><label>Nihai maliyet (₺)<input name="finalCost" type="number" min="0" step="0.01" defaultValue={item.finalCost ?? ''} /></label></div><button className="button primary" disabled={busy}>Güncellemeyi kaydet <span>→</span></button></form> : <div className="notes-grid"><div><span className="section-label">ARIZA TESPİTİ</span><p>{item.diagnosis || 'Henüz eklenmedi.'}</p></div><div><span className="section-label">YAPILAN İŞLEM</span><p>{item.repairNotes || 'Henüz eklenmedi.'}</p></div></div>}</section>
-    <aside className="panel detail-aside"><span className="section-label">TALEP ÖZETİ</span><div className="summary-line"><span>Durum</span><StatusBadge status={item.status} /></div><div className="summary-line"><span>Oluşturulma</span><strong>{formatDate(item.createdAt)}</strong></div>{technician && <div className="summary-line"><span>Müşteri</span><strong>{item.customerName}</strong></div>}<div className="summary-line"><span>Tahmini tutar</span><strong>{formatMoney(item.estimatedCost)}</strong></div><div className="summary-line"><span>Nihai tutar</span><strong>{formatMoney(item.finalCost)}</strong></div><div className="help-card"><span>?</span><p>Bir sorunuz mu var?<br /><small>Servis sürecinizle ilgili bilgi için servis ekibinizle iletişime geçin.</small></p></div></aside></div>;
+function RoleAssistant({ user, devices, requests, view, filter, workshop, onNavigate, onOpen }) {
+  const technician = user.role === 'TECHNICIAN';
+  const open = requests.filter((item) => OPEN_STATUSES.includes(item.status));
+  const workshopAction = { key: 'workshop', label: '3D atölye', onClick: workshop, disabled: !workshop,
+    title: workshop ? 'İsteğe bağlı 3D atölye görünümü' : '3D atölye masaüstü tarayıcıda açılır.' };
+  const lab = (props, label, key = 'lab') => ({ key, element: <LabButton className="robot-action" statuses={STATUS_LABELS} technician={technician} {...props}>{label}</LabButton> });
+
+  if (technician) {
+    const fresh = open.filter((item) => item.status === 'ATANDI').length;
+    const recent = latest(requests, 'updatedAt');
+    return <BarbelRobot role="TECHNICIAN" collapsible
+      message="Hoş geldiniz teknisyen. Bugünkü servis işlerinize buradan hızlıca ulaşabilirsiniz."
+      detail={open.length ? `Kuyrukta ${open.length} açık iş var${fresh ? `; ${fresh} tanesi yeni atandı` : ''}.` : 'Kuyrukta açık iş yok.'}
+      actions={[
+        { key: 'queue', label: 'İş kuyruğu', current: filter === 'ALL', onClick: () => onNavigate('requests') },
+        { key: 'open', label: `Açık talepler (${open.length})`, current: filter === 'OPEN', onClick: () => onNavigate('requests', 'OPEN') },
+        lab({ devices: [], requests }, 'Donanım laboratuvarı'),
+        recent ? lab({ item: recent, status: STATUS_LABELS[recent.status] }, 'Son teşhis ekranı', 'last')
+          : { key: 'last', label: 'Son teşhis ekranı', disabled: true, title: 'Henüz servis talebi yok.' },
+        { key: 'account', label: 'Hesabım', onClick: () => onNavigate('account') },
+        workshopAction,
+      ]} />;
+  }
+
+  const newest = latest(requests, 'createdAt');
+  const firstName = user.name?.split(' ')[0];
+  const fresh = !devices.length && !requests.length;
+  return <BarbelRobot role="USER" collapsible
+    message={fresh ? `Aramıza hoş geldiniz${firstName ? `, ${firstName}` : ''}! Hesabınız hazır; henüz kayıtlı cihazınız ve servis talebiniz yok.`
+      : `Hoş geldiniz${firstName ? `, ${firstName}` : ''}. Cihazlarınızı ve servis taleplerinizi buradan takip edebilirsiniz.`}
+    detail={open.length ? `${open.length} aktif servis talebiniz var.` : devices.length ? 'Aktif servis talebiniz yok.' : 'Başlamak için ilk cihazınızı kaydedin; sonra tek adımda servis talebi açabilirsiniz.'}
+    actions={[
+      { key: 'devices', label: fresh ? 'İlk cihazımı ekle' : 'Cihazlarım', current: view === 'devices', onClick: () => onNavigate('devices') },
+      { key: 'requests', label: 'Servis taleplerim', current: view === 'requests', onClick: () => onNavigate('requests') },
+      { key: 'last', label: 'Son talebimi aç', disabled: !newest, title: newest ? formatRequestId(newest.id) : 'Henüz servis talebiniz yok.', onClick: () => onOpen(newest) },
+      lab({ devices, requests }, 'Donanım laboratuvarı'),
+      { key: 'account', label: 'Hesabım', onClick: () => onNavigate('account') },
+      workshopAction,
+    ]} />;
 }
 
-function StatusBadge({ status }) { return <span className={`status-badge status-${STATUS_CLASSES[status] || ''}`}>{STATUS_LABELS[status] || status}</span>; }
-function Empty({ title, text }) { return <div className="empty-state"><span className="empty-icon">▤</span><strong>{title}</strong><p>{text}</p></div>; }
-function formatMoney(value) { return value == null ? '—' : new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(value)); }
-function formatDate(value) { return value ? new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' }).format(new Date(value)) : '—'; }
+function StationContent({ station, devices, requests, technician, onSelect, deviceProps, filter, notify }) {
+  const [deviceId, setDeviceId] = useState('');
+  if (station === 'admin') return <AdminStation notify={notify} />;
+  if (station === 'login') return <UserDevices devices={devices} requests={requests} {...deviceProps} />;
+  if (station === 'control') return <RequestOverview requests={requests} technician={technician} />;
+  if (station === 'devices') {
+    const device = devices.find(item => String(item.id) === deviceId);
+    return <>
+      <section className="panel station-devices">
+        <h2>Cihazlarım</h2>
+        {!devices.length && <p>Henüz cihaz yok. Servis kabul noktasında cihaz kaydedebilirsiniz.</p>}
+        {devices.map(item => <button type="button" key={item.id} aria-pressed={item === device}
+          onClick={() => setDeviceId(String(item.id))}>
+          <DeviceIcon type={item.deviceType} />
+          <span><strong>{item.brand} {item.model}</strong><small>{item.deviceType} · {item.serialNumber}</small></span>
+        </button>)}
+      </section>
+      {device && <RequestList key={device.id} compact title={device.brand+' '+device.model+' · Servis talepleri'}
+        requests={requests.filter(item => item.deviceId === device.id)} onSelect={onSelect} />}
+    </>;
+  }
+  const payment = station === 'payment';
+  const rows = payment ? requests.filter(item => item.status === 'TAMAMLANDI' && item.finalCost != null) : requests;
+  return <RequestList compact={station !== 'bench'} technician={technician} requests={rows} onSelect={onSelect} filter={filter}
+    title={payment ? 'Nihai tutarı belirlenmiş tamamlanan servisler' : station === 'history' ? 'Geçmişini görmek için bir talep seçin' : undefined} />;
+}
+
+/* The administrator desk in the workshop: the same administrator screens as the classic view, behind section tabs. */
+function AdminStation({ notify }) {
+  const [section, setSection] = useState('admin-stats');
+  return <div className="admin-stack">
+    <nav className="admin-tabs" aria-label="Yönetim bölümleri">
+      {Object.entries(ADMIN_SECTIONS).map(([key, value]) => <button type="button" key={key} className="button"
+        aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}>{value.title}</button>)}
+    </nav>
+    <AdminPanel key={section} section={section} notify={notify} onSection={setSection} />
+  </div>;
+}

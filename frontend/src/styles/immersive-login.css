@@ -1,0 +1,247 @@
+.workshop-view { animation: fade-in 400ms var(--ease); }
+.scene-bar .exit {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.scene-bar .exit:hover { border-color: var(--color-cyan); }
+.workshop-login .login-auth-card { animation: workshop-in 280ms var(--ease) backwards; }
+.workshop-view { position: fixed; inset: 0; background: #080f1c; }
+.scene-bar, .scene-tips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 3%;
+}
+.scene-bar { top: 0; background: linear-gradient(#040a14ed, transparent); pointer-events: none; }
+.scene-bar strong { color: #effbff; margin-right: auto; font-size: 20px; letter-spacing: -.035em; }
+.scene-bar button { pointer-events: auto; min-height: 44px; }
+.scene-bar .exit { font-size: 14px; }
+.scene-tips { bottom: 0; flex-direction: column; color: white; pointer-events: none; }
+.key-guide, .scene-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #c0d3e3;
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #0b1726ee;
+  border: 1px solid #30465c;
+}
+.key-guide kbd { font: 600 13px system-ui; color: #e2faff; background: #20364b; padding: 5px 9px; border-radius: 6px; }
+.key-guide kbd:not(:first-child) { margin-left: 10px; }
+.scene-hint { color: #79eef9; border-color: #36d9f572; font-weight: 700; animation: workshop-in 180ms var(--ease); }
+.scene-load { position: absolute; inset: 48% 0 auto; text-align: center; color: #82f2ff; }
+.project-info {
+  width: min(440px,90vw);
+  margin: auto;
+  padding: 28px;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 18px;
+  animation: workshop-in 220ms var(--ease);
+}
+.project-info p { color: var(--color-muted); line-height: 1.65; }
+.project-info::backdrop { background: #030a14a8; }
+@keyframes workshop-in { from { opacity: 0; transform: scale(.98); } }
+@media (max-height: 630px) {
+  .scene-bar, .scene-tips { padding-block: 6px; gap: 5px; }
+  .key-guide, .scene-hint { padding: 5px 12px; }
+}
+.station-stage { height: 100%; }
+.scene-bar small { display: block; color: #8addeb; font-size: 12px; letter-spacing: .04em; }
+.topbar .workshop-start { background: var(--color-cyan-soft); color: var(--color-cyan); border: 1px solid currentColor; }
+.station-overlay {
+  position: absolute;
+  inset: 0;
+  background: #05102185;
+  overflow: auto;
+  padding: 5vh 4vw;
+}
+.app-frame.station-panel {
+  display: block;
+  width: min(1240px,100%);
+  margin: auto;
+  padding: 24px;
+  min-height: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  animation: workshop-in 320ms var(--ease);
+}
+.station-panel > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.station-panel h1 { margin: 0; font-size: 24px; }
+.station-devices { display: grid; grid-template-columns: repeat(auto-fit,minmax(245px,1fr)); gap: 12px; margin-bottom: 18px; }
+.station-devices h2 { grid-column: 1/-1; }
+.station-devices button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.station-devices button[aria-pressed=true], .station-devices button:hover { border-color: var(--color-cyan); }
+.station-devices small { display: block; color: var(--color-muted); margin-top: 6px; }
+@media (max-width: 1050px) { .topbar .breadcrumb, .topbar .breadcrumb-sep { display: none; } }
+.station-stage > .scene-canvas { position: absolute; inset: 0 0 0 190px; }
+.station-map {
+  position: absolute;
+  top: 48%;
+  transform: translateY(-50%);
+  left: 18px;
+  width: 186px;
+  padding: 10px;
+  border: 1px solid #29425a;
+  border-radius: 16px;
+  background: #0e1b2ef5;
+}
+.map-floor {
+  position: relative;
+  aspect-ratio: 16/11;
+  margin-bottom: 10px;
+  background: repeating-linear-gradient(#26405850 0 1px,transparent 1px 14px),
+    repeating-linear-gradient(90deg,#26405850 0 1px,transparent 1px 14px), #071320;
+  border: 1px solid #30465c;
+  border-radius: 8px;
+}
+.map-floor span, .map-floor i {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  font: bold 11px/19px system-ui;
+  text-align: center;
+  color: #d1e3ed;
+  background: #234158;
+  width: 19px;
+  border-radius: 5px;
+}
+.map-floor span.lit { background: #6ae5f7; color: #102036; }
+.map-floor i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a6f593;
+  box-shadow: 0 0 6px #82ea95;
+  left: 50%;
+  top: 56%;
+}
+.station-map button {
+  width: 100%;
+  font-size: 13px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 8px;
+  min-height: 38px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #d4e2ec;
+  text-align: left;
+  transition: color .18s, background-color .18s;
+}
+.station-map button b { color: #70dcee; font-size: 11px; }
+.station-map button.lit, .station-map button:not([aria-disabled]):hover { background: #20455a; color: white; }
+.station-map button[aria-disabled] { cursor: not-allowed; opacity: .72; }
+.station-map button[aria-disabled]:hover { background: transparent; }
+.station-map svg { width: 14px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (max-height: 620px), (max-width: 1020px) {
+  .station-map { width: 153px; left: 8px; padding: 6px; }
+  .station-map button { min-height: 31px; padding: 4px; font-size: 12px; }
+  .station-stage > .scene-canvas { left: 155px; }
+}
+@media (max-height: 485px) {
+  .map-floor { display: none; }
+  .station-map { max-height: 50vh; overflow: auto; }
+}
+
+/* BARBEL brand in the intro heading and the workshop bar. */
+.scene-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding-right: 14px;
+  border-right: 1px solid #ffffff24;
+  color: #effbff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+/* Day mode: the 3D scene switches palette in WorkshopEnvironment; the overlay follows. */
+:root[data-theme='light'] .workshop-view { background: #dbe6ee; }
+:root[data-theme='light'] .scene-bar { background: linear-gradient(#f4f8fbf0, #f4f8fb00); }
+:root[data-theme='light'] .scene-bar strong, :root[data-theme='light'] .scene-brand { color: #10233a; }
+:root[data-theme='light'] .scene-brand { border-color: #10233a26; }
+:root[data-theme='light'] .scene-bar small { color: #0a6f86; }
+:root[data-theme='light'] .key-guide, :root[data-theme='light'] .scene-hint {
+  color: #29415a;
+  background: #ffffffeb;
+  border-color: #c3d2de;
+  box-shadow: 0 6px 18px #0b31581a;
+}
+:root[data-theme='light'] .key-guide kbd { color: #10233a; background: #e3ecf3; }
+:root[data-theme='light'] .scene-hint { color: #0a6f86; border-color: #0a6f8666; }
+:root[data-theme='light'] .scene-load { color: #0a6f86; }
+:root[data-theme='light'] .station-map { border-color: #c3d2de; background: #ffffffef; box-shadow: 0 10px 28px #0b315818; }
+:root[data-theme='light'] .map-floor {
+  background: repeating-linear-gradient(#9fb4c640 0 1px,transparent 1px 14px),
+    repeating-linear-gradient(90deg,#9fb4c640 0 1px,transparent 1px 14px), #eef3f7;
+  border-color: #c3d2de;
+}
+:root[data-theme='light'] .map-floor span { color: #10233a; background: #c9d8e4; }
+:root[data-theme='light'] .map-floor span.lit { background: #0a8ea3; color: #fff; }
+:root[data-theme='light'] .station-map button { color: #22384f; }
+:root[data-theme='light'] .station-map button b { color: #0a6f86; }
+:root[data-theme='light'] .station-map button.lit,
+:root[data-theme='light'] .station-map button:not([aria-disabled]):hover { background: #dcebf3; color: #10233a; }
+:root[data-theme='light'] .station-overlay { background: #c9d7e285; }
+
+/* Barbel Robot speech balloon in the workshop: placed over the robot's head each frame by the scene. */
+.robot-balloon { --balloon-tint: #36d9f5; position: absolute; top: 0; left: 0; z-index: 3; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.robot-balloon[hidden] { display: none; }
+.robot-balloon-user { --balloon-tint: #4ff0b4; }
+.robot-balloon-technician { --balloon-tint: #b79bff; }
+.robot-balloon-card { position: absolute; bottom: 14px; left: 0; width: 300px; transform: translateX(-50%); padding: 12px 14px 14px; border: 1px solid color-mix(in srgb, var(--balloon-tint) 55%, transparent); border-radius: 16px; background: #0b1422ee; color: #e8f0f6; box-shadow: 0 16px 40px #0007, 0 0 24px color-mix(in srgb, var(--balloon-tint) 22%, transparent); pointer-events: auto; animation: balloon-in 320ms var(--ease) both; backdrop-filter: blur(6px); }
+.robot-balloon-card::after { position: absolute; bottom: -8px; left: calc(50% - 8px); width: 14px; height: 14px; border-right: 1px solid color-mix(in srgb, var(--balloon-tint) 55%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--balloon-tint) 55%, transparent); background: #0b1422; transform: rotate(45deg); content: ''; }
+.robot-balloon-card header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.robot-balloon-card header strong { color: var(--balloon-tint); font-size: 14px; }
+.robot-balloon-card header span { overflow: hidden; color: #9fb1c2; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.robot-balloon-card header button { margin-left: auto; width: 26px; height: 26px; padding: 0; border: 1px solid #ffffff22; border-radius: 8px; background: transparent; color: #c4d3df; font-size: 16px; line-height: 1; cursor: pointer; }
+.robot-balloon-card p { margin: 0 0 6px; color: #d3dee8; font-size: 13px; line-height: 1.45; }
+.robot-balloon-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.robot-balloon-actions button { min-height: 34px; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--balloon-tint) 40%, #243142); border-radius: 10px; background: color-mix(in srgb, var(--balloon-tint) 10%, transparent); color: #eef6fb; font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: transform 160ms var(--ease), background 160ms; }
+.robot-balloon-actions button:hover:not(:disabled) { transform: translateY(-1px); background: color-mix(in srgb, var(--balloon-tint) 22%, transparent); }
+.robot-balloon-actions button:disabled { cursor: not-allowed; opacity: .5; }
+.robot-balloon :is(button):focus-visible { outline: 2px solid var(--balloon-tint); outline-offset: 2px; }
+:root[data-theme='light'] .robot-balloon { --balloon-tint: #087f8c; }
+:root[data-theme='light'] .robot-balloon-user { --balloon-tint: #187345; }
+:root[data-theme='light'] .robot-balloon-technician { --balloon-tint: #6137ad; }
+:root[data-theme='light'] .robot-balloon-card, :root[data-theme='light'] .robot-balloon-card::after { background: #fffffff2; color: #10233a; }
+:root[data-theme='light'] .robot-balloon-card p { color: #34495f; }
+:root[data-theme='light'] .robot-balloon-card header span { color: #526579; }
+:root[data-theme='light'] .robot-balloon-card header button { border-color: #10233a26; color: #34495f; }
+:root[data-theme='light'] .robot-balloon-actions button { color: #10233a; }
+@keyframes balloon-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.94); } }
+
+/* Sign-in window opened from the workshop. */
+.workshop-signin { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; background: transparent; overflow: auto; }
+.workshop-signin::backdrop { background: #030a14a6; backdrop-filter: blur(6px); }
+.workshop-signin .login-auth-card { width: auto; max-width: none; margin: 0; padding: 26px 28px 24px; animation: balloon-in-card 260ms var(--ease) both; }
+.workshop-signin .login-auth-card:hover { transform: none; }
+.workshop-signin header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.workshop-signin h2 { margin: 0; color: #f4f6fa; font-size: 24px; letter-spacing: -.02em; }
+.workshop-signin header + p { margin: 8px 0 20px; color: #9daabc; font-size: 14px; line-height: 1.5; }
+:root[data-theme='light'] .workshop-signin h2 { color: #10233a; }
+:root[data-theme='light'] .workshop-signin::backdrop { background: #c9d7e2a6; }
+@keyframes balloon-in-card { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .robot-balloon-card, .workshop-signin .login-auth-card { animation: none; } }

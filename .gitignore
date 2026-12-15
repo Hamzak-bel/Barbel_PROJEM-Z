@@ -40,9 +40,27 @@ frontend/.vite/
 /.tools/
 
 ### Local secrets and IDE files ###
+database/backups/
 *.local.properties
 .env
 .env.*
 !.env.example
 *.iml
 .idea/
+
+# Local delivery and private study files
+*.zip
+*.patch
+/Study/
+/BARBEL-Delivery-*/
+/private/
+/docs/archive/
+**/*STUDY_GUIDE*.md
+**/LEARNING_GUIDE.md
+**/PRESENTATION_GUIDE.md
+**/EXAM_QUESTIONS.md
+**/BARBEL_Java_OOP*
+**/BARBEL_Hoca*
+**/BARBEL_5_Dakikalik*
+/*HANDOVER*.md
+/*CONTINUATION_PROMPT*.md

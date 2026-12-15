@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Session cookie: SameSite=Lax keeps it off cross-site POSTs. Tomcat adds Secure by itself when the
+     request arrives over HTTPS, so local HTTP development keeps working. HttpOnly is set in web.xml. -->
+<Context>
+  <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor" sameSiteCookies="lax" />
+</Context>
