@@ -39,6 +39,8 @@ public class ApiServlet extends HttpServlet {
     private PaymentService payments;
     private ComponentDiagnosisService diagnoses;
     private AdminService admin;
+    private com.ekip.servis.service.ReviewService reviews;
+    private record ReviewInput(JsonElement rating, JsonElement comment) {}
     private final Gson gson = new Gson();
 
     @Override
@@ -49,6 +51,7 @@ public class ApiServlet extends HttpServlet {
         payments = services.payments();
         diagnoses = services.diagnoses();
         admin = services.admin();
+        reviews = services.reviews();
     }
 
     @Override
@@ -131,6 +134,24 @@ public class ApiServlet extends HttpServlet {
         long id = (Long) session.getAttribute("userId");
         UserRole role = UserRole.valueOf((String) session.getAttribute("role"));
         boolean put = "PUT".equals(req.getMethod());
+        if (path.equals("/reviews") && "GET".equals(req.getMethod())) return reviews.report(id, role);
+        if (path.matches("/requests/[0-9]+/review")) {
+            long key = Long.parseLong(path.split("/")[2]);
+            if ("GET".equals(req.getMethod())) return reviews.read(key, id, role);
+            if (post || put) {
+                var input = body(req, ReviewInput.class, Set.of("rating", "comment"));
+                var rating = input.rating();
+                var comment = input.comment();
+                if (rating == null || !rating.isJsonPrimitive() || !rating.getAsJsonPrimitive().isNumber()
+                        || !rating.getAsString().matches("[1-5]"))
+                    throw new IllegalArgumentException("1–5 yıldız seçin.");
+                if (comment != null && (!comment.isJsonPrimitive() || !comment.getAsJsonPrimitive().isString()))
+                    throw new IllegalArgumentException("Yorum metin olmalıdır.");
+                var result = reviews.save(key, id, role, rating.getAsInt(), comment == null ? "" : comment.getAsString(), put);
+                if (post) res.setStatus(201);
+                return result;
+            }
+        }
         if (path.equals("/account")) {
             res.setHeader("Cache-Control", "no-store");
             if ("GET".equals(req.getMethod())) return AccountResponse.from(accounts.profile(id));
