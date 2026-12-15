@@ -9,7 +9,7 @@
   <a href="#kurulum">Kurulum</a> ·
   <a href="#java-ve-nesne-yönelimli-tasarım">Java ve OOP</a> ·
   <a href="docs/diagrams/BARBEL_UML_Diyagramlari.pdf">13 diyagram · PDF</a> ·
-  <a href="https://github.com/Hamzak-bel/teknik-servis-mvp/releases/tag/v4.0-barbel-final">v4.0 Final</a>
+  <a href="https://github.com/Hamzak-bel/teknik-servis-mvp/tree/v4.1-barbel-final">v4.1 Final</a>
 </p>
 
 BARBEL, bir cihazın servise kabulünden onarım sonucuna kadar geçen süreci tek bir talep numarasıyla izler. Müşteri arızayı bildirir, teknisyen teşhis ve işlemleri kaydeder, yönetici iş yükünü takip eder. Her durum değişikliği servis geçmişine yazılır.
@@ -104,4 +104,6 @@ Normal üyelik müşteri hesabı oluşturur. Yönetici ve teknisyen hesapları i
 
 [Kullanıcı ve yönetici kılavuzu](docs/USER_GUIDE.md) · [API başvurusu](docs/API.md) · [Yetki matrisi](docs/SECURITY_REVIEW.md) · [Testler](docs/INSTALL_GUIDE.md#6-testler)
 
-[**v4.0-barbel-final**](https://github.com/Hamzak-bel/teknik-servis-mvp/releases/tag/v4.0-barbel-final) · [Uygulama commit’i](https://github.com/Hamzak-bel/teknik-servis-mvp/commit/25db949e35efcfee3f88cf19ec760acb155b85a1) · 42 Maven testi (16 MySQL entegrasyonu dahil) ve 34 adımlı uçtan uca teslim senaryosu geçti.
+[**v4.1-barbel-final**](https://github.com/Hamzak-bel/teknik-servis-mvp/tree/v4.1-barbel-final) · Şifre desteği ve müşteri memnuniyeti. 46 Maven testi (16 MySQL entegrasyonu dahil), API kontrolleri, değerlendirme akışı ve frontend production derlemesi geçti.
+
+Önceki sürüm · [**v4.0-barbel-final**](https://github.com/Hamzak-bel/teknik-servis-mvp/releases/tag/v4.0-barbel-final) · [Uygulama commit’i](https://github.com/Hamzak-bel/teknik-servis-mvp/commit/25db949e35efcfee3f88cf19ec760acb155b85a1) · 42 Maven testi (16 MySQL entegrasyonu dahil) ve 34 adımlı uçtan uca teslim senaryosu geçti.
