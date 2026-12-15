@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS component_diagnoses (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  service_request_id BIGINT NOT NULL,
+  component ENUM('DISPLAY','LID','BEZEL','HINGES','KEYBOARD','TOUCHPAD','TOP_CASE','BOTTOM_CASE','MOTHERBOARD','CPU','GPU','RAM','SSD','COOLING_SYSTEM','HEAT_PIPES','HEATSINK','BATTERY','WIFI_MODULE','SPEAKERS','POWER_CONNECTOR','PORTS','CABLES','OTHER') NOT NULL,
+  severity ENUM('LOW','MEDIUM','HIGH') NOT NULL,
+  diagnosis_note VARCHAR(1500) NOT NULL,
+  repair_action ENUM('INSPECTION','REPAIR','REPLACEMENT','MAINTENANCE','NO_ACTION') NOT NULL,
+  diagnosed_by BIGINT NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_request_component (service_request_id, component),
+  INDEX idx_diagnosis_technician (diagnosed_by, updated_at),
+  FOREIGN KEY (service_request_id) REFERENCES service_requests(id),
+  FOREIGN KEY (diagnosed_by) REFERENCES users(id)
+) ENGINE=InnoDB;

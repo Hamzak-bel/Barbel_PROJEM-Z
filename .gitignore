@@ -40,6 +40,7 @@ frontend/.vite/
 /.tools/
 
 ### Local secrets and IDE files ###
+database/backups/
 *.local.properties
 .env
 .env.*

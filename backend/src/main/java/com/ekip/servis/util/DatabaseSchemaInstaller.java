@@ -47,7 +47,7 @@ public final class DatabaseSchemaInstaller {
             try (var result = connection.getMetaData().getTables("servis_db", null, "%", new String[]{"TABLE"})) {
                 while (result.next()) tables.add(result.getString("TABLE_NAME"));
             }
-            Set<String> expected = Set.of("users", "devices", "service_requests");
+            Set<String> expected = Set.of("users", "devices", "service_requests", "service_request_history", "payments", "component_diagnoses", "admin_audit_log");
             if (!tables.containsAll(expected)) {
                 throw new SQLException("Schema verification failed; expected tables are missing.");
             }

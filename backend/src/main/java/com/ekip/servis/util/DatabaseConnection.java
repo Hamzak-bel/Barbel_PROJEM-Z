@@ -13,12 +13,17 @@ import java.util.Properties;
 public final class DatabaseConnection {
     private DatabaseConnection() { }
 
-    public static Connection open() throws SQLException, IOException {
-        Path configPath = configPath();
+    /** The local settings file (db.url, db.user, db.password, demo.seed). Never logged. */
+    public static Properties settings() throws IOException {
         Properties properties = new Properties();
-        try (InputStream input = Files.newInputStream(configPath)) {
+        try (InputStream input = Files.newInputStream(configPath())) {
             properties.load(input);
         }
+        return properties;
+    }
+
+    public static Connection open() throws SQLException, IOException {
+        Properties properties = settings();
         String url = required(properties, "db.url");
         String user = required(properties, "db.user");
         String password = properties.getProperty("db.password", "");

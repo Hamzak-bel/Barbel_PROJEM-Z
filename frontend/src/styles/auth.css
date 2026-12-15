@@ -1,0 +1,106 @@
+/* Sign-in / sign-up switch and the account forms. Builds on the login card in login.css. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.auth-panel { display: grid; gap: 22px; }
+.auth-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid #91a6c43b; border-radius: 12px; background: #0f192acc; }
+.auth-switch button { position: relative; z-index: 1; min-height: 42px; border: 0; border-radius: 9px; background: transparent; color: #9daabc; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: color 220ms ease; }
+.auth-switch button[aria-selected='true'] { color: #04121a; }
+.auth-switch button:not([aria-selected='true']):hover { color: #e6f3f6; }
+.auth-switch button:focus-visible { outline: 2px solid var(--login-cyan); outline-offset: 2px; }
+.auth-switch button:disabled { cursor: wait; }
+.auth-switch-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 9px; background: linear-gradient(135deg, var(--login-cyan), var(--login-green)); box-shadow: 0 6px 18px #2bcad433; transition: transform 320ms var(--ease, cubic-bezier(.2, .8, .2, 1)); }
+.auth-mode-register .auth-switch-thumb { transform: translateX(100%); }
+
+.auth-view { animation: auth-view-in 300ms var(--ease, ease) both; }
+@keyframes auth-view-in { from { opacity: 0; transform: translateY(8px); } }
+
+.auth-field > label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.auth-optional { color: #8d9cae; font-size: 11px; font-weight: 500; }
+.auth-hint, .auth-error { font-size: 12px; font-weight: 500; line-height: 1.4; }
+.auth-hint { color: #8d9cae; }
+.auth-error { color: #ffb3bd; }
+.auth-field.has-error .login-input-shell { border-color: #ff8292a6; }
+
+.auth-register { gap: 15px; }
+.auth-register .login-input-shell { height: 48px; }
+.auth-register .login-submit { height: 52px; }
+.auth-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.auth-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: -6px 0 0; padding: 0; list-style: none; color: #9daabc; font-size: 12px; }
+.auth-rules li { display: flex; gap: 6px; align-items: baseline; transition: color 200ms ease; }
+.auth-rules li > span:first-child { width: 12px; flex: none; text-align: center; }
+.auth-rules li.is-met { color: var(--login-green); }
+.auth-note { margin: 14px 0 0; color: #8d9cae; font-size: 11px; line-height: 1.5; }
+
+:root[data-theme='light'] .auth-switch { border-color: #cbd9e0; background: #eef4f7; }
+:root[data-theme='light'] .auth-switch button { color: #526579; }
+:root[data-theme='light'] .auth-switch button[aria-selected='true'] { color: #fff; }
+:root[data-theme='light'] .auth-switch button:not([aria-selected='true']):hover { color: #17283b; }
+:root[data-theme='light'] .auth-optional, :root[data-theme='light'] .auth-hint,
+:root[data-theme='light'] .auth-rules, :root[data-theme='light'] .auth-note { color: #526579; }
+:root[data-theme='light'] .auth-rules li.is-met { color: #127443; }
+:root[data-theme='light'] .auth-error { color: #b3261e; }
+:root[data-theme='light'] .auth-field.has-error .login-input-shell { border-color: #c4314b; }
+
+@media (max-width: 520px) {
+  .auth-pair, .auth-rules { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-view { animation: none; }
+  .auth-switch-thumb { transition: none; }
+}
+
+/* ---------- Account settings (classic panel) ---------- */
+.account-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.account-card { display: grid; gap: 16px; }
+.account-identity { display: flex; align-items: center; gap: 14px; }
+.account-identity .avatar { width: 52px; height: 52px; font-size: 22px; }
+.account-identity strong { display: block; font-size: 18px; }
+.account-identity span { color: var(--color-muted); font-size: 13px; }
+.account-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; }
+.account-meta div { padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 10px; }
+.account-meta dt { color: var(--color-muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.account-meta dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.account-form { display: grid; gap: 14px; }
+.account-form .password-row input { width: 100%; }
+.account-form .field-note { margin: 4px 0 0; color: var(--color-muted); font-size: 12px; }
+.account-form .field-error-inline { margin: 4px 0 0; color: var(--color-danger); font-size: 12px; font-weight: 550; }
+.account-form [aria-invalid='true'] { border-color: var(--color-danger); }
+.account-form .password-row { position: relative; display: flex; }
+.account-form .password-row input { flex: 1; padding-right: 48px; }
+.account-form .password-row button { position: absolute; top: 0; right: 0; width: 44px; height: 100%; border: 0; background: transparent; color: var(--color-muted); cursor: pointer; }
+.account-form .password-row button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.account-form .auth-rules { margin: 0; color: var(--color-muted); }
+.account-form .auth-rules li.is-met { color: var(--color-success, #16834d); }
+.account-reauth { padding: 12px; border: 1px dashed var(--color-warning, #c58b1a); border-radius: 10px; animation: auth-view-in 240ms ease both; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.account-status { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+.account-status.ok { background: color-mix(in srgb, var(--color-success, #16834d) 14%, transparent); color: var(--color-success, #16834d); }
+.account-status.bad { background: color-mix(in srgb, var(--color-danger, #c4314b) 12%, transparent); color: var(--color-danger, #c4314b); }
+@media (max-width: 960px) { .account-grid { grid-template-columns: 1fr; } }
+
+/* ---------- First visit of a new customer ---------- */
+.welcome-panel { grid-column: 1 / -1; display: grid; gap: 14px; }
+.welcome-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.welcome-steps li { padding: 14px; border: 1px solid var(--color-border); border-radius: 12px; counter-increment: step; }
+.welcome-steps li::before { display: inline-grid; width: 26px; height: 26px; margin-bottom: 8px; place-items: center; border-radius: 50%; background: var(--color-cyan-soft); color: var(--color-cyan); border: 1px solid var(--color-cyan); content: counter(step); font-size: 13px; font-weight: 700; }
+.welcome-steps strong { display: block; }
+.welcome-steps span { color: var(--color-muted); font-size: 13px; }
+@media (max-width: 760px) { .welcome-steps { grid-template-columns: 1fr; } }
+
+/* The sidebar profile is a button that opens "Hesabım". */
+button.profile { width: 100%; min-width: 0; border-right: 0; border-bottom: 0; border-left: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.profile:hover strong { color: var(--color-cyan); }
+button.profile:focus-visible { outline: var(--focus, 2px solid var(--color-cyan)); outline-offset: 2px; }
+button.profile > div:last-child { min-width: 0; }
+button.profile span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The panel's ambient glow (::after, inset -25%) reached past the panel: a horizontal scrollbar on
+   desktop and ~350px of empty page below the card on phones. Clip it to the panel. */
+@media (min-width: 761px) { .login-panel-wrap { overflow-x: hidden; } }
+@media (max-width: 760px) { .login-panel-wrap { overflow: clip; } }
+
+/* The workshop window lives outside .login-screen, where these colours are defined. */
+.workshop-signin { --login-cyan: #54e4e4; --login-green: #42ea91; }
+:root[data-theme='light'] .workshop-signin { --login-cyan: #087f8c; --login-green: #16834d; }
+.dirty-hint { align-self: center; color: var(--color-warning, #c58b1a); font-size: 12px; font-weight: 600; }

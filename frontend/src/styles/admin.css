@@ -1,0 +1,39 @@
+/* Administrator screens and the shared confirmation dialog. */
+.admin-stack { display: grid; gap: 18px; min-width: 0; }
+.admin-stack > .back-link { justify-self: start; margin-bottom: 0; }
+.admin-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; align-items: start; }
+.admin-metrics { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.admin-metric { display: grid; gap: 6px; }
+.admin-metric > small { padding-left: 4px; color: var(--color-muted); font-size: 12px; }
+.admin-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.admin-bars li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; align-items: center; gap: 12px; }
+.admin-bars strong { text-align: right; }
+.admin-bar { height: 10px; overflow: hidden; border-radius: 999px; background: var(--color-surface-raised); }
+.admin-bar i { display: block; height: 100%; border-radius: inherit; background: var(--color-cyan); transition: width 500ms var(--ease); }
+.admin-filters { flex-wrap: wrap; }
+.admin-note { margin: 0; padding: 10px 12px; border: 1px dashed var(--color-warning); border-radius: 10px; font-size: 13px; }
+.admin-assign-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.admin-assign .muted { font-size: 12px; }
+.active-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.active-badge.is-active { background: color-mix(in srgb, var(--color-success) 18%, transparent); color: var(--color-success); }
+.active-badge.is-passive { background: color-mix(in srgb, var(--color-danger) 16%, transparent); color: var(--color-danger); }
+.button.danger { background: color-mix(in srgb, var(--color-danger) 18%, var(--color-surface)); color: var(--color-danger); border-color: var(--color-danger); }
+.button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 28%, var(--color-surface)); }
+.table-panel code { font-size: 12px; overflow-wrap: anywhere; }
+
+.confirm-dialog { width: min(460px, 92vw); margin: auto; padding: 24px; border: 1px solid var(--color-border); border-radius: 16px;
+  background: var(--color-surface); color: var(--color-text); box-shadow: 0 24px 70px #000a; }
+.confirm-dialog::backdrop { background: #02060cb3; backdrop-filter: blur(3px); }
+.confirm-dialog h2 { margin: 0 0 10px; font-size: 18px; }
+.confirm-body { display: grid; gap: 12px; color: var(--color-text-soft); font-size: 14px; line-height: 1.55; }
+.confirm-body p { margin: 0; }
+.confirm-body select { width: 100%; }
+.confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+@media (max-width: 640px) {
+  .admin-bars li { grid-template-columns: 100px minmax(0, 1fr) 32px; }
+  .confirm-actions .button { flex: 1; }
+}
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-tabs .button[aria-current=page] { border-color: #f5b544; color: #f5b544; }
+:root[data-theme='light'] .admin-tabs .button[aria-current=page] { border-color: #8a5208; color: #8a5208; }

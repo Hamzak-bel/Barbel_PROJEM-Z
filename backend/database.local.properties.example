@@ -1,3 +1,8 @@
+# Copy to backend/database.local.properties (ignored by Git) and fill in your local MySQL password.
 db.url=jdbc:mysql://localhost:3306/servis_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
 db.user=root
 db.password=REPLACE_WITH_YOUR_EXISTING_LOCAL_PASSWORD
+# Set DEMO_USER_PASSWORD, DEMO_TECH_PASSWORD and DEMO_ADMIN_PASSWORD before first startup for the
+# local course presentation. Set to false on any shared or public deployment. When this line is missing,
+# demo accounts are created only if db.url points to localhost.
+demo.seed=true
