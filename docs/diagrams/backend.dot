@@ -17,4 +17,6 @@ X [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR
 F -> W [label="FilterChain",style=dashed]; W -> D [style=dashed,label="JSON"];
 W -> {A M S X P}; M -> A; X -> {P S}; F -> A [style=dashed];
 A -> K [style=dashed]; A -> L;
+RS [shape=record,label="{ReviewService|read()   save()   report()|check()   •   ReviewDao}"];
+W -> RS;
 }

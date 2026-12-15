@@ -50,3 +50,11 @@ Atölye görünümünde yönetici, **Yönetici Barbel** robot formuyla (antrasit
 ## Bildirimler ve destek robotu
 
 Bildirimler (toast) ekranın sağ altında, destek robotunun üstünde yığılır; destek paneli açıkken panelin soluna, dar ekranda ekranın üstüne taşınır. Destek robotu role göre ipuçları verir; uydurma iletişim bilgisi göstermez.
+
+## Şifre desteği ve hizmet değerlendirme
+
+Giriş ekranında **Şifremi Unuttum?** bağlantısını seçin. **Destek ekibine ulaş** düğmesi BARBEL Robot iletişim panelini açar. Pencereyi Kapat veya Esc ile kapatabilirsiniz. Bu sürümde otomatik şifre sıfırlama yoktur.
+
+- **Müşteri** olarak Servis taleplerim bölümünden tamamlanan bir talebin detaylarını açın. Hizmeti Değerlendir düğmesine basın. Yıldızları fareyle veya klavyenin yön tuşlarıyla seçin. İsterseniz yorum yazıp Kaydet düğmesine basın. Aynı ekrandan değerlendirmeyi düzenleyebilirsiniz.
+- **Teknisyen** olarak Müşteri Değerlendirmeleri bölümünde kendi işlerinizin puanını, cihazı, talep numarasını, tarihi ve yorumları okuyabilirsiniz.
+- **Yönetici** olarak Müşteri Memnuniyeti bölümünde gün, yıldız ve teknisyen filtrelerini birlikte kullanabilirsiniz. Katılım oranı tüm tamamlanan talepleri kapsar. DEMO etiketi örnek yorumları gösterir.

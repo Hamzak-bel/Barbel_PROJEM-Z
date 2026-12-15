@@ -39,6 +39,19 @@ function render({title,w,h,boxes=[],links=[],seq,steps}) {
 }
 
 const diagrams = {
+  review: {
+    title: 'BARBEL 4.1  /  Hizmeti değerlendirme',
+    w: 1550, h: 810,
+    seq: ['Müşteri · React', 'ApiServlet', 'ReviewService', 'JdbcReviewDao', 'MySQL'],
+    steps: [
+      [0,1,'GET /requests/{id}/review'], [1,2,'read(id, oturum, rol)'],
+      [2,3,'request(id) ve report'], [3,4,'Sahip, durum, kayıt'],
+      [4,0,'Yetkili müşteriye mevcut puan ve yorum veya boş liste'],
+      [0,1,'POST (yeni) veya PUT (düzenle)'], [1,2,'save(id, oturum, rol, puan, yorum, düzenle)'],
+      [2,3,'Sahiplik ve durum kontrolü'], [3,4,'INSERT veya UPDATE · UNIQUE'],
+      [4,0,'Güncel kayıt ve bildirim  /  çakışmada 409']
+    ]
+  },
   "login": {
     "title": "Oturum açma  /  başarılı giriş",
     "w": 1500,

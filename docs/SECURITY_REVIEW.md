@@ -1,6 +1,6 @@
 # BARBEL — Güvenlik incelemesi (final sürüm)
 
-Kapsam: ADMIN rolü eklendikten sonraki backend (`feature/final-release`). Her madde için uygulandığı yer ve doğrulayan test belirtilmiştir. Bu bir ders projesidir; üretim için eksikler en sonda listelenir.
+Kapsam BARBEL v4.1 sunucu tarafı ve rol denetimleridir. Her madde için uygulandığı yer ve doğrulayan test belirtilmiştir. Bu bir ders projesidir; üretim için eksikler en sonda listelenir.
 
 ## 1. Rol matrisi
 
@@ -10,6 +10,8 @@ Kapsam: ADMIN rolü eklendikten sonraki backend (`feature/final-release`). Her m
 |---|---|---|---|---|
 | Üyelik (`/auth/register`, yalnız USER oluşturur) | ✔ | ✔ | ✔ | ✔ |
 | Giriş / çıkış, Hesabım | — / ✘401 | ✔ | ✔ | ✔ |
+| Değerlendirme oku, oluştur veya düzenle `/requests/{id}/review` | ✘401 | ◐ yalnız tamamlanan | ✘403 | ✘403 |
+| Değerlendirme raporu `GET /reviews` | ✘401 | ✘403 | ◐ atanmış | ✔ tümü |
 | Cihaz listele/ekle `/devices` | ✘401 | ◐ | ✘403 | ✘403 |
 | Talep aç `POST /requests` | ✘401 | ◐ (kendi cihazı) | ✘403 | ✘403 |
 | Talep oku, geçmiş, teşhis oku, ödeme oku | ✘401 | ◐ sahip | ◐ atanmış | ✔ tümü (salt okunur) |
@@ -40,6 +42,7 @@ Rol kontrolü iki katmanlıdır: `ApiAuthFilter` (yol ve rol) ve servis katmanı
 | Kaba kuvvet | `LoginThrottle`: hesap başına 15 dk'da 5, istemci başına 30 hatalı deneme → 429 | önceki sprint testleri |
 | Gizli bilgi sızıntısı | API yanıtlarında hash/`session_version` yok; `admin_audit_log.details` yalnız görünür alan değişiklikleri; şifreler log'a yazılmaz; CLI şifreyi yankısız sorar | admin-api-check "account lists never contain passwords or hashes", "statistics … contain no secrets" |
 | Demo hesap | Demo yönetici yalnız `demo.seed=true` veya localhost veritabanında oluşur; açık false değeri localhost üzerinde de önceliklidir. Vite geliştirme sunucusu ayrı yerel ayarla yalnız yerel demo parolalarını gösterebilir | `DemoDataInitializer.demoSeedEnabled`; kod incelemesi |
+| Değerlendirme yetkisi ve bütünlüğü | `ReviewService` sahiplik ve tamamlanma durumunu doğrular. `JdbcReviewDao` yazarken koşulları yeniden denetler. UNIQUE tek kayıt sağlar. | `ReviewServiceTest`, `review-check.mjs`, `ui-reviews.mjs` |
 | Git'te gizli bilgi | `database.local.properties`, `database/backups/` `.gitignore`'da; test betikleri şifreleri ortam değişkeninden okur | `git ls-files` ve `git grep` taraması |
 
 ## 3. Bilinen sınırlar (üretim için yapılmadı)

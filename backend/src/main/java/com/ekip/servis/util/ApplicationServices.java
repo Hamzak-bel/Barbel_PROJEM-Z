@@ -12,6 +12,8 @@ import com.ekip.servis.service.ComponentDiagnosisService;
 import com.ekip.servis.service.LoginThrottle;
 import com.ekip.servis.service.PaymentService;
 import com.ekip.servis.service.ServiceApp;
+import com.ekip.servis.service.ReviewService;
+import com.ekip.servis.dao.jdbc.JdbcReviewDao;
 import jakarta.servlet.ServletContext;
 
 import java.time.Clock;
@@ -23,7 +25,7 @@ import java.time.Duration;
  * sign-in limiter counts attempts across all requests.
  */
 public record ApplicationServices(ServiceApp requests, AccountService accounts, PaymentService payments,
-                                  ComponentDiagnosisService diagnoses, AdminService admin) {
+                                  ComponentDiagnosisService diagnoses, AdminService admin, ReviewService reviews) {
     private static final String ATTRIBUTE = ApplicationServices.class.getName();
 
     public static ApplicationServices create() {
@@ -39,7 +41,7 @@ public record ApplicationServices(ServiceApp requests, AccountService accounts, 
         AccountService accounts = new AccountService(users, perAccount, perClient);
         return new ApplicationServices(app, accounts, payments,
                 new ComponentDiagnosisService(app, new JdbcComponentDiagnosisDao(), payments),
-                new AdminService(new JdbcAdminDao(), users, requests, accounts));
+                new AdminService(new JdbcAdminDao(), users, requests, accounts), new ReviewService(new JdbcReviewDao()));
     }
 
     public void register(ServletContext context) {

@@ -80,3 +80,22 @@ Content-Type: application/json
 ```
 
 İşlem geçmişi (`admin_audit_log`) eylemleri: hesap düzenleme, pasif/aktif yapma, teknisyen oluşturma, iş devri, talep atama. `details` alanı yalnız değişen görünür alanları (ör. "Ad: A → B") içerir; şifre, hash veya oturum bilgisi yazılmaz.
+
+## Hizmet değerlendirmeleri · v4.1
+
+Aşağıdaki yollar /api altındadır. Oturum ve yazma isteklerinde X-BARBEL-Request başlığı gerekir. Kullanıcı kimliği oturumdan alınır.
+
+| Yöntem ve yol | Yetki ve sonuç |
+| --- | --- |
+| GET /requests/{id}/review | Müşteri kendi tamamlanan talebini okur. Liste boş veya tek kayıtlıdır. |
+| POST /requests/{id}/review | Müşteri ilk kaydı oluşturur. Başarı 201. |
+| PUT /requests/{id}/review | Müşteri var olan puan ve yorumu değiştirir. Başarı 200. |
+| GET /reviews | Teknisyenin kendi işleri veya yöneticinin tüm tamamlanan işleri. |
+
+Örnek gövde `{"rating":4,"comment":"Hızlı teslim edildi."}`. Puan 1–5 arasında tam sayı, yorum en fazla 1000 UTF-16 birimidir. Yorum gönderilmezse boş saklanır. Geçersiz girdi 400, yanlış rol 403, bulunamayan veya başkasına ait talep 404, uygun olmayan durum veya ekleme/düzenleme çakışması 409 döndürür.
+
+Yanıtta `completed` tamamlanan talep sayısıdır. `reviews` dizisi en yeni kayıt önce olacak şekilde requestId, technicianId, technician, device, rating, comment, createdAt, updatedAt ve demo alanlarını taşır. React yorumları metin olarak gösterir. Tarih filtresi tarayıcıdaki yerel oluşturma gününü kullanır. Ortalama puan toplamının kayıt sayısına bölümüdür. Dağılım ve teknisyen ortalaması filtreli listeyi kullanır. Genel katılım tüm değerlendirmelerin tamamlanmış taleplere oranıdır. Demo kayıtları işaretli olarak dahildir.
+
+### Test sırası
+
+Yalnızca geçici bir veritabanında schema.sql ve demo-data.sql ile başlayın. Önce tek teknisyenle Maven entegrasyonlarını çalıştırın. Tarayıcı ve API testlerine geçerken demo-reviews.sql yüklemeyin. Test ortamında other_USER ve other_TECHNICIAN adlı ek hesaplara ilgili demo rolünün test parolasını verin. Vite ve Tomcat test veritabanına bağlıyken DEMO_USER_PASSWORD, DEMO_TECH_PASSWORD, DEMO_ADMIN_PASSWORD ve REVIEW_TEST_DB=disposable ortam değişkenlerini tanımlayın. Önce `node frontend/scripts/ui-reviews.mjs`, sonra `node backend/scripts/review-check.mjs` çalıştırın. İlk betik puan oluşturur ve değiştirir. İkincisi bu kaydı ve ikinci hesapların erişim sınırlarını doğrular. Test veritabanını sonrasında kaldırın.

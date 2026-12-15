@@ -1,0 +1,44 @@
+.review-box, .review-form { display:grid; gap:14px; min-width:0; align-content:start; }
+.review-box, .forgot-dialog {
+  padding:clamp(16px, 2vw, 24px); border:1px solid var(--color-border);
+  background:var(--color-surface); color:var(--color-text); border-radius:var(--radius-xl);
+  overflow-wrap:anywhere; line-height:1.5; animation:review-in .32s var(--ease);
+}
+.review-box { transition:border-color .2s; }
+.review-box:hover { border-color:var(--color-cyan); }
+.review-box > button { justify-self:start; white-space:normal; }
+.review-text { white-space:pre-wrap; }
+.review-grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
+.review-grid > .button { align-self:end; }
+.review-form :is(input:not([type=radio]),select,textarea) { display:block; width:100%; min-width:0; margin-top:6px; padding:12px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-field); color:inherit; }
+.review-form label { min-width:0; }
+.review-stars { display:flex; width:fit-content; max-width:100%; }
+.review-stars label { position:relative; width:44px; text-align:center; }
+.review-stars input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:1; }
+.review-stars span { display:block; font-size:32px; color:var(--color-muted); transition:transform .18s var(--ease), color .18s; }
+.review-stars label:hover span { transform:scale(1.18) rotate(-8deg); }
+.review-stars input:focus-visible + span { outline:var(--focus); border-radius:8px; }
+.review-stars .review-gold, .review-gold { color:#ffc44d; }
+[data-theme=light] .review-gold { color:#995900; }
+.review-bar { display:grid; grid-template-columns:40px 1fr 40px; gap:8px; align-items:center; }
+.review-bar div { background:var(--color-field); border-radius:8px; }
+.review-bar i { display:block; height:9px; border-radius:8px; background:linear-gradient(90deg,var(--color-cyan),#60ce99); transition:width .4s var(--ease); transform-origin:left; animation:review-grow .55s var(--ease); }
+@media (min-width: 961px) {
+  .login-screen .login-auth-card-heading { margin-bottom:16px; }
+  .login-screen .login-form { gap:12px; }
+  .login-screen .login-robot { zoom:.82; }
+  .login-screen .login-panel-wrap { padding-block:16px; }
+  .login-screen .login-auth-card { padding-block:22px; }
+  body:has(.login-screen) .support-guest[data-open] { right:auto; left:var(--support-edge); justify-items:start; }
+}
+.forgot-link { background:none; border:none; justify-self:end; color:var(--color-cyan); cursor:pointer; font:inherit; font-size:14px; padding:4px; }
+.forgot-link:hover { text-decoration:underline; }
+.forgot-dialog { margin:auto; width:min(440px,92vw); box-shadow:0 24px 90px #0005; }
+.forgot-dialog::backdrop { background:#030916aa; backdrop-filter:blur(6px); }
+.forgot-dialog p { color:var(--color-muted); margin:16px 0; }
+.forgot-dialog button { margin:4px; }
+@keyframes review-in { from { opacity:0; transform:translateY(8px); } }
+@keyframes review-grow { from { transform:scaleX(0); } }
+@media (prefers-reduced-motion:reduce) {
+  .review-box, .forgot-dialog, .review-bar i, .review-stars span { animation:none; transition:none; }
+}

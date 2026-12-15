@@ -13,6 +13,7 @@ export const DEMO_ACCOUNTS = {
    Choosing a demo account, or finishing a sign-up, fills in the username/e-mail and moves the focus
    to the password. The password itself is never stored or filled in. */
 export default function LoginForm({ onSubmit, busy, error, notice, account, prefill, focusEmail = false }) {
+  const forgot = useRef(null);
   const form = useRef(null);
   const [demo, setDemo] = useState({});
   async function showDemo(event) {
@@ -43,12 +44,23 @@ export default function LoginForm({ onSubmit, busy, error, notice, account, pref
       <AuthField label="Kullanıcı adı veya e-posta" icon="user" name="identifier" type="text" autoComplete="username"
         autoCapitalize="none" spellCheck={false} placeholder="kullanici_adi veya ornek@barbel.com" required maxLength={254} />
       <PasswordField label="Şifre" name="password" autoComplete="current-password" placeholder="Şifrenizi girin" required />
+      <button type="button" className="forgot-link" onClick={() => forgot.current.showModal()}>Şifremi Unuttum?</button>
       <SubmitButton busy={busy} busyLabel="Oturum açılıyor…">Sisteme Giriş Yap</SubmitButton>
     </Form>
 
     {error && <p className="login-feedback login-feedback-error" role="alert">{error}</p>}
     {notice && <p className="login-feedback login-feedback-success" role="status">{notice}</p>}
 
+    <dialog className="forgot-dialog" ref={forgot} aria-label="Şifrenizi mi unuttunuz?" onKeyDown={e => e.stopPropagation()}>
+      <h2>Şifrenizi mi unuttunuz?</h2>
+      <p>Şifre sıfırlama özelliğimiz geliştirme aşamasındadır. Yardım almak için BARBEL destek ekibimizle iletişime geçebilirsiniz.</p>
+      <button type="button" className="button primary" onClick={() => {
+        forgot.current.close();
+        forgot.current.parentElement.closest('dialog.workshop-signin')?.requestClose();
+        window.dispatchEvent(new Event('barbel:open-support'));
+      }}>Destek ekibine ulaş</button>
+      <button type="button" className="button" onClick={() => forgot.current.close()}>Kapat</button>
+    </dialog>
     <details className="login-demo-access" onToggle={showDemo}>
       <summary>Demo hesap bilgileri</summary>
       <p>Kullanıcı: <code>barbel_musteri</code> veya <code>kullanici@servis.local</code>

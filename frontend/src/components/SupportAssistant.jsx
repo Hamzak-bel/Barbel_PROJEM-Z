@@ -43,6 +43,11 @@ export default function SupportAssistant({ role = 'GUEST' }) {
   const [minimized, setMinimized] = useState(false);
   const sound = useRobotSound();
   const trigger = useRef(null);
+  useEffect(() => {
+    const show = () => { setMinimized(false); setOpen(true); };
+    window.addEventListener('barbel:open-support', show);
+    return () => window.removeEventListener('barbel:open-support', show);
+  }, []);
   const heading = useRef(null);
   const id = useId();
   const tone = role.toLowerCase();

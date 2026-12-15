@@ -24,4 +24,12 @@ S -> F [style=dashed,label="status"];
 S -> X [dir=none,label="1  /  0..*    teşhis"];
 S -> P [dir=none,label="1  /  0..1    ödeme"];
 S -> H [dir=none,label="1  /  0..*    geçmiş"];
+V [shape=record,label="{Review|requestId, technicianId, technician, device|rating, comment, createdAt, updatedAt, demo}"];
+S -> V [dir=none,label="1  /  0..1"];
+RS [shape=record,label="{ReviewService|− dao : ReviewDao|+ read()   + save()   + report()|− check()}"];
+RD [shape=record,label="{«interface» ReviewDao|request()   save()   report()}"];
+JR [shape=box,label="JdbcReviewDao"];
+RS -> RD [label="constructor"];
+RS -> V [style=dashed,label="Report / List"];
+JR -> RD [style=dashed,arrowhead=empty];
 }

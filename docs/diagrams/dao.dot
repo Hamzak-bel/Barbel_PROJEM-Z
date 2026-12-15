@@ -19,9 +19,11 @@ j4 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLO
 s5 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ComponentDiagnosisService</B></FONT></TD></TR></TABLE>>];
 d5 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» ComponentDiagnosisDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ find(long) : List&lt;ComponentDiagnosis&gt;</TD></TR></TABLE>>];
 j5 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcComponentDiagnosisDao</B></FONT></TD></TR></TABLE>>];
-{rank=same;s0;s1;s3;s4;s5}
-{rank=same;d0;d1;d2;d3;d4;d5}
-{rank=same;j0;j1;j2;j3;j4;j5}
+s6 [shape=box,label="ReviewService"]; d6 [shape=record,label="{«interface» ReviewDao|request()   report()   save()}"]; j6 [shape=box,label="JdbcReviewDao"];
+s6 -> d6; d6 -> j6 [dir=back,arrowtail=empty,style=dashed];
+{rank=same;s6;s0;s1;s3;s4;s5}
+{rank=same;d6;d0;d1;d2;d3;d4;d5}
+{rank=same;j6;j0;j1;j2;j3;j4;j5}
 s0 -> d0; s1 -> {d1 d2}; s3 -> d3; s4 -> d4; s5 -> d5;
 edge [dir=back,arrowtail=empty,style=dashed]
 d0 -> j0; d1 -> j1; d2 -> j2; d3 -> j3; d4 -> j4; d5 -> j5;

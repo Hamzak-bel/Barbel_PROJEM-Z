@@ -1,3 +1,4 @@
+import { CustomerReview } from './Reviews.jsx';
 import { useMemo, useState } from 'react';
 import { DiagnosisSummary } from '../hardware/LabDialog.jsx';
 import { History, PaymentPanel } from './RequestActivity.jsx';
@@ -158,6 +159,7 @@ export function RequestDetail({ notify, item, role, onBack, onSave, busy, pendin
       <div className="form-grid two"><label>Tahmini maliyet (₺)<input name="estimatedCost" type="number" min="0" step="0.01" defaultValue={item.estimatedCost ?? ''} placeholder="Belirlenmediyse boş bırakın" /></label><label>Nihai maliyet (₺)<input name="finalCost" type="number" min="0" step="0.01" defaultValue={item.finalCost ?? ''} placeholder="Onarım tamamlandığında girin" /></label></div>
       <button className="button primary" disabled={busy} aria-busy={pendingForm === 'work'}>{pendingForm === 'work' ? <><span className="button-spinner" aria-hidden="true" /> Kaydediliyor…</> : 'Güncellemeyi kaydet'}</button>
     </Form> : <CostSummary item={item} />}
+    {role === 'USER' && item.status === 'TAMAMLANDI' && <CustomerReview key={item.id} id={item.id} notify={notify} />}
     <PaymentPanel key={item.updatedAt} item={item} canPay={role === 'USER'} notify={notify} money={formatMoney} number={formatRequestId(item.id)} />
     <DiagnosisSummary item={item} technician={technician} status={STATUS_LABELS[item.status]} />
     <History item={item} labels={STATUS_LABELS} />

@@ -105,3 +105,14 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
   INDEX idx_audit_created (created_at),
   INDEX idx_audit_target (target_type, target_id)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS service_reviews (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  service_request_id BIGINT NOT NULL UNIQUE,
+  rating TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment VARCHAR(1000) NOT NULL DEFAULT '',
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_review_request FOREIGN KEY (service_request_id) REFERENCES service_requests(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
