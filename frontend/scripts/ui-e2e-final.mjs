@@ -97,6 +97,13 @@ try {
   await check('Cihazlarım kartından yeni laptop eklenir', async () => {
     await run(`byText('.home-card', 'Cihazlarım').click();`);
     await waitFor(`$('#device-form-type')`, 8000, 'device form');
+    await run(`setValue($('#device-form-type').form.elements.brand, 'Taslak');`);
+    await sleep(100);
+    await run(`$('.sidebar .brand').focus();`);
+    await page.key('Enter', 'Enter', '\r');
+    await waitFor(`$('dialog.confirm-dialog[open]')`, 3000, 'device draft warning');
+    await run(`byText('dialog.confirm-dialog button', 'Sayfada kal').click();`);
+    assert(await run(`return $('#device-form-type').form.elements.brand.value === 'Taslak';`), 'device draft lost');
     await run(`const f = $('#device-form-type').form; fill(f, { deviceType: 'Dizüstü bilgisayar', brand: 'Lenovo', model: 'ThinkPad E14 E2E', serialNumber: ${JSON.stringify(SERIAL)} }); f.requestSubmit();`);
     await waitFor(`byText('.device-row', ${JSON.stringify(SERIAL)})`, 8000, 'device listed');
   });
@@ -316,7 +323,8 @@ try {
       for (const label of labels) {
         await run(`byText('.side-nav button', ${JSON.stringify(label)}).click();`);
         await waitFor(`!$('.home-hero')`, 5000, `${role}: ${label} opened`);
-        await run(`window.__stay = 1; $('.sidebar .brand').click();`);
+        await run(`window.__stay = 1; $('.sidebar .brand').focus();`);
+        await page.key('Enter', 'Enter', '\r');
         await waitFor(`$('.home-hero')`, 5000, `${role}: logo from ${label}`);
         assert(await run(`return window.__stay === 1;`), 'page reloaded');
       }

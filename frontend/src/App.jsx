@@ -13,7 +13,7 @@ import SupportAssistant from './components/SupportAssistant.jsx';
 import HomePage from './components/HomePage.jsx';
 import AdminPanel, { ADMIN_SECTIONS } from './components/AdminPanel.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
-import { forgetUnsavedChanges, hasUnsavedChanges } from './components/unsaved.js';
+import { forgetUnsavedChanges, hasUnsavedChanges, useUnsavedChanges } from './components/unsaved.js';
 import { dateNumber, DeviceIcon, Empty, formatRequestId, OPEN_STATUSES, RequestDetail, RequestList, RequestOverview,
   STATUS_LABELS, StatusFlow } from './components/RequestViews.jsx';
 
@@ -256,6 +256,11 @@ export default function App() {
 const ROLE_ACCOUNTS = { USER: 'Müşteri hesabı', TECHNICIAN: 'Teknisyen hesabı', ADMIN: 'Yönetici hesabı' };
 
 function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm }) {
+  const [deviceDirty, setDeviceDirty] = useState(false);
+  const [requestDirty, setRequestDirty] = useState(false);
+  useUnsavedChanges('device', deviceDirty);
+  useUnsavedChanges('request', requestDirty);
+  const track = setDirty => event => setDirty([...new FormData(event.currentTarget).values()].some(Boolean));
   const first = !devices.length && !requests.length;
   const startHere = () => { const field = document.getElementById('device-form-type'); field?.scrollIntoView({ block: 'center' }); field?.focus(); };
   return <div className="dashboard-grid">
@@ -270,7 +275,7 @@ function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm })
       <div><button type="button" className="button primary" onClick={startHere}>İlk cihazımı ekle</button></div>
     </section>}
     <section className="panel"><div className="panel-heading"><div><h2>Cihaz kaydet</h2><p>Servis talebi açmak için önce cihazınızı ekleyin.</p></div></div>
-      <Form aria-busy={busy} className="form-grid" onSubmit={onAdd}>
+      <Form aria-busy={busy} className="form-grid" onSubmit={onAdd} onChange={track(setDeviceDirty)} onReset={() => setDeviceDirty(false)}>
         <label>Cihaz türü<select id="device-form-type" name="deviceType" defaultValue="" required><option value="" disabled>Cihaz türü seçin</option>{DEVICE_TYPES.map((type) => <option value={type} key={type}>{type}</option>)}</select></label>
         <label>Marka<input name="brand" placeholder="Örn. Lenovo" required /></label>
         <label>Model<input name="model" placeholder="Örn. ThinkPad E14" required /></label>
@@ -279,7 +284,7 @@ function UserDevices({ devices, requests, onAdd, onRequest, busy, pendingForm })
       </Form>
     </section>
     <section className="panel request-create"><div className="panel-heading"><div><h2>Servis talebi oluştur</h2><p>Arızayı kısaca anlatın, teknisyenimize iletelim.</p></div></div>
-      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <Form aria-busy={busy} className="stack-form" onSubmit={onRequest}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{pendingForm === 'request' ? 'Gönderiliyor…' : 'Talebi gönder'}</button></Form>}
+      {devices.length === 0 ? <div className="empty-inline">Talep açmadan önce bir cihaz ekleyin.</div> : <Form aria-busy={busy} className="stack-form" onSubmit={onRequest} onChange={track(setRequestDirty)} onReset={() => setRequestDirty(false)}><label>Cihaz<select name="deviceId" required defaultValue=""><option value="" disabled>Cihazınızı seçin</option>{devices.map((d) => <option value={d.id} key={d.id}>{d.brand} {d.model} · {d.serialNumber}</option>)}</select></label><label>Arıza açıklaması<textarea name="issueDescription" rows="3" maxLength="2000" placeholder="Cihazda karşılaştığınız sorunu yazın…" required /></label><button className="button primary" disabled={busy}>{pendingForm === 'request' ? 'Gönderiliyor…' : 'Talebi gönder'}</button></Form>}
     </section>
     <section className="panel device-panel"><div className="panel-heading"><div><h2>Kayıtlı cihazlar</h2><p>{devices.length} cihaz hesabınıza bağlı</p></div><span className="count-badge">{devices.length}</span></div>
       {devices.length === 0 ? <Empty title="Henüz cihaz yok" text="İlk cihazınızı yukarıdaki formdan ekleyin." /> : <div className="device-list">{devices.map((d) => <div className="device-row" key={d.id}><DeviceIcon type={d.deviceType} /><div className="device-info"><strong>{d.brand} {d.model}</strong><span>{d.deviceType} · Seri no {d.serialNumber}</span></div><LabButton initialDevice={d} devices={[d]} requests={requests.filter(r=>r.deviceId===d.id)} statuses={STATUS_LABELS}>Donanımı İncele</LabButton><span className="device-requests">{requests.filter((r) => r.deviceId === d.id).length} talep</span></div>)}</div>}
