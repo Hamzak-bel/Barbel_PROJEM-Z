@@ -8,6 +8,7 @@ import com.ekip.servis.service.ConflictException;
 import com.ekip.servis.service.AuthenticationException;
 import com.ekip.servis.service.ComponentDiagnosisService;
 import com.ekip.servis.service.PaymentService;
+import com.ekip.servis.service.ReviewService;
 import com.ekip.servis.service.ServiceApp;
 import com.ekip.servis.service.TooManyAttemptsException;
 import com.ekip.servis.util.ApplicationServices;
@@ -39,7 +40,7 @@ public class ApiServlet extends HttpServlet {
     private PaymentService payments;
     private ComponentDiagnosisService diagnoses;
     private AdminService admin;
-    private com.ekip.servis.service.ReviewService reviews;
+    private ReviewService reviews;
     private record ReviewInput(JsonElement rating, JsonElement comment) {}
     private final Gson gson = new Gson();
 
@@ -139,7 +140,10 @@ public class ApiServlet extends HttpServlet {
             long key = Long.parseLong(path.split("/")[2]);
             if ("GET".equals(req.getMethod())) return reviews.read(key, id, role);
             if (post || put) {
-                var input = body(req, ReviewInput.class, Set.of("rating", "comment"));
+                var json = body(req, JsonObject.class);
+                if (!Set.of("rating", "comment").containsAll(json.keySet()))
+                    throw new IllegalArgumentException("Bilinmeyen değerlendirme alanı.");
+                var input = gson.fromJson(json, ReviewInput.class);
                 var rating = input.rating();
                 var comment = input.comment();
                 if (rating == null || !rating.isJsonPrimitive() || !rating.getAsJsonPrimitive().isNumber()
