@@ -145,8 +145,9 @@ try {
   await check('İstatistikler API ile aynı sayıları gösterir', async () => {
     await run(`byText('.home-card', 'Sistem İstatistikleri').click();`);
     await waitFor(`document.querySelectorAll('.admin-metric').length === 8`, 8000, 'stat cards');
-    await sleep(800);   // count-up animation
+    // Wait for the animated request counter to reach its database value.
     const stats = (await api('/admin/stats')).json;
+    await waitFor(`[...document.querySelectorAll('.admin-metric')].some(m => m.textContent === 'Servis talebi' + ${stats.requests})`, 8000, 'request counter');
     const shown = await run(`return Object.fromEntries($$('.admin-metric').map(m => [m.querySelector('.stat-label, span, p')?.textContent, m.textContent]));`);
     const text = await run(`return $('.admin-metrics').textContent;`);
     assert(text.includes(`${stats.activeCustomers} aktif`) && text.includes(String(stats.requests)), JSON.stringify({ stats, shown }));

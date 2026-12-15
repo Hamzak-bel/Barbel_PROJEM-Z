@@ -89,7 +89,7 @@ try {
   });
   await check('Atölye: teknisyen girişi → robot teknisyen formu, Onarım istasyonu Hardware Lab', async () => {
     await run(`const f = $('dialog .login-form'); setValue(f.elements.identifier, 'barbel_teknisyen'); setValue(f.elements.password, '${TECH_PW}'); f.requestSubmit();`);
-    await page.waitFor(`document.querySelector('.workshop-view.workshop-technician') && !document.querySelector('dialog.workshop-signin[open]')`, 10000, 'technician form');
+    await page.waitFor(`document.querySelector('.workshop-view.workshop-technician') && !document.querySelector('dialog.workshop-signin[open]') && document.querySelector('.scene-bar .signout:enabled') && !document.querySelector('.station-stage[inert]')`, 30000, 'technician form');
     await run(`$('.station-map [data-station=bench]').click();`);
     await page.waitFor(`document.querySelector('dialog.hardware-dialog[open]')`, 8000, 'lab from the bench');
     await run(`$('dialog.hardware-dialog .lab-close').click();`);

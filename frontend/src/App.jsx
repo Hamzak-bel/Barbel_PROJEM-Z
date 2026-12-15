@@ -9,6 +9,7 @@ import ImmersiveLogin from './immersive/ImmersiveLogin.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
 import BarbelRobot from './components/BarbelRobot.jsx';
+import { ReviewDashboard } from './components/Reviews.jsx';
 import SupportAssistant from './components/SupportAssistant.jsx';
 import HomePage from './components/HomePage.jsx';
 import AdminPanel, { ADMIN_SECTIONS } from './components/AdminPanel.jsx';
@@ -152,7 +153,11 @@ export default function App() {
     }, 'Talep bilgileri güncellendi.', 'work');
   };
 
-  const refresh = () => user && run(() => loadData(user.role), 'Bilgiler yenilendi.');
+  const [reviewRevision, setReviewRevision] = useState(0);
+  const refresh = () => user && run(async () => {
+    await loadData(user.role);
+    setReviewRevision(n => n + 1);
+  }, 'Bilgiler yenilendi.');
   // A saved profile updates the name everywhere it is shown: sidebar, top bar, robots and the workshop.
   const accountUpdated = useCallback(account => setUser(current => current && { ...current, name: account.fullName, username: account.username }), []);
   const technician = user?.role === 'TECHNICIAN';
@@ -185,7 +190,8 @@ export default function App() {
 
   const admin = user.role === 'ADMIN';
   const adminSection = admin && ADMIN_SECTIONS[view];
-  const page = view === 'home' ? { title: 'Ana sayfa', description: '' }
+  const page = view === 'reviews' ? { title: admin ? 'Müşteri Memnuniyeti' : 'Müşteri Değerlendirmeleri', description: '' }
+    : view === 'home' ? { title: 'Ana sayfa', description: '' }
     : view === 'account' ? { title: 'Hesabım', description: 'Profil bilgilerinizi ve şifrenizi yönetin. Hesap rolünüz değiştirilemez.' }
     : adminSection ? adminSection
     : selected
@@ -214,6 +220,7 @@ export default function App() {
           {admin && <>{navButton('admin-customers', 'users', 'Müşteriler')}{navButton('admin-technicians', 'tool', 'Teknisyenler')}
             {navButton('admin-services', 'list', 'Servisler')}{navButton('admin-stats', 'chart', 'İstatistikler')}
             {navButton('admin-devices', 'laptop', 'Cihazlar')}{navButton('admin-payments', 'card', 'Ödemeler')}{navButton('admin-audit', 'audit', 'İşlem geçmişi')}</>}
+          {(admin || technician) && navButton('reviews', 'chart', admin ? 'Müşteri Memnuniyeti' : 'Müşteri Değerlendirmeleri')}
           {navButton('account', 'user', 'Hesabım')}
           {!admin && lab('lab-nav', <><Icon name="cube" /><span>Donanım Laboratuvarı</span></>)}
         </nav>
@@ -232,7 +239,8 @@ export default function App() {
             : !error && <Skeleton />)}
           {view === 'account' && <AccountSettings onUpdated={accountUpdated} onLogout={() => guard(logout)} notify={setNotice} />}
           {adminSection && <AdminPanel section={view} notify={setNotice} onSection={navigate} />}
-          {!admin && !['home', 'account'].includes(view) && <>
+          {view === 'reviews' && (admin || technician) && <ReviewDashboard key={reviewRevision} admin={admin} />}
+          {!admin && !['home', 'account', 'reviews'].includes(view) && <>
           {!ready && !error && <Skeleton devices={view === 'devices'} />}
           {ready && <>
           {!selected && <RoleAssistant user={user} devices={devices} requests={requests} view={view} filter={requestFilter}
