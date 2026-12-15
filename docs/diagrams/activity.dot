@@ -1,0 +1,21 @@
+digraph barbel {
+graph [rankdir=TB,bgcolor="white",pad=0.25,nodesep=0.42,ranksep=0.7, fontname="Arial"];
+node [shape=plain,fontname="Arial",fontsize=15];
+edge [fontname="Arial",fontsize=12,color="#34718A",fontcolor="#164960",penwidth=1.5,arrowsize=0.9];
+
+node [shape=box,style="rounded,filled",fillcolor="#E6F3F5",color="#237078",margin="0.18,0.12"];
+start [shape=circle,label="",width=0.18,style=filled,fillcolor="#143352"];
+end [shape=doublecircle,label="",width=0.18,style=filled,fillcolor="#143352"];
+a [label="Müşteri cihaz seçer ve arızayı bildirir"];
+b [shape=diamond,label="Cihaz kullanıcıya ait ve aktif teknisyen var mı?"];
+reject [label="Talep açılmaz"];
+c [label="En az açık işi olan teknisyene ata · ATANDI"];
+d [label="Teknisyen inceler · İNCELEMEDE"];
+e [shape=diamond,label="Onarıma geçilsin mi?"];
+f [label="ONARIMDA"];
+g [shape=diamond,label="Başarılı mı?"];
+h [label="TAMAMLANDI"];
+i [label="ONARILAMADI"];
+start -> a -> b; b -> reject [label="Hayır"]; b -> c [label="Evet"]; c -> d -> e; e -> f [label="Evet"]; e -> i [label="Hayır"]; f -> g; g -> h [label="Evet"]; g -> i [label="Hayır"]; i -> end; h -> end; reject -> end;
+
+}

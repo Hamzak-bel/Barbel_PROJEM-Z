@@ -1,0 +1,20 @@
+digraph barbel {
+graph [rankdir=TB,bgcolor="white",pad=0.25,nodesep=0.42,ranksep=0.7, fontname="Arial"];
+node [shape=plain,fontname="Arial",fontsize=15];
+edge [fontname="Arial",fontsize=12,color="#34718A",fontcolor="#164960",penwidth=1.5,arrowsize=0.9];
+F [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ApiAuthFilter</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ doFilter(ServletRequest,</TD></TR><TR><TD ALIGN="LEFT">  ServletResponse, FilterChain) : void</TD></TR></TABLE>>];
+W [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ApiServlet</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− app : ServiceApp</TD></TR><TR><TD ALIGN="LEFT">− accounts : AccountService</TD></TR><TR><TD ALIGN="LEFT">− admin : AdminService</TD></TR><TR><TD ALIGN="LEFT"># doPost(HttpServletRequest,</TD></TR><TR><TD ALIGN="LEFT">  HttpServletResponse) : void</TD></TR></TABLE>>];
+D [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«record» DTO · ApiDtos.java</B></FONT></TD></TR><TR><TD ALIGN="LEFT">LoginInput · RegisterInput</TD></TR><TR><TD ALIGN="LEFT">RequestInput · WorkInput</TD></TR><TR><TD ALIGN="LEFT">AssignInput · RequestResponse</TD></TR></TABLE>>];
+A [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>AccountService</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− users : UserDao</TD></TR><TR><TD ALIGN="LEFT">+ register(Registration, String) : User</TD></TR><TR><TD ALIGN="LEFT">+ authenticate(String, String, String) : SignedIn</TD></TR></TABLE>>];
+S [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ServiceApp</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− requests : ServiceRequestDao</TD></TR><TR><TD ALIGN="LEFT">+ addRequest(long, long, String) : long</TD></TR><TR><TD ALIGN="LEFT">+ request(long, long, UserRole) : ServiceRequest</TD></TR></TABLE>>];
+M [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>AdminService</B></FONT></TD></TR><TR><TD ALIGN="LEFT">− admin : AdminDao</TD></TR><TR><TD ALIGN="LEFT">+ reassign(long, long, long) : void</TD></TR></TABLE>>];
+K [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>AccountValidator</B></FONT></TD></TR></TABLE>>];
+L [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>LoginThrottle</B></FONT></TD></TR></TABLE>>];
+P [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>PaymentService</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ find(long) : Payment</TD></TR></TABLE>>];
+X [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ComponentDiagnosisService</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ read(long, long, UserRole) : Result</TD></TR></TABLE>>];
+
+{rank=same; F; W; D}
+F -> W [label="FilterChain",style=dashed]; W -> D [style=dashed,label="JSON"];
+W -> {A M S X P}; M -> A; X -> {P S}; F -> A [style=dashed];
+A -> K [style=dashed]; A -> L;
+}

@@ -1,0 +1,28 @@
+digraph barbel {
+graph [rankdir=LR,bgcolor="white",pad=0.25,nodesep=0.42,ranksep=0.7, fontname="Arial"];
+node [shape=plain,fontname="Arial",fontsize=15];
+edge [fontname="Arial",fontsize=12,color="#34718A",fontcolor="#164960",penwidth=1.5,arrowsize=0.9];
+s0 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>AccountService</B></FONT></TD></TR></TABLE>>];
+d0 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» UserDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ findById(long) : Optional&lt;User&gt;</TD></TR></TABLE>>];
+j0 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcUserDao</B></FONT></TD></TR></TABLE>>];
+s1 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ServiceApp</B></FONT></TD></TR></TABLE>>];
+d1 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» DeviceDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ create(Device) : Device</TD></TR></TABLE>>];
+j1 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcDeviceDao</B></FONT></TD></TR></TABLE>>];
+d2 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» ServiceRequestDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ create(ServiceRequest) : ServiceRequest</TD></TR></TABLE>>];
+j2 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcServiceRequestDao</B></FONT></TD></TR></TABLE>>];
+s3 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>AdminService</B></FONT></TD></TR></TABLE>>];
+d3 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» AdminDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ reassign(long, long, long) : void</TD></TR></TABLE>>];
+j3 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcAdminDao</B></FONT></TD></TR></TABLE>>];
+s4 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>PaymentService</B></FONT></TD></TR></TABLE>>];
+d4 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» PaymentDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ find(long) : Payment</TD></TR></TABLE>>];
+j4 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcPaymentDao</B></FONT></TD></TR></TABLE>>];
+s5 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>ComponentDiagnosisService</B></FONT></TD></TR></TABLE>>];
+d5 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#126B65" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#126B65"><FONT COLOR="white"><B>«interface» ComponentDiagnosisDao</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ find(long) : List&lt;ComponentDiagnosis&gt;</TD></TR></TABLE>>];
+j5 [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#183654" BGCOLOR="#F1F6FA"><TR><TD BGCOLOR="#183654"><FONT COLOR="white"><B>JdbcComponentDiagnosisDao</B></FONT></TD></TR></TABLE>>];
+{rank=same;s0;s1;s3;s4;s5}
+{rank=same;d0;d1;d2;d3;d4;d5}
+{rank=same;j0;j1;j2;j3;j4;j5}
+s0 -> d0; s1 -> {d1 d2}; s3 -> d3; s4 -> d4; s5 -> d5;
+edge [dir=back,arrowtail=empty,style=dashed]
+d0 -> j0; d1 -> j1; d2 -> j2; d3 -> j3; d4 -> j4; d5 -> j5;
+}
