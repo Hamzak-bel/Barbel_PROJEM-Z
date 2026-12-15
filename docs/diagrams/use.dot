@@ -19,4 +19,10 @@ transfer [label="Görev ata • devret • hesabı pasifleştir"];
 report [label="İstatistik, cihaz, ödeme ve işlem kaydı gör"];
 edge [dir=none]; customer -> {device pay account status}; tech -> {account status work lab queue}; admin -> {account status manage transfer report};
 
+rate [label="Tamamlanan hizmeti puanla • düzenle"];
+readReviews [label="Kendi puan ve yorumlarını oku"];
+satisfaction [label="Memnuniyeti filtrele • katılımı incele"];
+guest [shape=box,label="«actor» Ziyaretçi"];
+help [label="Şifre yardımından desteğe ulaş"];
+guest -> help; customer -> rate; tech -> readReviews; admin -> satisfaction;
 }

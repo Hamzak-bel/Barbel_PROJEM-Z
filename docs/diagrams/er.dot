@@ -18,4 +18,6 @@ service_requests -> payments [dir=none,label="service_request_id   1 : 0..1"];
 service_requests -> component_diagnoses [dir=none,label="service_request_id   1 : 0..*"];
 users -> component_diagnoses [dir=none,label="diagnosed_by   1 : 0..*"];
 users -> admin_audit_log [dir=none,label="admin_user_id   1 : 0..*"];
+service_reviews [shape=record,label="{service_reviews|PK id|FK UNIQUE service_request_id|rating CHECK 1..5|comment VARCHAR(1000)|is_demo|created_at, updated_at}"];
+service_requests -> service_reviews [dir=none,label="1 / 0..1"];
 }

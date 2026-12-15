@@ -19,7 +19,7 @@ Spring veya başka bir backend çatısı yoktur; backend saf Jakarta Servlet + J
 Sıra önemlidir: **şema → backend'i bir kez başlat (demo hesaplar oluşur) → demo verisi**.
 
 ```powershell
-# 1) Veritabanı ve 7 tablo (servis_db adını kullanır)
+# 1) Veritabanı ve 8 tablo (servis_db adını kullanır)
 cmd /c "mysql -u root -p < database/schema.sql"
 
 # 2) Yerel bağlantı ayarı (Git'e girmez)
@@ -82,8 +82,10 @@ SOURCE database/migrations/002-payments.sql
 SOURCE database/migrations/003-component-diagnoses.sql
 SOURCE database/migrations/004-accounts.sql
 SOURCE database/migrations/005-admin.sql
+SOURCE database/migrations/006-reviews.sql
 ```
 
+- 006, mevcut v4.0 kurulumunda yalnızca yeni service_reviews tablosunu ekler. Demo verileri yüklendikten sonra isteğe bağlı olarak MySQL içinde `USE servis_db;` ve `SOURCE database/demo-reviews.sql` çalıştırın.
 - 005, `users.role` enum'una `ADMIN` ekler ve `admin_audit_log` tablosunu oluşturur. Kayıt silmez, tekrar çalıştırılabilir; 004 uygulanmadan çalışmaz.
 - Sonra yeni WAR'ı dağıtıp Tomcat'i yeniden başlatın.
 

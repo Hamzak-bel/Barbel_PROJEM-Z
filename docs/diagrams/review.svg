@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1550 810" width="1550" height="810" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#ecf6ff">
+<title>BARBEL 4.1  /  Hizmeti değerlendirme</title>
+<defs>
+<marker id="arrow" orient="auto" refX="10" refY="5" markerWidth="10" markerHeight="10"><path d="M0 0 L10 5 L0 10Z" fill="#52dded"/></marker>
+<marker id="open" orient="auto" refX="10" refY="5" markerWidth="12" markerHeight="12"><path d="M0 0 L10 5 L0 10Z" fill="#101722" stroke="#52dded"/></marker>
+</defs><rect width="100%" height="100%" fill="#101722"/><text x="24" y="36" text-anchor="start" fill="#a3f75b" font-weight="700">BARBEL 4.1  /  Hizmeti değerlendirme</text>
+<rect x="12" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="120" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">Müşteri · React</text>
+<rect x="339.5" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="447.5" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">ApiServlet</text>
+<rect x="667" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="775" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">ReviewService</text>
+<rect x="994.5" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="1102.5" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">JdbcReviewDao</text>
+<rect x="1322" y="60" rx="8" width="216" height="44" fill="#192638" stroke="#43637e"/><text x="1430" y="87" text-anchor="middle" fill="#60e8fc" font-weight="700">MySQL</text>
+<polyline points="120,104 120,798" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="447.5,104 447.5,798" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="775,104 775,798" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="1102.5,104 1102.5,798" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="1430,104 1430,798" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" /><polyline points="120,160 447.5,160" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="283.75" y="150" text-anchor="middle" fill="#ceebff" font-weight="400">GET /requests/{id}/review</text>
+<polyline points="447.5,226 775,226" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="611.25" y="216" text-anchor="middle" fill="#ceebff" font-weight="400">read(id, oturum, rol)</text>
+<polyline points="775,292 1102.5,292" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="938.75" y="282" text-anchor="middle" fill="#ceebff" font-weight="400">request(id) ve report</text>
+<polyline points="1102.5,358 1430,358" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="1266.25" y="348" text-anchor="middle" fill="#ceebff" font-weight="400">Sahip, durum, kayıt</text>
+<polyline points="1430,424 120,424" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="775" y="414" text-anchor="middle" fill="#ceebff" font-weight="400">Yetkili müşteriye mevcut puan ve yorum veya boş liste</text>
+<polyline points="120,490 447.5,490" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="283.75" y="480" text-anchor="middle" fill="#ceebff" font-weight="400">POST (yeni) veya PUT (düzenle)</text>
+<polyline points="447.5,556 775,556" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="611.25" y="546" text-anchor="middle" fill="#ceebff" font-weight="400">save(id, oturum, rol, puan, yorum, düzenle)</text>
+<polyline points="775,622 1102.5,622" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="938.75" y="612" text-anchor="middle" fill="#ceebff" font-weight="400">Sahiplik ve durum kontrolü</text>
+<polyline points="1102.5,688 1430,688" fill="none" stroke="#52dded" stroke-width="1.5"  marker-end="url(#arrow)"/><text x="1266.25" y="678" text-anchor="middle" fill="#ceebff" font-weight="400">INSERT veya UPDATE · UNIQUE</text>
+<polyline points="1430,754 120,754" fill="none" stroke="#52dded" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="775" y="744" text-anchor="middle" fill="#ceebff" font-weight="400">Güncel kayıt ve bildirim  /  çakışmada 409</text>
+</svg>
