@@ -11,6 +11,8 @@ if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
 
 if not defined CATALINA_HOME set "CATALINA_HOME=%ROOT%\.tools\apache-tomcat-10.1.63"
 set "DB_CONFIG=%ROOT%\backend\database.local.properties"
+rem kurulum.bat Maven'i .tools altina indirir; PATH'te Maven yoksa onu kullan.
+where mvn >nul 2>&1 || if exist "%ROOT%\.tools\apache-maven-3.10.3\bin\mvn.cmd" set "PATH=%ROOT%\.tools\apache-maven-3.10.3\bin;%PATH%"
 
 echo.
 echo ==^> Kontroller

@@ -100,6 +100,17 @@ Java yolları ilk satırdaki paket altında devam eder. Mevcut **ApplicationServ
 
 ## Kurulum
 
+### Hızlı kurulum (Windows)
+
+Projeyi yeni bir bilgisayara indirdikten sonra proje klasöründe iki dosya yeterlidir:
+
+1. **`kurulum.bat`** · Bir kez çift tıklayın. Eksikse Java 17, Node.js, Git ve MySQL 8.4'ü winget ile kurar. Maven ve Tomcat'i `.tools` klasörüne indirir. MySQL root şifresini sorar, `servis_db` tablolarını oluşturur, `backend/database.local.properties` dosyasını yazar ve frontend bağımlılıklarını kurar. MySQL ilk kez kuruluyorsa açılan pencerede bir root şifresi belirleyin.
+2. **`baslat.bat`** · Projeyi her çalıştırmak istediğinizde çift tıklayın. Uygulama: [localhost:5173](http://localhost:5173). Kapatmak için `durdur.bat`.
+
+Betik tekrar çalıştırılabilir; kurulu olan adımları atlar ve var olan tablolara veya ayar dosyasına dokunmaz.
+
+### Elle kurulum
+
 JDK 17 veya üstü, Maven 3.9+, MySQL 8.x, Tomcat 10.1 ve Node.js 22.12+ gerekir. Aşağıdaki adımlar Windows için özetlenmiştir.
 
 1. [Kurulum rehberindeki](docs/INSTALL_GUIDE.md) sırayla yeni veritabanı için `database/schema.sql` çalıştırın. Mevcut kurulumda önce yedek alıp yalnız eksik migration dosyalarını uygulayın.
