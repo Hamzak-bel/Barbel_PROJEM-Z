@@ -6,6 +6,7 @@
   Nesne Yönelimli Programlama dersi · İki kişilik öğrenci ekibi · Java 17
 </p>
 <p align="center">
+  <a href="#ekip">Ekip</a> ·
   <a href="#kurulum">Kurulum</a> ·
   <a href="#java-ve-nesne-yönelimli-tasarım">Java ve OOP</a> ·
   <a href="docs/diagrams/BARBEL_UML_Diyagramlari.pdf">13 diyagram · PDF</a> ·
@@ -15,6 +16,15 @@
 BARBEL, bir cihazın servise kabulünden onarım sonucuna kadar geçen süreci tek bir talep numarasıyla izler. Müşteri arızayı bildirir, teknisyen teşhis ve işlemleri kaydeder, yönetici iş yükünü takip eder. Her durum değişikliği servis geçmişine yazılır.
 
 ![Teknisyen rolünde BARBEL Robot ve 3D servis istasyonları](docs/screenshots/workshop.png)
+
+## Ekip
+
+BARBEL, iki kişilik öğrenci ekibinin ortak projesidir.
+
+| Geliştirici | GitHub |
+|---|---|
+| Hamza AKBEL | [@Hamzak-bel](https://github.com/Hamzak-bel) |
+| Mehmet Talha BARAZAMA | [@talhabrzm](https://github.com/talhabrzm) |
 
 ## Üç rol, bir servis talebi
 
